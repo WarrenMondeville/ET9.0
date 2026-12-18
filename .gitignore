@@ -54,3 +54,10 @@ Unity.sln.DotSettings.user
 /ET.sln
 Assets/Plugins/Sirenix*
 Assets/HybridCLR*
+# Unity 打开工程时生成的根解决方案（手写解决方案在 Source/ 下）
+/ET9.0.sln
+# YooAsset 构建产物目录（Bundles 已被忽略）对应的 meta
+Bundles.meta
+# 客户端构建脚本部署的调试符号（DLL 已入库，PDB 每次覆盖生成）
+Assets/Plugins/ET/**/*.pdb
+Assets/Plugins/ET/**/*.pdb.meta

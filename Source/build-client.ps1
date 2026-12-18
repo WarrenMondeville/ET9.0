@@ -1,0 +1,145 @@
+param(
+    [string]$UnityManagedDir = "D:\Program Files\Unity\Hub\Editor\2022.3.62f3c1\Editor\Data\Managed\UnityEngine",
+    [ValidateSet("Editor", "Player")]
+    [string]$CodeVariant = "Player",
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = "Stop"
+$sourceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+$repoRoot = Split-Path -Parent $sourceRoot
+$clientDir = Join-Path $sourceRoot "Client"
+$pluginRoot = Join-Path $repoRoot "Assets\Plugins\ET"
+$editorDir = Join-Path $pluginRoot "Editor"
+$runtimeDir = Join-Path $pluginRoot "Runtime"
+$codeDir = Join-Path $repoRoot "Assets\Res\loader\Bundles\Code"
+$env:DOTNET_CLI_UI_LANGUAGE = "en"
+
+$hotfixNames = @("ET.Model", "ET.ModelView", "ET.Hotfix", "ET.HotfixView")
+$aotNames = @("ET.Core", "ET.Loader", "ET.MemoryPack", "ET.Recast", "ET.SourceGeneratorAttribute", "ET.ReferenceCollector")
+
+New-Item -ItemType Directory -Path $editorDir, $runtimeDir, $codeDir -Force | Out-Null
+
+if (-not $SkipBuild) {
+    foreach ($variant in @("Player", "Editor")) {
+        & dotnet build (Join-Path $clientDir "ET.HotfixView.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
+        if ($LASTEXITCODE -ne 0) { throw "Client build failed: $variant" }
+    }
+}
+
+function New-PlayerPluginMeta([string]$dllPath) {
+    $metaPath = "$dllPath.meta"
+    if (Test-Path $metaPath) { return }
+    $guid = ([guid]::NewGuid().ToString("N"))
+    $meta = @"
+fileFormatVersion: 2
+guid: $guid
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 1
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+  - first:
+      '': Any
+    second:
+      enabled: 0
+      settings:
+        Exclude Android: 0
+        Exclude Editor: 1
+        Exclude Linux: 0
+        Exclude Linux64: 0
+        Exclude LinuxUniversal: 0
+        Exclude OSXUniversal: 0
+        Exclude WebGL: 0
+        Exclude Win: 0
+        Exclude Win64: 0
+        Exclude WindowsStoreApps: 0
+        Exclude iOS: 0
+        Exclude tvOS: 0
+  - first:
+      Any: 
+    second:
+      enabled: 1
+      settings: {}
+  - first:
+      Editor: Editor
+    second:
+      enabled: 0
+      settings:
+        CPU: AnyCPU
+        DefaultValueInitialized: true
+        OS: AnyOS
+  - first:
+      Standalone: Linux
+    second:
+      enabled: 1
+      settings:
+        CPU: x86
+  - first:
+      Standalone: Linux64
+    second:
+      enabled: 1
+      settings:
+        CPU: AnyCPU
+  - first:
+      Standalone: OSXUniversal
+    second:
+      enabled: 1
+      settings:
+        CPU: AnyCPU
+  - first:
+      Standalone: Win
+    second:
+      enabled: 1
+      settings:
+        CPU: AnyCPU
+  - first:
+      Standalone: Win64
+    second:
+      enabled: 1
+      settings:
+        CPU: AnyCPU
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+"@
+    [IO.File]::WriteAllText($metaPath, $meta, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+$editorOut = Join-Path $clientDir "bin\Editor"
+$playerOut = Join-Path $clientDir "bin\Player"
+
+# AOT + hot-update assemblies for Unity Editor (project/MonoBehaviours, Editor API branches).
+foreach ($name in ($aotNames + $hotfixNames)) {
+    $dll = Join-Path $editorOut "$name.dll"
+    $pdb = Join-Path $editorOut "$name.pdb"
+    if (-not (Test-Path $dll)) { throw "Missing Editor build output: $dll" }
+    Copy-Item $dll $editorDir -Force
+    if (Test-Path $pdb) { Copy-Item $pdb $editorDir -Force }
+}
+
+# AOT assemblies for player builds (hot-update assemblies are supplied as bytes at runtime).
+foreach ($name in $aotNames) {
+    $dll = Join-Path $playerOut "$name.dll"
+    $pdb = Join-Path $playerOut "$name.pdb"
+    if (-not (Test-Path $dll)) { throw "Missing Player build output: $dll" }
+    Copy-Item $dll $runtimeDir -Force
+    if (Test-Path $pdb) { Copy-Item $pdb $runtimeDir -Force }
+    New-PlayerPluginMeta (Join-Path $runtimeDir "$name.dll")
+}
+
+# Hot-update bytes loaded by CodeLoader in player builds. In Editor Play the
+# Editor plugins under Assets/Plugins/ET/Editor are used directly.
+$codeOut = Join-Path $clientDir "bin\$CodeVariant"
+foreach ($name in $hotfixNames) {
+    Copy-Item (Join-Path $codeOut "$name.dll") (Join-Path $codeDir "$name.dll.bytes") -Force
+    Copy-Item (Join-Path $codeOut "$name.pdb") (Join-Path $codeDir "$name.pdb.bytes") -Force
+}
+
+Write-Host "Client DLLs deployed: $editorDir (Editor), $runtimeDir (Player), $codeDir (hot-update bytes: $CodeVariant)"

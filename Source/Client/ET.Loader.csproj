@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ET.Loader</AssemblyName>
+    <RootNamespace>ET</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\Share\*\Loader\**\*.cs" />
+    <Compile Include="*\Loader\**\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="ET.Core.csproj" />
+    <ProjectReference Include="ET.SourceGeneratorAttribute.csproj" />
+    <ProjectReference Include="ET.Recast.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Analyzer Include="$(SourceRoot)Tools\sourcegenerator\ET.SourceGenerator.dll" />
+  </ItemGroup>
+</Project>

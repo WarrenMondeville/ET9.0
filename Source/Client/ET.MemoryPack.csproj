@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ET.MemoryPack</AssemblyName>
+    <RootNamespace>MemoryPack</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="memorypack\Runtime\MemoryPack.Core\**\*.cs" />
+    <Compile Include="memorypack\Runtime\MemoryPack.Unity\**\*.cs" />
+  </ItemGroup>
+</Project>
