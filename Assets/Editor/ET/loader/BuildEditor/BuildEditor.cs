@@ -78,6 +78,12 @@ namespace ET
 
             if (GUILayout.Button("BuildPackage"))
             {
+                if (BuildHelper.IsBuilding)
+                {
+                    Log.Error("build is already running, please wait!");
+                    return;
+                }
+
                 if (this.platformType == PlatformType.None)
                 {
                     Log.Error("please select platform!");
@@ -105,7 +111,12 @@ namespace ET
                     }
                 }
 
-                BuildHelper.Build(this.platformType, this.buildOptions);
+                // BuildPipeline 不能在 IMGUI 的 OnGUI 回调里同步执行，
+                // 否则 Unity 2022 在玩家脚本编译阶段会抛 InvalidCastException / Bee IPC 连接失败。
+                // 延迟到编辑器主循环的下一帧再执行真正的打包流程。
+                PlatformType targetType = this.platformType;
+                BuildOptions targetBuildOptions = this.buildOptions;
+                EditorApplication.delayCall += () => BuildHelper.Build(targetType, targetBuildOptions);
                 return;
             }
 

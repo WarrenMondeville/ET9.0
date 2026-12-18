@@ -4,6 +4,7 @@
     "references": [
         "ET.Core",
         "YooAsset",
+        "YooAsset.Editor",
         "ET.Core.Editor",
         "ET.Loader",
         "ET.Init.Editor",
