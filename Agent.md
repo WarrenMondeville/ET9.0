@@ -1,0 +1,128 @@
+# ET9.0 项目 Agent 指南
+
+本文件面向在本仓库内工作的 AI Agent / 协作者，说明项目结构、开发约定、构建方式与注意事项。
+开始改动前先读本文件；如果实际代码与本文件不一致，以仓库现状为准并顺手更新本文件。
+
+## 1. 项目概览
+
+- **类型**：基于 ET 9.0 框架的 Unity 双端（客户端 + 服务端）项目，带热更新。
+- **Unity 版本**：`2022.3.62f3c1`（见 `ProjectSettings/ProjectVersion.txt`）。
+- **服务端**：.NET 8（`net8.0`），入口工程 `Source/Server/App/ET.App.csproj`，构建产物输出到仓库根目录 `Bin/`。
+- **核心技术**：
+  - ET 的 Entity-Component-System（ECS）与 Actor / Fiber 模型；
+  - HybridCLR 热更新 + YooAsset 资源管理；
+  - MemoryPack 序列化、Protobuf 协议、SourceGenerator 代码生成；
+  - UGUI（`com.unity.ugui 2.0.0`）、URP 17.0.3。
+- **语言**：客户端 C# 11（`Directory.Build.props`），服务端工程 C# 12。
+- **重要约定**：`Directory.Build.props` 中 `TreatWarningsAsErrors=true`，出现编译警告即视为失败。
+
+## 2. 目录结构
+
+| 路径 | 说明 |
+| --- | --- |
+| `Source/Share/` | 前后端共享：ECS 核心（`core`）、模型、状态同步、寻路、网络、数学库、配置系统等 |
+| `Source/Client/` | 客户端各模块（`loader`、`login`、`statesync`、`ui`、`yooassets`、`hybridclr`、`memorypack`、`excel`、`proto` 等）及对应 `.csproj` |
+| `Source/Server/` | 服务端：`App`（入口）、`Model`、`Hotfix`，以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
+| `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`sourcegenerator` 等 |
+| `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
+| `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
+| `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
+| `Assets/Res/` | 运行期资源与打包配置（`loader/`、`excel/`、`statesync/`、`demores/`、`yooassets/`、`hybridclr/`） |
+| `Assets/Res/loader/Scenes/Init.unity` | 启动场景 |
+| `Book/` | ET 文档（运行指南、包制作指南、代码规范等，部分内容可能落后于当前版本） |
+| `Bin/` | 服务端构建输出（不入库） |
+| `Scripts/Publish-linux-x64.ps1` | Linux x64 发布脚本 |
+| `Source/build-client.ps1` | 客户端程序集构建与部署脚本 |
+
+注意：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、根目录 `*.csproj` 等都是本地产物或 Unity 生成物，不要手改或提交。
+
+## 3. 代码组织与架构约定
+
+### 3.1 Model / View / Hotfix 分层
+
+模块按四类目录拆分（各模块下可见同名子目录）：
+
+- `Model/`：数据、组件、配置（纯数据，不含 Unity 视图对象）；
+- `ModelView/`：需要引用 Unity / 视图层的模型数据；
+- `Hotfix/`：热更业务逻辑（Model 层逻辑与系统）；
+- `HotfixView/`：热更视图/表现逻辑。
+
+**不要**把逻辑写进组件类本身。ET 使用 `[EntitySystemOf(typeof(Xxx))]` + `[EntitySystem]` 的静态部分类扩展组件，新增系统时遵循同文件的写法；数据用 `[ComponentOf]` / `[ChildOf]` 等特性声明归属。源码生成器 `Source/Tools/sourcegenerator/ET.SourceGenerator.dll` 通过 csproj 的 `<Analyzer>` 自动参与编译。
+
+### 3.2 程序集划分
+
+- 服务端与客户端各自有 `ET.Core` / `ET.Model` / `ET.Hotfix` 等程序集；共享代码在 `Source/Share/`。
+- 客户端 `ET.HotfixView.csproj` 会构建 `Player` 与 `Editor` 两个变体，并由 `Source/build-client.ps1` 部署：
+  - Editor Play：使用 `Assets/Plugins/ET/Editor/` 下的 DLL；
+  - Player：AOT 程序集进 `Assets/Plugins/ET/Runtime/`，热更程序集以 `.dll.bytes` 进 `Assets/Res/loader/Bundles/Code/`。
+- **改完客户端 C# 代码后必须重新构建并部署 DLL**（见第 4 节），否则 Unity 中运行的是旧程序集。
+- 新增模块目录时确认对应 `.csproj` 的 `<Compile Include="..." />` 通配规则能匹配到，否则不会被编译。
+
+### 3.3 UI
+
+- UI 框架在 `Source/Client/ui/`：`UI`、`UIComponent`、`UIGlobalComponent`、`UIEvent` 等；业务 UI 示例见 `Source/Client/statesync/HotfixView/UI/`（`UILogin`、`UILobby`、`UIHelp`）。
+- UI 通过层级路径/节点名取子界面（`UISystem.Get`），事件用 `[UIEvent]` 特性挂接。
+- 运行期全局配置：`Assets/Res/loader/Resources/GlobalConfig.asset`（当前 `CodeMode: 1`、`SceneName: StateSync`、`Address: 127.0.0.1:10101`）。切换客户端/服务端一体模式或场景时检查该文件。
+
+### 3.4 配置与协议
+
+- xlsx 配置源表位于 `Source/Cfg/Excel/`（如 `statesync/UnitConfig.xlsx`、`ai/AIConfig.xlsx`）；生成产物在 `Source/Client/excel/` 等目录。
+- 协议源文件位于 `Source/Cfg/Proto/`（`.proto`）。
+- **不要手改生成的 C# 配置/协议代码**，应通过 `Source/Tools/` 下的工具或 Unity 编辑器 ET 菜单重新生成；不要直接改生成后的 bytes/二进制。
+- 编辑器工具菜单在 `Assets/Editor/ET/` 下按模块组织（`excel`、`proto`、`hybridclr`、`yooassets`、`loader` 等）。
+
+## 4. 构建与验证
+
+### 4.1 打开工程
+
+用 Unity `2022.3.62f3c1` 打开仓库根目录。
+
+> `Book/1.1运行指南.md` 中写的是 Unity `6000.0.25` 和旧的 `Packages/ET.*` 路径，与当前实际工程（2022.3.62f3c1、`Assets/Res` 布局）不一致；以 `ProjectSettings/ProjectVersion.txt` 和仓库实际文件为准。
+
+### 4.2 构建客户端 DLL
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Source/build-client.ps1 `
+  -UnityManagedDir "D:\Program Files\Unity\Hub\Editor\2022.3.62f3c1\Editor\Data\Managed\UnityEngine"
+```
+
+- 默认 `UnityManagedDir` 即上面的路径；本机 Unity 安装位置不同时必须显式传参。
+- 可选参数：`-CodeVariant Player|Editor`（默认 `Player`，决定写入 `Assets/Res/loader/Bundles/Code/*.dll.bytes` 的热更程序集变体）、`-SkipBuild`（跳过编译，只做部署）。
+- 脚本会先分别以 `Variant=Player` / `Variant=Editor` 构建 `Source/Client/ET.HotfixView.csproj`，再把 AOT 与热更 DLL 部署到 `Assets/Plugins/ET/{Editor,Runtime}` 与 `Assets/Res/loader/Bundles/Code/`。
+- 也可单独构建工程：`dotnet build Source/Client/ET.HotfixView.csproj -v m`。
+- 编译成功的判据：输出 0 错误；并确认部署后的 DLL 时间戳晚于对应源文件。
+
+### 4.3 构建/运行服务端
+
+```powershell
+dotnet build Source/Server/App/ET.App.csproj
+```
+
+- 输出目录为仓库根目录 `Bin/`。
+- 按运行指南，服务端进程的工作目录应是仓库根目录（不是 `Bin/`），示例：`dotnet Bin/ET.App.dll --Console=1`。
+
+### 4.4 变更后自检
+
+1. `dotnet build` 0 错误（注意 `TreatWarningsAsErrors`）；
+2. 如改了客户端代码，重新执行 `Source/build-client.ps1` 完成部署；
+3. 如改了配置/协议，确认通过工具重新生成且生成物同步更新；
+4. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
+5. 未实机验证的部分要明确说明，不要声称已验证。
+
+## 5. 编码与仓库红线
+
+- 文本文件一律 **UTF-8 无 BOM**，保持文件原有换行风格；只做最小必要修改，不整文件重写、不顺手格式化无关代码。
+- 不提交本地/生成目录：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、根目录 `*.csproj` 等。
+- 不手改生成代码（配置 C#、协议 C#、生成器产物）与二进制部署产物（DLL、`.bytes`）；改源头后重新生成/构建。
+- 不擅自删除、覆盖、回滚文件；不执行 `git reset --hard`、`git checkout -- .` 等破坏性命令。
+- **阶段性提交**：完成一个阶段性修改后，用 git 做本地提交（`git add <本次改动的具体文件>` + `git commit`），小步提交、提交信息说明本阶段改动。只暂存本次相关文件，禁止 `git add -A` / `git add .`（工作区存在大量既有未提交改动）；只做本地提交，不擅自 `git push`。
+- 新增/升级依赖、修改 `Packages/manifest.json`（其中 `com.coplaydev.unity-mcp` 指向本机绝对路径 `E:/UGit/unity-mcp/MCPForUnity`）需先确认影响面。
+- 修改既有公共 API / 共享框架（`Source/Share`、`Source/Client/ui` 等）前说明影响面并取得确认。
+- 对外汇报保持「结论 → 改动 → 证据 → 未做/风险」，未验证项如实标明。
+
+## 6. 当前工作区注意事项
+
+- 当前分支：`release9.0`（跟踪 `origin/release9.0`）。
+- 工作区存在大量未提交改动（`Packages/`、`Assets/3rd/` 等已有删除，`Assets/Editor`、`Assets/Plugins`、`Assets/Res`、`Source/` 等有未跟踪内容），这是仓库现状，**不要回滚或清理**，也不要把它当成自己的改动。
+- 改动前用定向 `git status` / `git diff -- <path>` 确认目标文件状态；不要用全量 `git status` 输出做判断。
+- Unity MCP 包通过 `Packages/manifest.json` 指向外部路径 `E:/UGit/unity-mcp/MCPForUnity`，换机器时该路径可能不存在，需要相应调整。
