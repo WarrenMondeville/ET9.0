@@ -32,6 +32,7 @@
 | `Book/` | ET 文档（运行指南、包制作指南、代码规范等，部分内容可能落后于当前版本） |
 | `Bin/` | 服务端构建输出（不入库） |
 | `Scripts/Publish-linux-x64.ps1` | Linux x64 发布脚本 |
+| `Scripts/StartServer.ps1` | 服务端本地启服脚本（默认 StateSync 单进程，支持 `-Build` / `-StartConfig` / `-Process` / `-Console` 等） |
 | `Source/build-client.ps1` | 客户端程序集构建与部署脚本 |
 
 注意：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、根目录 `*.csproj` 等都是本地产物或 Unity 生成物，不要手改或提交。
@@ -100,6 +101,7 @@ dotnet build Source/Server/App/ET.App.csproj
 
 - 输出目录为仓库根目录 `Bin/`。
 - 按运行指南，服务端进程的工作目录应是仓库根目录（不是 `Bin/`），示例：`dotnet Bin/ET.App.dll --Console=1`。
+- 启服脚本：`powershell -ExecutionPolicy Bypass -File Scripts/StartServer.ps1`（默认 `--SceneName=StateSync --Process=1 --StartConfig=StartConfig/Localhost --Console=1`；可选 `-Build`、`-StartConfig`、`-Process`、`-Develop`、`-LogLevel`、`-Console`、`-Watcher`、`-WithMongo`）。
 
 ### 4.4 变更后自检
 
