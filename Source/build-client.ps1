@@ -2,7 +2,9 @@ param(
     [string]$UnityManagedDir = "D:\Program Files\Unity\Hub\Editor\2022.3.62f3c1\Editor\Data\Managed\UnityEngine",
     [ValidateSet("Editor", "Player")]
     [string]$CodeVariant = "Player",
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    # Build Player variant only and deploy hot-update bytes (used by Compile _F6 in Play Mode).
+    [switch]$HotfixOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,10 +20,17 @@ $env:DOTNET_CLI_UI_LANGUAGE = "en"
 $hotfixNames = @("ET.Model", "ET.ModelView", "ET.Hotfix", "ET.HotfixView")
 $aotNames = @("ET.Core", "ET.Loader", "ET.MemoryPack", "ET.Recast", "ET.SourceGeneratorAttribute", "ET.ReferenceCollector")
 
-New-Item -ItemType Directory -Path $editorDir, $runtimeDir, $codeDir -Force | Out-Null
+New-Item -ItemType Directory -Path $codeDir -Force | Out-Null
+if (-not $HotfixOnly) {
+    New-Item -ItemType Directory -Path $editorDir, $runtimeDir -Force | Out-Null
+}
 
 if (-not $SkipBuild) {
-    foreach ($variant in @("Player", "Editor")) {
+    $variants = @("Player", "Editor")
+    if ($HotfixOnly) {
+        $variants = @("Player")
+    }
+    foreach ($variant in $variants) {
         & dotnet build (Join-Path $clientDir "ET.HotfixView.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
         if ($LASTEXITCODE -ne 0) { throw "Client build failed: $variant" }
     }
@@ -115,23 +124,25 @@ PluginImporter:
 $editorOut = Join-Path $clientDir "bin\Editor"
 $playerOut = Join-Path $clientDir "bin\Player"
 
-# AOT + hot-update assemblies for Unity Editor (project/MonoBehaviours, Editor API branches).
-foreach ($name in ($aotNames + $hotfixNames)) {
-    $dll = Join-Path $editorOut "$name.dll"
-    $pdb = Join-Path $editorOut "$name.pdb"
-    if (-not (Test-Path $dll)) { throw "Missing Editor build output: $dll" }
-    Copy-Item $dll $editorDir -Force
-    if (Test-Path $pdb) { Copy-Item $pdb $editorDir -Force }
-}
+if (-not $HotfixOnly) {
+    # AOT + hot-update assemblies for Unity Editor (project/MonoBehaviours, Editor API branches).
+    foreach ($name in ($aotNames + $hotfixNames)) {
+        $dll = Join-Path $editorOut "$name.dll"
+        $pdb = Join-Path $editorOut "$name.pdb"
+        if (-not (Test-Path $dll)) { throw "Missing Editor build output: $dll" }
+        Copy-Item $dll $editorDir -Force
+        if (Test-Path $pdb) { Copy-Item $pdb $editorDir -Force }
+    }
 
-# AOT assemblies for player builds (hot-update assemblies are supplied as bytes at runtime).
-foreach ($name in $aotNames) {
-    $dll = Join-Path $playerOut "$name.dll"
-    $pdb = Join-Path $playerOut "$name.pdb"
-    if (-not (Test-Path $dll)) { throw "Missing Player build output: $dll" }
-    Copy-Item $dll $runtimeDir -Force
-    if (Test-Path $pdb) { Copy-Item $pdb $runtimeDir -Force }
-    New-PlayerPluginMeta (Join-Path $runtimeDir "$name.dll")
+    # AOT assemblies for player builds (hot-update assemblies are supplied as bytes at runtime).
+    foreach ($name in $aotNames) {
+        $dll = Join-Path $playerOut "$name.dll"
+        $pdb = Join-Path $playerOut "$name.pdb"
+        if (-not (Test-Path $dll)) { throw "Missing Player build output: $dll" }
+        Copy-Item $dll $runtimeDir -Force
+        if (Test-Path $pdb) { Copy-Item $pdb $runtimeDir -Force }
+        New-PlayerPluginMeta (Join-Path $runtimeDir "$name.dll")
+    }
 }
 
 # Hot-update bytes loaded by CodeLoader in player builds. In Editor Play the
@@ -142,4 +153,9 @@ foreach ($name in $hotfixNames) {
     Copy-Item (Join-Path $codeOut "$name.pdb") (Join-Path $codeDir "$name.pdb.bytes") -Force
 }
 
-Write-Host "Client DLLs deployed: $editorDir (Editor), $runtimeDir (Player), $codeDir (hot-update bytes: $CodeVariant)"
+if ($HotfixOnly) {
+    Write-Host "Hotfix DLLs deployed: $codeDir (variant: $CodeVariant)"
+}
+else {
+    Write-Host "Client DLLs deployed: $editorDir (Editor), $runtimeDir (Player), $codeDir (hot-update bytes: $CodeVariant)"
+}

@@ -1,7 +1,9 @@
+using System;
+using System.Diagnostics;
 using System.IO;
-using System.Threading;
+using System.Runtime.InteropServices;
+using System.Text;
 using UnityEditor;
-using UnityEditor.Build.Player;
 using UnityEngine;
 
 namespace ET
@@ -9,20 +11,9 @@ namespace ET
     public static class AssemblyTool
     {
         /// <summary>
-        /// Unity线程的同步上下文
-        /// </summary>
-        static SynchronizationContext unitySynchronizationContext { get; set; }
-
-        /// <summary>
         /// 程序集名字数组
         /// </summary>
         public static readonly string[] DllNames = { "ET.Hotfix", "ET.HotfixView", "ET.Model", "ET.ModelView" };
-
-        [InitializeOnLoadMethod]
-        static void Initialize()
-        {
-            unitySynchronizationContext = SynchronizationContext.Current;
-        }
 
         /// <summary>
         /// 菜单和快捷键编译按钮
@@ -56,74 +47,106 @@ namespace ET
             // 强制刷新一下，防止关闭auto refresh，编译出老代码
             AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
 
-            GlobalConfig globalConfig = Resources.Load<GlobalConfig>("GlobalConfig");
-            CodeModeChangeHelper.ChangeToCodeMode(globalConfig.CodeMode.ToString());
-
-            bool isCompileOk = CompileDlls();
-            if (!isCompileOk)
+            string repoRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            string buildScript = Path.Combine(repoRoot, "Source", "build-client.ps1");
+            if (!File.Exists(buildScript))
             {
+                Log.Error($"Compile failed: build script not found: {buildScript}");
                 return;
             }
 
-            CopyHotUpdateDlls();
-            
-            Log.Info($"Compile Finish!");
+            string unityManagedDir = Path.Combine(EditorApplication.applicationContentsPath, "Managed", "UnityEngine");
+            bool isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
+            string executable = isWindows ? "powershell.exe" : "/usr/local/bin/pwsh";
+            // Play 状态下只更新热更 bytes，避免覆盖 Editor 插件触发域重载；非 Play 时完整构建并部署
+            string hotfixOnlyArg = Application.isPlaying ? " -HotfixOnly" : string.Empty;
+            string arguments = isWindows
+                    ? $"-NoProfile -ExecutionPolicy Bypass -File \"{buildScript}\" -UnityManagedDir \"{unityManagedDir}\"{hotfixOnlyArg}"
+                    : $"-NoProfile -File \"{buildScript}\" -UnityManagedDir \"{unityManagedDir}\"{hotfixOnlyArg}";
+
+            bool isCompileOk = RunBuildScript(executable, arguments, repoRoot, out string output);
+            if (!isCompileOk)
+            {
+                Log.Error($"Compile failed!\n{output}");
+                return;
+            }
+
+            Log.Info("Compile Finish!");
+
+            // build-client.ps1 已部署 Editor/Runtime DLL 与热更 bytes，刷新资源数据库让 Unity 重新导入
+            AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
         }
 
         /// <summary>
-        /// 编译成dll
+        /// 执行外部构建脚本并收集输出
         /// </summary>
-        static bool CompileDlls()
+        private static bool RunBuildScript(string executable, string arguments, string workingDirectory, out string output)
         {
-            // 编译期间需要保证主线程上下文是 UnitySynchronizationContext，编译完再还原为调用前的上下文
-            SynchronizationContext lastSynchronizationContext = SynchronizationContext.Current;
-            SynchronizationContext targetSynchronizationContext = unitySynchronizationContext ?? lastSynchronizationContext;
-            if (targetSynchronizationContext != null)
-            {
-                SynchronizationContext.SetSynchronizationContext(targetSynchronizationContext);
-            }
-
-            bool isCompileOk = false;
-
+            StringBuilder outputBuilder = new();
             try
             {
-                Directory.CreateDirectory(Define.BuildOutputDir);
-                BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-                BuildTargetGroup group = BuildPipeline.GetBuildTargetGroup(target);
-                ScriptCompilationSettings scriptCompilationSettings = new()
+                ProcessStartInfo startInfo = new()
                 {
-                    group = group,
-                    target = target,
-                    extraScriptingDefines = new[] { "IS_COMPILING" },
-                    options = EditorUserBuildSettings.development ? ScriptCompilationOptions.DevelopmentBuild : ScriptCompilationOptions.None
+                    FileName = executable,
+                    Arguments = arguments,
+                    WorkingDirectory = workingDirectory,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
                 };
-                ScriptCompilationResult result = PlayerBuildInterface.CompilePlayerScripts(scriptCompilationSettings, Define.BuildOutputDir);
-                isCompileOk = result.assemblies.Count > 0;
-                EditorUtility.ClearProgressBar();
+                using Process process = new();
+                process.StartInfo = startInfo;
+                process.OutputDataReceived += (_, args) =>
+                {
+                    if (args.Data == null)
+                    {
+                        return;
+                    }
+                    lock (outputBuilder)
+                    {
+                        outputBuilder.AppendLine(args.Data);
+                    }
+                };
+                process.ErrorDataReceived += (_, args) =>
+                {
+                    if (args.Data == null)
+                    {
+                        return;
+                    }
+                    lock (outputBuilder)
+                    {
+                        outputBuilder.AppendLine(args.Data);
+                    }
+                };
+
+                EditorUtility.DisplayProgressBar("Compiling Scripts", "Building client DLLs...", 0.5f);
+                if (!process.Start())
+                {
+                    output = $"failed to start build process: {executable} {arguments}";
+                    return false;
+                }
+                process.BeginOutputReadLine();
+                process.BeginErrorReadLine();
+                process.WaitForExit();
+                // 等待异步输出读取完成
+                process.WaitForExit();
+
+                lock (outputBuilder)
+                {
+                    output = outputBuilder.ToString();
+                }
+                return process.ExitCode == 0;
+            }
+            catch (Exception e)
+            {
+                output = e.ToString();
+                return false;
             }
             finally
             {
-                SynchronizationContext.SetSynchronizationContext(lastSynchronizationContext);
+                EditorUtility.ClearProgressBar();
             }
-
-            return isCompileOk;
-        }
-
-        /// <summary>
-        /// 将dll文件复制到加载目录
-        /// </summary>
-        static void CopyHotUpdateDlls()
-        {
-            FileHelper.CleanDirectory(Define.CodeDir);
-            foreach (string dllName in DllNames)
-            {
-                string sourceDll = $"{Define.BuildOutputDir}/{dllName}.dll";
-                string sourcePdb = $"{Define.BuildOutputDir}/{dllName}.pdb";
-                File.Copy(sourceDll, $"{Define.CodeDir}/{dllName}.dll.bytes", true);
-                File.Copy(sourcePdb, $"{Define.CodeDir}/{dllName}.pdb.bytes", true);
-            }
-
-            AssetDatabase.Refresh();
         }
     }
 }
