@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <RootNamespace>ET</RootNamespace>
+        <LangVersion>12</LangVersion>
+        <AssemblyName>ET.Robot</AssemblyName>
+    </PropertyGroup>
+    <PropertyGroup>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+        <DefineConstants>DOTNET</DefineConstants>
+        <OutputPath>$(MSBuildThisFileDirectory)..\..\..\Bin</OutputPath>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <NoWarn>0169,0649,3021,8981,CS9193,CS9192</NoWarn>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+        <DefineConstants>DOTNET</DefineConstants>
+        <OutputPath>$(MSBuildThisFileDirectory)..\..\..\Bin</OutputPath>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <Optimize>false</Optimize>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <NoWarn>0169,0649,3021,8981,CS9193,CS9192</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- Robot runs as a simulated client inside the server process and reuses login/statesync Model sources. -->
+        <Compile Include="..\..\Client\*\Model\**\*.cs" Exclude="..\..\Client\excel\Model\**\*.cs;..\..\Client\proto\Model\**\*.cs">
+            <Link>ClientModel\%(RecursiveDir)%(FileName)%(Extension)</Link>
+        </Compile>
+        <!-- Reuses login/statesync Hotfix sources (LoginHelper/EnterMapHelper etc.). -->
+        <Compile Include="..\..\Client\*\Hotfix\**\*.cs">
+            <Link>ClientHotfix\%(RecursiveDir)%(FileName)%(Extension)</Link>
+        </Compile>
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Model\ET.Model.csproj" />
+        <ProjectReference Include="..\Hotfix\ET.Hotfix.csproj" />
+        <ProjectReference Include="..\..\Tools\sourcegenerator\ET.SourceGenerator\ET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+    <ItemGroup>
+        <CompilerVisibleProperty Include="DotNetAssembly" />
+    </ItemGroup>
+</Project>

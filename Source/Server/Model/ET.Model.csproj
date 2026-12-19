@@ -32,11 +32,7 @@
         <Compile Include="..\..\Share\*\Model\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
-        <Compile Include="..\..\Server\*\Model\**\*.cs">
-            <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
-        </Compile>
-        <!-- Robot helpers in statesync reuse client Model code (PlayerComponent etc.). -->
-        <Compile Include="..\..\Client\*\Model\**\*.cs" Exclude="..\..\Client\excel\Model\**\*.cs;..\..\Client\proto\Model\**\*.cs">
+        <Compile Include="..\..\Server\*\Model\**\*.cs" Exclude="..\..\Server\Robot\Model\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
     </ItemGroup>

@@ -27,5 +27,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Model\ET.Model.csproj" />
+    <ProjectReference Include="..\Robot\ET.Robot.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

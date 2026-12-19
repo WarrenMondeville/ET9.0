@@ -22,7 +22,7 @@
 | --- | --- |
 | `Source/Share/` | 前后端共享：ECS 核心（`core`）、模型、状态同步、寻路、网络、数学库、配置系统等 |
 | `Source/Client/` | 客户端各模块（`loader`、`login`、`statesync`、`ui`、`yooassets`、`memorypack`、`excel`、`proto`、`referencecollector` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
-| `Source/Server/` | 服务端：`App`（入口）、`Model`、`Hotfix`，以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
+| `Source/Server/` | 服务端：`App`（入口）、`Model`、`Hotfix`、`Robot`（独立机器人/压测 `ET.Robot.csproj`，复用客户端 `login`/`statesync` 的 Model/Hotfix 源码），以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
 | `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`sourcegenerator` 等 |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |

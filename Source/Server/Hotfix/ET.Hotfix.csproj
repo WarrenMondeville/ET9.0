@@ -27,11 +27,7 @@
         <Compile Include="..\..\Share\*\Hotfix\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
-        <Compile Include="..\..\Server\*\Hotfix\**\*.cs">
-            <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
-        </Compile>
-        <!-- Robot helpers in statesync reuse client Hotfix code (LoginHelper/EnterMapHelper etc.). -->
-        <Compile Include="..\..\Client\*\Hotfix\**\*.cs">
+        <Compile Include="..\..\Server\*\Hotfix\**\*.cs" Exclude="..\..\Server\Robot\Hotfix\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
     </ItemGroup>
