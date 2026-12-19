@@ -108,7 +108,7 @@ namespace ET
                 // Excel source roots are scanned from Source/Cfg/Excel (one subfolder per module).
                 ClientClassDir = "./Source/Client/excel/Model";
                 ServerClassDir = "./Source/Server/excel/Model";
-                CSClassDir = "./Source/Unused/excel/Model";
+                CSClassDir = "./obj/Generated/excel/Model";
             
                 if (Directory.Exists(jsonDir))
                 {

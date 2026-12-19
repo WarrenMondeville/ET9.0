@@ -23,7 +23,7 @@
     日志级别，默认 0。
 
 .PARAMETER Console
-    1 打开控制台交互（输入 exit 退出），0 关闭，默认 1。
+    1 打开控制台交互（如输入 CreateRobot --Num=10），0 关闭，默认 1。
 
 .PARAMETER Watcher
     以 Watcher 场景启动（用于拉起其它进程）。

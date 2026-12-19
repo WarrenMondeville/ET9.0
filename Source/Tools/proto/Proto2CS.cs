@@ -40,7 +40,7 @@ namespace ET
             // Proto source roots are scanned from Source/Cfg/Proto (one subfolder per module).
             clientMessagePath = "./Source/Client/proto/Model";
             serverMessagePath = "./Source/Server/proto/Model";
-            clientServerMessagePath = "./Source/Unused/proto/Model";
+            clientServerMessagePath = "./obj/Generated/proto/Model";
             
             List<(string, string)> list = new ();
             string protoRoot = "./Source/Cfg/Proto";
