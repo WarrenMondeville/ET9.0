@@ -75,9 +75,13 @@ namespace ET
         /// </summary>
         static bool CompileDlls()
         {
-            // 运行时编译需要先设置为UnitySynchronizationContext, 编译完再还原为CurrentContext
-            SynchronizationContext lastSynchronizationContext = Application.isPlaying ? SynchronizationContext.Current : null;
-            SynchronizationContext.SetSynchronizationContext(unitySynchronizationContext);
+            // 编译期间需要保证主线程上下文是 UnitySynchronizationContext，编译完再还原为调用前的上下文
+            SynchronizationContext lastSynchronizationContext = SynchronizationContext.Current;
+            SynchronizationContext targetSynchronizationContext = unitySynchronizationContext ?? lastSynchronizationContext;
+            if (targetSynchronizationContext != null)
+            {
+                SynchronizationContext.SetSynchronizationContext(targetSynchronizationContext);
+            }
 
             bool isCompileOk = false;
 
@@ -99,10 +103,7 @@ namespace ET
             }
             finally
             {
-                if (lastSynchronizationContext != null)
-                {
-                    SynchronizationContext.SetSynchronizationContext(lastSynchronizationContext);
-                }
+                SynchronizationContext.SetSynchronizationContext(lastSynchronizationContext);
             }
 
             return isCompileOk;

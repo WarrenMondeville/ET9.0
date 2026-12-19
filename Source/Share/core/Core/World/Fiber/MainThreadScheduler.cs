@@ -1,4 +1,5 @@
-﻿using System.Collections.Concurrent;
+using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -10,10 +11,15 @@ namespace ET
         private readonly ConcurrentQueue<int> addIds = new();
         private readonly FiberManager fiberManager;
         private readonly ThreadSynchronizationContext threadSynchronizationContext = new();
+        private readonly SynchronizationContext originalSynchronizationContext;
+        private readonly int mainThreadId;
         private Fiber firstFiber;
 
         public MainThreadScheduler(FiberManager fiberManager)
         {
+            // 保存主线程原本的上下文（Unity Editor 下为 UnitySynchronizationContext），Fiber 调度结束后必须还原
+            this.originalSynchronizationContext = SynchronizationContext.Current;
+            this.mainThreadId = Environment.CurrentManagedThreadId;
             SynchronizationContext.SetSynchronizationContext(this.threadSynchronizationContext);
             this.fiberManager = fiberManager;
         }
@@ -22,6 +28,10 @@ namespace ET
         {
             this.addIds.Clear();
             this.idQueue.Clear();
+            if (Environment.CurrentManagedThreadId == this.mainThreadId)
+            {
+                SynchronizationContext.SetSynchronizationContext(this.originalSynchronizationContext);
+            }
         }
 
         public void Update()
@@ -56,7 +66,7 @@ namespace ET
             
             Fiber.Instance = this.firstFiber;
             // Fiber调度完成，要还原成默认的上下文，否则unity的回调会找不到正确的上下文
-            SynchronizationContext.SetSynchronizationContext(this.threadSynchronizationContext);
+            SynchronizationContext.SetSynchronizationContext(this.originalSynchronizationContext);
         }
 
         public void LateUpdate()
@@ -94,7 +104,7 @@ namespace ET
             
             Fiber.Instance = this.firstFiber;
             // Fiber调度完成，要还原成默认的上下文，否则unity的回调会找不到正确的上下文
-            SynchronizationContext.SetSynchronizationContext(this.threadSynchronizationContext);
+            SynchronizationContext.SetSynchronizationContext(this.originalSynchronizationContext);
         }
 
 
