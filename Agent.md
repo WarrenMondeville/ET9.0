@@ -21,18 +21,19 @@
 | 路径 | 说明 |
 | --- | --- |
 | `Source/Share/` | 前后端共享：ECS 核心（`core`）、模型、状态同步、寻路、网络、数学库、配置系统等 |
-| `Source/Client/` | 客户端各模块（`loader`、`login`、`statesync`、`ui`、`yooassets`、`hybridclr`、`memorypack`、`excel`、`proto` 等）及对应 `.csproj` |
+| `Source/Client/` | 客户端各模块（`loader`、`login`、`statesync`、`ui`、`yooassets`、`memorypack`、`excel`、`proto`、`referencecollector` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
 | `Source/Server/` | 服务端：`App`（入口）、`Model`、`Hotfix`，以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
 | `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`sourcegenerator` 等 |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
 | `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
-| `Assets/Res/` | 运行期资源与打包配置（`loader/`、`excel/`、`statesync/`、`demores/`、`yooassets/`、`hybridclr/`） |
+| `Assets/Res/` | 运行期资源与打包配置（`loader/`、`excel/`、`statesync/`、`demores/`、`yooassets/`） |
 | `Assets/Res/loader/Scenes/Init.unity` | 启动场景 |
-| `Book/` | ET 文档（运行指南、包制作指南、代码规范等，部分内容可能落后于当前版本） |
+| `Assets/HybridCLR/` | HybridCLR 生成文件（`Generate/link.xml`、`Generate/AOTGenericReferences.cs`，不入库） |
+| `Book/` | 项目文档（`1.1运行指南.md` 已按当前工程更新，`8.x` 已改写为模块/依赖/升级说明，其余为 ET 框架概念文档） |
 | `Bin/` | 服务端构建输出（不入库） |
-| `Scripts/Publish-linux-x64.ps1` | Linux x64 发布脚本 |
-| `Scripts/StartServer.ps1` | 服务端本地启服脚本（默认 StateSync 单进程，支持 `-Build` / `-StartConfig` / `-Process` / `-Console` 等） |
+| `Source/Publish-linux-x64.ps1` | 旧的 Linux x64 发布脚本（尚未适配当前结构，使用前需调整/验证） |
+| `Source/StartServer.ps1` | 服务端本地启服脚本（默认 StateSync 单进程，支持 `-Build` / `-StartConfig` / `-Process` / `-Console` 等） |
 | `Source/build-client.ps1` | 客户端程序集构建与部署脚本 |
 
 注意：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、根目录 `*.csproj` 等都是本地产物或 Unity 生成物，不要手改或提交。
@@ -78,7 +79,7 @@
 
 用 Unity `2022.3.62f3c1` 打开仓库根目录。
 
-> `Book/1.1运行指南.md` 中写的是 Unity `6000.0.25` 和旧的 `Packages/ET.*` 路径，与当前实际工程（2022.3.62f3c1、`Assets/Res` 布局）不一致；以 `ProjectSettings/ProjectVersion.txt` 和仓库实际文件为准。
+> 运行/编译/启服/打包细节见 `Book/1.1运行指南.md`（已按当前工程与官方 YooAsset/HybridCLR 包更新）；Unity 版本与路径以 `ProjectSettings/ProjectVersion.txt` 和仓库实际文件为准。首次打开需等待 UPM 解析依赖并生成 `Library/ScriptAssemblies/{YooAsset,HybridCLR.Runtime}.dll`，并运行 `HybridCLR/Installer...` 初始化本地 libil2cpp（数据在 `Library/HybridCLR`，删 Library 后需重跑）。
 
 ### 4.2 构建客户端 DLL
 
@@ -101,7 +102,8 @@ dotnet build Source/Server/App/ET.App.csproj
 
 - 输出目录为仓库根目录 `Bin/`。
 - 按运行指南，服务端进程的工作目录应是仓库根目录（不是 `Bin/`），示例：`dotnet Bin/ET.App.dll --Console=1`。
-- 启服脚本：`powershell -ExecutionPolicy Bypass -File Scripts/StartServer.ps1`（默认 `--SceneName=StateSync --Process=1 --StartConfig=StartConfig/Localhost --Console=1`；可选 `-Build`、`-StartConfig`、`-Process`、`-Develop`、`-LogLevel`、`-Console`、`-Watcher`、`-WithMongo`）。
+- 启服脚本：`powershell -ExecutionPolicy Bypass -File Source/StartServer.ps1`（默认 `--SceneName=StateSync --Process=1 --StartConfig=StartConfig/Localhost --Console=1`；可选 `-Build`、`-StartConfig`、`-Process`、`-Develop`、`-LogLevel`、`-Console`、`-Watcher`、`-WithMongo`）。
+- 一键打包：Unity 菜单 `ET/Loader/Build Tool → BuildPackage`（`BuildHelper.Build` 会依次执行 HybridCLR `Generate/All`、`CopyAotDlls`、YooAsset SBP 打包、`BuildPlayer` 到 `Release/ET.exe`；详见 `Book/1.1运行指南.md` 第 6 节）。打包前先用 `Source/build-client.ps1` 部署最新热更/AOT DLL，且目标平台需与 Unity 当前 activeBuildTarget 一致。
 
 ### 4.4 变更后自检
 
@@ -125,6 +127,6 @@ dotnet build Source/Server/App/ET.App.csproj
 ## 6. 当前工作区注意事项
 
 - 当前分支：`release9.0`（跟踪 `origin/release9.0`）。
-- 工作区存在大量未提交改动（`Packages/`、`Assets/3rd/` 等已有删除，`Assets/Editor`、`Assets/Plugins`、`Assets/Res`、`Source/` 等有未跟踪内容），这是仓库现状，**不要回滚或清理**，也不要把它当成自己的改动。
+- 工作区可能带有尚未提交的重构/整理改动（如文档改写、旧文件删除、重建的 `Assets/Plugins/ET/*.dll` 等），**不要回滚或清理**，也不要把它当成自己的改动。
 - 改动前用定向 `git status` / `git diff -- <path>` 确认目标文件状态；不要用全量 `git status` 输出做判断。
 - Unity MCP 包通过 `Packages/manifest.json` 指向外部路径 `E:/UGit/unity-mcp/MCPForUnity`，换机器时该路径可能不存在，需要相应调整。

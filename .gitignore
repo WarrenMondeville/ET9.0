@@ -61,3 +61,4 @@ Bundles.meta
 # 客户端构建脚本部署的调试符号（DLL 已入库，PDB 每次覆盖生成）
 Assets/Plugins/ET/**/*.pdb
 Assets/Plugins/ET/**/*.pdb.meta
+/Assets/Plugins/ET
