@@ -24,18 +24,13 @@
         <NoWarn>0169,0649,3021,8981,CS9193,CS9192</NoWarn>
     </PropertyGroup>
     <ItemGroup>
-        <!-- Robot runs as a simulated client inside the server process and reuses login/statesync Model sources. -->
+        <!-- Robot runs as a simulated client inside the server process and reuses login/statesync Model sources (Model + Hotfix merged). -->
         <Compile Include="..\..\Client\*\Model\**\*.cs" Exclude="..\..\Client\excel\Model\**\*.cs;..\..\Client\proto\Model\**\*.cs">
             <Link>ClientModel\%(RecursiveDir)%(FileName)%(Extension)</Link>
-        </Compile>
-        <!-- Reuses login/statesync Hotfix sources (LoginHelper/EnterMapHelper etc.). -->
-        <Compile Include="..\..\Client\*\Hotfix\**\*.cs">
-            <Link>ClientHotfix\%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Model\ET.Model.csproj" />
-        <ProjectReference Include="..\Hotfix\ET.Hotfix.csproj" />
         <ProjectReference Include="..\..\Tools\sourcegenerator\ET.SourceGenerator\ET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
     <ItemGroup>

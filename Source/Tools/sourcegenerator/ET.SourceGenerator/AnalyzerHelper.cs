@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.CodeAnalysis;
@@ -98,19 +98,38 @@ namespace ET
 
         public static bool HasAttributeInTypeAndBaseTyes(this ITypeSymbol typeSymbol, string AttributeName)
         {
-            if (typeSymbol.HasAttribute(AttributeName))
+            if (HasAttributeInternal(typeSymbol))
             {
                 return true;
             }
 
             foreach (var baseType in typeSymbol.BaseTypes())
             {
-                if (baseType.HasAttribute(AttributeName))
+                if (HasAttributeInternal(baseType))
                 {
                     return true;
                 }
             }
             return false;
+
+            bool HasAttributeInternal(ITypeSymbol symbol)
+            {
+                foreach (AttributeData? attributeData in symbol.GetAttributes())
+                {
+                    INamedTypeSymbol? attributeType = attributeData.AttributeClass;
+                    while (attributeType != null)
+                    {
+                        if (attributeType.ToString() == AttributeName)
+                        {
+                            return true;
+                        }
+
+                        attributeType = attributeType.BaseType;
+                    }
+                }
+
+                return false;
+            }
         }
 
         public static IEnumerable<ITypeSymbol> BaseTypes(this ITypeSymbol typeSymbol)

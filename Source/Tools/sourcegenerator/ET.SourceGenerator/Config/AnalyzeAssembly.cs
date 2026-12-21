@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 
 namespace ET
 {
@@ -6,28 +6,26 @@ namespace ET
     {
         private const string Core = "ET.Core";
         private const string Model = "ET.Model";
-        private const string Hotfix = "ET.Hotfix";
-        private const string ModelView = "ET.ModelView";
-        private const string HotfixView = "ET.HotfixView";
+        private const string View = "ET.View";
 
         public static readonly string[] AllHotfix =
         [
-            Hotfix, HotfixView
+            Model, View
         ];
 
         public static readonly string[] AllModel =
         [
-            Model, ModelView
+            Model, View
         ];
 
         public static readonly string[] AllModelHotfix =
         [
-            Model, Hotfix, ModelView, HotfixView
+            Model, View
         ];
         
         public static readonly string[] All =
         [
-            Core, Model, Hotfix, ModelView, HotfixView
+            Core, Model, View
         ];
         
         public static readonly string[] AllLogicModel =

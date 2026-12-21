@@ -20,9 +20,7 @@ MonoBehaviour:
   hotUpdateAssemblyDefinitions: []
   hotUpdateAssemblies:
   - ET.Model
-  - ET.Hotfix
-  - ET.ModelView
-  - ET.HotfixView
+  - ET.View
   preserveHotUpdateAssemblies: []
   externalHotUpdateAssembliyDirs:
   - Source/Client/bin/Player

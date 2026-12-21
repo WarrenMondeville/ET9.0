@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using HybridCLR;
 using UnityEngine;
@@ -10,7 +9,7 @@ namespace ET
     public class CodeLoader: Singleton<CodeLoader>, ISingletonAwake
     {
         private Assembly modelAssembly;
-        private Assembly modelViewAssembly;
+        private Assembly viewAssembly;
 
         private Dictionary<string, TextAsset> dlls;
         private Dictionary<string, TextAsset> aotDlls;
@@ -39,13 +38,13 @@ namespace ET
             {
                 byte[] modelAssBytes = this.dlls["ET.Model.dll"].bytes;
                 byte[] modelPdbBytes = this.dlls["ET.Model.pdb"].bytes;
-                byte[] modelViewAssBytes = this.dlls["ET.ModelView.dll"].bytes;
-                byte[] modelViewPdbBytes = this.dlls["ET.ModelView.pdb"].bytes;
+                byte[] viewAssBytes = this.dlls["ET.View.dll"].bytes;
+                byte[] viewPdbBytes = this.dlls["ET.View.pdb"].bytes;
                 // 如果需要测试，可替换成下面注释的代码直接加载Packages/cn.etetet.loader/Code/ET.Model.dll.bytes，但真正打包时必须使用上面的代码
                 //modelAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.Model.dll.bytes"));
                 //modelPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.Model.pdb.bytes"));
-                //modelViewAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.ModelView.dll.bytes"));
-                //modelViewPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.ModelView.pdb.bytes"));
+                //viewAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.View.dll.bytes"));
+                //viewPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.View.pdb.bytes"));
 
                 if (Define.EnableIL2CPP)
                 {
@@ -56,26 +55,21 @@ namespace ET
                     }
                 }
                 this.modelAssembly = Assembly.Load(modelAssBytes, modelPdbBytes);
-                this.modelViewAssembly = Assembly.Load(modelViewAssBytes, modelViewPdbBytes);
+                this.viewAssembly = Assembly.Load(viewAssBytes, viewPdbBytes);
             }
             else
             {
                 // Editor: hot-update assemblies are already loaded as Editor plugins
                 // (Assets/Plugins/ET/Editor). Reusing them keeps type identity consistent
                 // with ET.Core/ET.Loader; loading the same bytes again would create a
-                // second ET.Model/ET.HotfixView identity and break EventSystem invokers.
+                // second ET.Model/ET.View identity and break EventSystem invokers.
                 this.modelAssembly = GetLoadedAssembly("ET.Model");
-                this.modelViewAssembly = GetLoadedAssembly("ET.ModelView");
+                this.viewAssembly = GetLoadedAssembly("ET.View");
             }
-            
-            (Assembly hotfixAssembly, Assembly hotfixViewAssembly) = Define.IsEditor
-                    ? (GetLoadedAssembly("ET.Hotfix"), GetLoadedAssembly("ET.HotfixView"))
-                    : this.LoadHotfix();
 
             World.Instance.AddSingleton<CodeTypes, Assembly[]>(new[]
             {
-                typeof (World).Assembly, typeof (Init).Assembly, this.modelAssembly, this.modelViewAssembly, hotfixAssembly,
-                hotfixViewAssembly
+                typeof (World).Assembly, typeof (Init).Assembly, this.modelAssembly, this.viewAssembly
             });
 
             IStaticMethod start = new StaticMethod(this.modelAssembly, "ET.Entry", "Start");
@@ -94,49 +88,26 @@ namespace ET
             throw new Exception($"assembly not loaded: {name}, please run Source/build-client.ps1");
         }
 
-        private (Assembly, Assembly) LoadHotfix()
+        public void Reload()
         {
-            byte[] hotfixAssBytes;
-            byte[] hotfixPdbBytes;
-            byte[] hotfixViewAssBytes;
-            byte[] hotfixViewPdbBytes;
-            Assembly hotfixAssembly = null;
-            Assembly hotfixViewAssembly = null;
             if (!Define.IsEditor)
             {
-                hotfixAssBytes = this.dlls["ET.Hotfix.dll"].bytes;
-                hotfixPdbBytes = this.dlls["ET.Hotfix.pdb"].bytes;
-                hotfixViewAssBytes = this.dlls["ET.HotfixView.dll"].bytes;
-                hotfixViewPdbBytes = this.dlls["ET.HotfixView.pdb"].bytes;
-                // 如果需要测试，可替换成下面注释的代码直接加载Packages/cn.etetet.loader/Code/Hotfix.dll.bytes，但真正打包时必须使用上面的代码
-                //hotfixAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.Hotfix.dll.bytes"));
-                //hotfixPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.Hotfix.pdb.bytes"));
-                //hotfixViewAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.HotfixView.dll.bytes"));
-                //hotfixViewPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.HotfixView.pdb.bytes"));
-                hotfixAssembly = Assembly.Load(hotfixAssBytes, hotfixPdbBytes);
-                hotfixViewAssembly = Assembly.Load(hotfixViewAssBytes, hotfixViewPdbBytes);
+                byte[] modelAssBytes = this.dlls["ET.Model.dll"].bytes;
+                byte[] modelPdbBytes = this.dlls["ET.Model.pdb"].bytes;
+                byte[] viewAssBytes = this.dlls["ET.View.dll"].bytes;
+                byte[] viewPdbBytes = this.dlls["ET.View.pdb"].bytes;
+                this.modelAssembly = Assembly.Load(modelAssBytes, modelPdbBytes);
+                this.viewAssembly = Assembly.Load(viewAssBytes, viewPdbBytes);
             }
             else
             {
-                hotfixAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.Hotfix.dll.bytes"));
-                hotfixPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.Hotfix.pdb.bytes"));
-                hotfixViewAssBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.HotfixView.dll.bytes"));
-                hotfixViewPdbBytes = File.ReadAllBytes(Path.Combine(Define.CodeDir, "ET.HotfixView.pdb.bytes"));
-                hotfixAssembly = Assembly.Load(hotfixAssBytes, hotfixPdbBytes);
-                hotfixViewAssembly = Assembly.Load(hotfixViewAssBytes, hotfixViewPdbBytes);
+                this.modelAssembly = GetLoadedAssembly("ET.Model");
+                this.viewAssembly = GetLoadedAssembly("ET.View");
             }
-            
-            return (hotfixAssembly, hotfixViewAssembly);
-        }
-
-        public void Reload()
-        {
-            (Assembly hotfixAssembly, Assembly hotfixViewAssembly) = this.LoadHotfix();
 
             CodeTypes codeTypes = World.Instance.AddSingleton<CodeTypes, Assembly[]>(new[]
             {
-                typeof (World).Assembly, typeof (Init).Assembly, this.modelAssembly, this.modelViewAssembly, hotfixAssembly,
-                hotfixViewAssembly
+                typeof (World).Assembly, typeof (Init).Assembly, this.modelAssembly, this.viewAssembly
             });
             codeTypes.CodeProcess();
 

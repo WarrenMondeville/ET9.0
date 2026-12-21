@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -28,19 +28,10 @@ namespace ET
             {
                 return GenerateCustomProject(content, globalConfig.CodeMode, "Model");
             }
-            
-            if (path.EndsWith("ET.Hotfix.csproj"))
-            {
-                return GenerateCustomProject(content, globalConfig.CodeMode, "Hotfix");
-            }
 
-            if (path.EndsWith("ET.ModelView.csproj"))
+            if (path.EndsWith("ET.View.csproj"))
             {
-                return GenerateCustomProject(content, globalConfig.CodeMode, "ModelView");
-            }
-            if (path.EndsWith("ET.HotfixView.csproj"))
-            {
-                return GenerateCustomProject(content, globalConfig.CodeMode, "HotfixView");
+                return GenerateCustomProject(content, globalConfig.CodeMode, "View");
             }
 
             return content;
@@ -81,9 +72,7 @@ namespace ET
                 switch (dllName)
                 {
                     case "Model":
-                    case "Hotfix":
-                    case "HotfixView":
-                    case "ModelView":
+                    case "View":
                     {
                         var target = newDoc.CreateElement("Target", newDoc.DocumentElement.NamespaceURI);
                         target.SetAttribute("Name", "AfterBuild");

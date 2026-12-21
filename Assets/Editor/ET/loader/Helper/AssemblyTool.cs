@@ -13,7 +13,7 @@ namespace ET
         /// <summary>
         /// 程序集名字数组
         /// </summary>
-        public static readonly string[] DllNames = { "ET.Hotfix", "ET.HotfixView", "ET.Model", "ET.ModelView" };
+        public static readonly string[] DllNames = { "ET.Model", "ET.View" };
 
         /// <summary>
         /// 菜单和快捷键编译按钮

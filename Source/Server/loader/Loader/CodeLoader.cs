@@ -13,8 +13,6 @@ namespace ET
 
         private Assembly assembly;
 
-        private Assembly hotfixAssembly;
-
         private Assembly robotAssembly;
 
         public void Awake()
@@ -33,9 +31,9 @@ namespace ET
                 }
             }
 
-            this.LoadHotfixAssemblies();
+            this.LoadRobotAssembly();
 
-            List<Assembly> codeAssemblies = new() { typeof (World).Assembly, typeof (Init).Assembly, this.assembly, this.hotfixAssembly };
+            List<Assembly> codeAssemblies = new() { typeof (World).Assembly, typeof (Init).Assembly, this.assembly };
             if (this.robotAssembly != null)
             {
                 codeAssemblies.Add(this.robotAssembly);
@@ -46,12 +44,11 @@ namespace ET
             start.Run();
         }
 
-        private void LoadHotfixAssemblies()
+        private void LoadRobotAssembly()
         {
             assemblyLoadContext?.Unload();
             GC.Collect();
-            assemblyLoadContext = new AssemblyLoadContext("ET.Hotfix", true);
-            this.hotfixAssembly = LoadAssembly(assemblyLoadContext, "./Bin/ET.Hotfix.dll", "./Bin/ET.Hotfix.pdb");
+            assemblyLoadContext = new AssemblyLoadContext("ET.Robot", true);
             const string robotDll = "./Bin/ET.Robot.dll";
             if (File.Exists(robotDll))
             {
@@ -78,9 +75,9 @@ namespace ET
         
         public void Reload()
         {
-            this.LoadHotfixAssemblies();
+            this.LoadRobotAssembly();
 			
-            List<Assembly> codeAssemblies = new() { typeof (World).Assembly, typeof (Init).Assembly, this.assembly, this.hotfixAssembly };
+            List<Assembly> codeAssemblies = new() { typeof (World).Assembly, typeof (Init).Assembly, this.assembly };
             if (this.robotAssembly != null)
             {
                 codeAssemblies.Add(this.robotAssembly);

@@ -17,12 +17,28 @@ $runtimeDir = Join-Path $pluginRoot "Runtime"
 $codeDir = Join-Path $repoRoot "Assets\Res\loader\Bundles\Code"
 $env:DOTNET_CLI_UI_LANGUAGE = "en"
 
-$hotfixNames = @("ET.Model", "ET.ModelView", "ET.Hotfix", "ET.HotfixView")
+$hotfixNames = @("ET.Model", "ET.View")
+$obsoleteNames = @("ET.Hotfix", "ET.ModelView", "ET.HotfixView")
 $aotNames = @("ET.Core", "ET.Loader", "ET.MemoryPack", "ET.Recast", "ET.SourceGeneratorAttribute", "ET.ReferenceCollector")
 
 New-Item -ItemType Directory -Path $codeDir -Force | Out-Null
 if (-not $HotfixOnly) {
     New-Item -ItemType Directory -Path $editorDir, $runtimeDir -Force | Out-Null
+    # Remove deployed assemblies from the old four-assembly layout so Unity does not load stale plugins.
+    foreach ($name in $obsoleteNames) {
+        foreach ($file in @("$name.dll", "$name.pdb", "$name.dll.meta", "$name.pdb.meta")) {
+            $path = Join-Path $editorDir $file
+            if (Test-Path $path) { Remove-Item $path -Force }
+        }
+    }
+}
+
+# Remove hot-update bytes from the old four-assembly layout so YooAsset bundles do not contain stale code.
+foreach ($name in $obsoleteNames) {
+    foreach ($file in @("$name.dll.bytes", "$name.pdb.bytes", "$name.dll.bytes.meta", "$name.pdb.bytes.meta")) {
+        $path = Join-Path $codeDir $file
+        if (Test-Path $path) { Remove-Item $path -Force }
+    }
 }
 
 if (-not $SkipBuild) {
@@ -31,7 +47,7 @@ if (-not $SkipBuild) {
         $variants = @("Player")
     }
     foreach ($variant in $variants) {
-        & dotnet build (Join-Path $clientDir "ET.HotfixView.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
+        & dotnet build (Join-Path $clientDir "ET.View.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
         if ($LASTEXITCODE -ne 0) { throw "Client build failed: $variant" }
     }
 }

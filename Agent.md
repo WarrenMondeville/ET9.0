@@ -22,7 +22,7 @@
 | --- | --- |
 | `Source/Share/` | 前后端共享：ECS 核心（`core`）、模型、状态同步、寻路、网络、数学库、配置系统等 |
 | `Source/Client/` | 客户端各模块（`loader`、`login`、`statesync`、`ui`、`yooassets`、`memorypack`、`excel`、`proto`、`referencecollector` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
-| `Source/Server/` | 服务端：`App`（入口）、`Model`、`Hotfix`、`Robot`（独立机器人/压测 `ET.Robot.csproj`，复用客户端 `login`/`statesync` 的 Model/Hotfix 源码），以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
+| `Source/Server/` | 服务端：`App`（入口）、`Model`（已合并原 Hotfix）、`Robot`（独立机器人/压测 `ET.Robot.csproj`，复用客户端 `login`/`statesync` 的 Model 源码），以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
 | `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`sourcegenerator` 等 |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
@@ -40,21 +40,19 @@
 
 ## 3. 代码组织与架构约定
 
-### 3.1 Model / View / Hotfix 分层
+### 3.1 Model / View 分层
 
-模块按四类目录拆分（各模块下可见同名子目录）：
+模块按两类目录拆分（各模块下可见同名子目录）：
 
-- `Model/`：数据、组件、配置（纯数据，不含 Unity 视图对象）；
-- `ModelView/`：需要引用 Unity / 视图层的模型数据；
-- `Hotfix/`：热更业务逻辑（Model 层逻辑与系统）；
-- `HotfixView/`：热更视图/表现逻辑。
+- `Model/`：数据、组件、配置与业务逻辑（原 Model + Hotfix 已合并，客户端与服务端共用此布局）；
+- `View/`：需要引用 Unity / 视图层的模型数据与表现逻辑（原 ModelView + HotfixView 已合并，仅客户端）。
 
 **不要**把逻辑写进组件类本身。ET 使用 `[EntitySystemOf(typeof(Xxx))]` + `[EntitySystem]` 的静态部分类扩展组件，新增系统时遵循同文件的写法；数据用 `[ComponentOf]` / `[ChildOf]` 等特性声明归属。源码生成器 `Source/Tools/sourcegenerator/ET.SourceGenerator.dll` 通过 csproj 的 `<Analyzer>` 自动参与编译。
 
 ### 3.2 程序集划分
 
-- 服务端与客户端各自有 `ET.Core` / `ET.Model` / `ET.Hotfix` 等程序集；共享代码在 `Source/Share/`。
-- 客户端 `ET.HotfixView.csproj` 会构建 `Player` 与 `Editor` 两个变体，并由 `Source/build-client.ps1` 部署：
+- 客户端热更程序集为 `ET.Model` / `ET.View`，服务端热更程序集为合并后的 `ET.Model`；AOT 公共程序集为 `ET.Core` / `ET.Loader` 等；共享代码在 `Source/Share/`。
+- 客户端 `ET.View.csproj` 会构建 `Player` 与 `Editor` 两个变体，并由 `Source/build-client.ps1` 部署：
   - Editor Play：使用 `Assets/Plugins/ET/Editor/` 下的 DLL；
   - Player：AOT 程序集进 `Assets/Plugins/ET/Runtime/`，热更程序集以 `.dll.bytes` 进 `Assets/Res/loader/Bundles/Code/`。
 - **改完客户端 C# 代码后必须重新构建并部署 DLL**（见第 4 节），否则 Unity 中运行的是旧程序集。
@@ -62,7 +60,7 @@
 
 ### 3.3 UI
 
-- UI 框架在 `Source/Client/ui/`：`UI`、`UIComponent`、`UIGlobalComponent`、`UIEvent` 等；业务 UI 示例见 `Source/Client/statesync/HotfixView/UI/`（`UILogin`、`UILobby`、`UIHelp`）。
+- UI 框架在 `Source/Client/ui/`：`UI`、`UIComponent`、`UIGlobalComponent`、`UIEvent` 等；业务 UI 示例见 `Source/Client/statesync/View/UI/`（`UILogin`、`UILobby`、`UIHelp`）。
 - UI 通过层级路径/节点名取子界面（`UISystem.Get`），事件用 `[UIEvent]` 特性挂接。
 - 运行期全局配置：`Assets/Res/loader/Resources/GlobalConfig.asset`（当前 `CodeMode: 1`、`SceneName: StateSync`、`Address: 127.0.0.1:10101`）。切换客户端/服务端一体模式或场景时检查该文件。
 
@@ -90,8 +88,8 @@ powershell -ExecutionPolicy Bypass -File Source/build-client.ps1 `
 
 - 默认 `UnityManagedDir` 即上面的路径；本机 Unity 安装位置不同时必须显式传参。
 - 可选参数：`-CodeVariant Player|Editor`（默认 `Player`，决定写入 `Assets/Res/loader/Bundles/Code/*.dll.bytes` 的热更程序集变体）、`-SkipBuild`（跳过编译，只做部署）。
-- 脚本会先分别以 `Variant=Player` / `Variant=Editor` 构建 `Source/Client/ET.HotfixView.csproj`，再把 AOT 与热更 DLL 部署到 `Assets/Plugins/ET/{Editor,Runtime}` 与 `Assets/Res/loader/Bundles/Code/`。
-- 也可单独构建工程：`dotnet build Source/Client/ET.HotfixView.csproj -v m`。
+- 脚本会先分别以 `Variant=Player` / `Variant=Editor` 构建 `Source/Client/ET.View.csproj`，再把 AOT 与热更 DLL 部署到 `Assets/Plugins/ET/{Editor,Runtime}` 与 `Assets/Res/loader/Bundles/Code/`。
+- 也可单独构建工程：`dotnet build Source/Client/ET.View.csproj -v m`。
 - 编译成功的判据：输出 0 错误；并确认部署后的 DLL 时间戳晚于对应源文件。
 
 ### 4.3 构建/运行服务端

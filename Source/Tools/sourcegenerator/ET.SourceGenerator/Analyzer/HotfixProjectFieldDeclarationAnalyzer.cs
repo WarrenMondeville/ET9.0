@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+using System.Collections.Immutable;
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -55,6 +56,12 @@ namespace ET
 
         private void Analyzer(SemanticModelAnalysisContext context, INamedTypeSymbol namedTypeSymbol)
         {
+            // Model 与 Hotfix 合并进同一程序集后，实体/配置等 Object 体系类以及特性类允许声明字段与属性。
+            if (namedTypeSymbol.BaseTypes().Any(t => t.ToString() is "ET.Object" or "ET.EnableClassAttribute" or "System.Attribute"))
+            {
+                return;
+            }
+
             foreach (ISymbol? memberSymbol in namedTypeSymbol.GetMembers())
             {
                 // 筛选出属性成员
