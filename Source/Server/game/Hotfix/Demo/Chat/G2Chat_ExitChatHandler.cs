@@ -1,0 +1,13 @@
+namespace ET.Server
+{
+    [MessageHandler(SceneType.Chat)]
+    public class G2Chat_ExitChatHandler: MessageLocationHandler<ChatInfoUnit, G2Chat_ExitChat, Chat2G_ExitChat>
+    {
+        protected override async ETTask Run(ChatInfoUnit unit, G2Chat_ExitChat request, Chat2G_ExitChat response)
+        {
+            await unit.RemoveLocation(LocationType.Player);
+            unit.Dispose();
+            await ETTask.CompletedTask;
+        }
+    }
+}

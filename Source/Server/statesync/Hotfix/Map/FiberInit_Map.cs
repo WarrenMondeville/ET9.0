@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 
 namespace ET.Server
 {
@@ -17,6 +17,7 @@ namespace ET.Server
             root.AddComponent<AOIManagerComponent>();
             root.AddComponent<LocationProxyComponent>();
             root.AddComponent<MessageLocationSenderComponent>();
+            root.AddComponent<DBManagerComponent>();
 
             await ETTask.CompletedTask;
         }

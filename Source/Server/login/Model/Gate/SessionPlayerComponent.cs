@@ -1,4 +1,4 @@
-﻿namespace ET.Server
+namespace ET.Server
 {
 	[ComponentOf(typeof(Session))]
 	public class SessionPlayerComponent : Entity, IAwake, IDestroy
@@ -16,5 +16,11 @@
 				this.player = value;
 			}
 		}
+
+		public long PlayerId { get; set; }
+
+		public long AccountId { get; set; }
+
+		public bool IsLoginAgain { get; set; }
 	}
 }

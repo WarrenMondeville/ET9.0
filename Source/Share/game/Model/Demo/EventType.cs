@@ -1,0 +1,146 @@
+//using UnityEngine;
+
+
+namespace ET
+{
+    namespace EventType
+    {
+        public struct AdventureBattleReport
+        {
+            public Scene ClientScene;
+            public BattleRoundResult BattleRoundResult;
+            public int Round;
+        }
+        public struct AdventureBattleOver
+        {
+            public Scene ClientScene;
+            public Unit WinUnit;
+        }
+        public struct AdventureBattleRoundView
+        {
+            public Scene ClientScene;
+            public Unit AttackUnit;
+            public Unit TargetUnit;
+        }
+        public struct AdventureBattleRound
+        {
+            public Scene ClientScene;
+            public Unit AttackUnit;
+            public Unit TargetUnit;
+        }
+        public struct AdventureRoundReset
+        {
+            public Scene ClientScene;
+        }
+        public struct AppStart
+        {
+        }
+
+        public struct SceneChangeStart
+        {
+            public Scene ClientScene;
+        }
+        
+        
+        public struct SceneChangeFinish
+        {
+            public Scene ClientScene;
+            public Scene CurrentScene;
+        }
+
+
+        /*wada
+        public class ChangePosition: DisposeObject
+        {
+            public static readonly ChangePosition Instance = new ChangePosition();
+
+            public Unit Unit;
+            public WrapVector3 OldPos = new WrapVector3();
+
+            // 因为是重复利用的，所以用完PublishClass会调用Dispose
+            public override void Dispose()
+            {
+                this.Unit = null;
+            }
+        }
+    
+
+        public class ChangeRotation: DisposeObject
+        {
+            public static readonly ChangeRotation Instance = new ChangeRotation();
+                   
+            public Unit Unit;
+                   
+            // 因为是重复利用的，所以用完PublishClass会调用Dispose
+            public override void Dispose()
+            {
+                this.Unit = null;
+            }
+        }*/
+
+        public struct PingChange
+        {
+            public Scene ClientScene;
+            public long Ping;
+        }
+        
+        public struct AfterCreateClientScene
+        {
+            public Scene ClientScene;
+        }
+        
+        public struct AfterCreateCurrentScene
+        {
+            public Scene CurrentScene;
+        }
+        
+        public struct AfterCreateLoginScene
+        {
+            public Scene LoginScene;
+        }
+
+        public struct AppStartInitFinish
+        {
+            public Scene ClientScene;
+        }
+
+        public struct LoginFinish
+        {
+            public Scene ClientScene;
+        }
+
+        public struct LoadingBegin
+        {
+            public Scene Scene;
+        }
+
+        public struct LoadingFinish
+        {
+            public Scene Scene;
+        }
+
+        public struct EnterMapFinish
+        {
+            public Scene ClientScene;
+        }
+
+        public struct AfterUnitCreate
+        {
+            public Unit Unit;
+        }
+
+        public struct MakeQueueOver
+        {
+            public Scene ClientScene;
+        }        
+        public struct UpdateTaskInfo
+        {
+            public Scene ClientScene;
+        }
+        
+        public struct UpdateChatInfo
+        {
+            public Scene ClientScene;
+        }
+    }
+}

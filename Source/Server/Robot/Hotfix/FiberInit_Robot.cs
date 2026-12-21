@@ -1,4 +1,4 @@
-﻿namespace ET.Client
+namespace ET.Client
 {
     [Invoke(SceneType.Robot)]
     public class FiberInit_Robot: AInvokeHandler<FiberInit, ETTask>
@@ -17,7 +17,7 @@
             root.SceneType = SceneType.StateSync;
 
             await EventSystem.Instance.PublishAsync(root, new AppStartInitFinish());
-            await LoginHelper.Login(root, "127.0.0.1:10101", root.Name, "");
+            await LoginHelper.LoginByRouterAsync(root, "127.0.0.1:10101", root.Name, "");
             await EnterMapHelper.EnterMapAsync(root);
             
             root.AddComponent<AIComponent, int>(1);

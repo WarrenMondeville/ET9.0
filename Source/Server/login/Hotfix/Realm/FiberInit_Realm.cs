@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 
 namespace ET.Server
 {
@@ -13,6 +13,8 @@ namespace ET.Server
             root.AddComponent<CoroutineLockComponent>();
             root.AddComponent<ProcessInnerSender>();
             root.AddComponent<MessageSender>();
+            root.AddComponent<TokenComponent>();
+            root.AddComponent<DBManagerComponent>();
             StartSceneConfig startSceneConfig = StartSceneConfigCategory.Instance.Get(root.Fiber.Id);
             root.AddComponent<NetComponent, IKcpTransport>(new UdpTransport(startSceneConfig.InnerIPPort));
 

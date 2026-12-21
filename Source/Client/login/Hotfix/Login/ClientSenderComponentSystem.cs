@@ -1,4 +1,4 @@
-﻿using System.Threading.Tasks;
+using System.Threading.Tasks;
 
 namespace ET.Client
 {
@@ -48,6 +48,39 @@ namespace ET.Client
             NetClient2Main_Login response = await self.Root().GetComponent<ProcessInnerSender>().Call(self.netClientActorId, main2NetClientLogin) as NetClient2Main_Login;
             
             return response.PlayerId;
+        }
+
+        private static async ETTask EnsureFiber(this ClientSenderComponent self)
+        {
+            if (self.fiberId != 0)
+            {
+                return;
+            }
+            self.fiberId = await FiberManager.Instance.Create(SchedulerType.ThreadPool, 0, SceneType.NetClient, "");
+            self.netClientActorId = new ActorId(self.Fiber().Process, self.fiberId);
+        }
+
+        public static async ETTask<NetClient2Main_LoginAccount> LoginAccountAsync(this ClientSenderComponent self, string address, string account, string password)
+        {
+            await self.EnsureFiber();
+            Main2NetClient_LoginAccount request = Main2NetClient_LoginAccount.Create();
+            request.OwnerFiberId = self.Fiber().Id;
+            request.Address = address;
+            request.AccountName = account;
+            request.Password = password;
+            return await self.Root().GetComponent<ProcessInnerSender>().Call(self.netClientActorId, request) as NetClient2Main_LoginAccount;
+        }
+
+        public static async ETTask<NetClient2Main_EnterGame> EnterGameAsync(this ClientSenderComponent self, string realmAddress, long accountId, string realmKey, long roleId)
+        {
+            await self.EnsureFiber();
+            Main2NetClient_EnterGame request = Main2NetClient_EnterGame.Create();
+            request.OwnerFiberId = self.Fiber().Id;
+            request.RealmAddress = realmAddress;
+            request.AccountId = accountId;
+            request.RealmKey = realmKey;
+            request.RoleId = roleId;
+            return await self.Root().GetComponent<ProcessInnerSender>().Call(self.netClientActorId, request) as NetClient2Main_EnterGame;
         }
 
         public static void Send(this ClientSenderComponent self, IMessage message)

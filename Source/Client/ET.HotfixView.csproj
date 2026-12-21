@@ -17,6 +17,12 @@
     <ProjectReference Include="ET.SourceGeneratorAttribute.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="DOTween">
+      <HintPath>$(RepoRoot)Assets\Plugs\DOTween\DOTween.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
     <Analyzer Include="$(SourceRoot)Tools\sourcegenerator\ET.SourceGenerator.dll" />
     <Analyzer Include="$(MSBuildThisFileDirectory)memorypack\Runtime\MemoryPack.Generator\MemoryPack.Generator.Roslyn3.dll" />
   </ItemGroup>

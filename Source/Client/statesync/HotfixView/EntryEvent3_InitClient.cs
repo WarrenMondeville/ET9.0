@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-
 namespace ET.Client
 {
     [Event(SceneType.StateSync)]
@@ -10,13 +6,22 @@ namespace ET.Client
         protected override async ETTask Run(Scene root, EntryEvent3 args)
         {
             root.AddComponent<GlobalComponent>();
-            root.AddComponent<UIGlobalComponent>();
-            root.AddComponent<UIComponent>();
-            root.AddComponent<ResourcesLoaderComponent>();
             root.AddComponent<PlayerComponent>();
             root.AddComponent<CurrentScenesComponent>();
-            
-            await EventSystem.Instance.PublishAsync(root, new AppStartInitFinish());
+            root.AddComponent<AccountInfoComponent>();
+            root.AddComponent<ServerInfosComponent>();
+            root.AddComponent<RoleInfosComponent>();
+            root.AddComponent<AdventureComponent>();
+            root.AddComponent<BagComponent>();
+            root.AddComponent<ChatComponent>();
+            root.AddComponent<EquipmentsComponent>();
+            root.AddComponent<ForgeComponent>();
+            root.AddComponent<RankComponent>();
+            root.AddComponent<TaskComponent>();
+
+            EventSystem.Instance.Publish(root, new ET.EventType.AfterCreateClientScene() { ClientScene = root });
+            await EventSystem.Instance.PublishAsync(root, new ET.EventType.AppStartInitFinish() { ClientScene = root });
+            await ETTask.CompletedTask;
         }
     }
 }
