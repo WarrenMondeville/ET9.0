@@ -10,35 +10,62 @@ namespace ET
         private static Dictionary<string, GameObjectPool> poolDict = new Dictionary<string, GameObjectPool>();
         private static Dictionary<string, AssetHandle> assetHandles = new Dictionary<string, AssetHandle>();
         
-        public static void InitPool( string poolName, int size, PoolInflationType type = PoolInflationType.DOUBLE)
+        public static bool HasPool(string poolName)
+        {
+            return poolDict.ContainsKey(poolName);
+        }
+
+        /// <summary>
+        /// 异步加载预制体并初始化对象池（禁止同步加载资源）
+        /// </summary>
+        public static async ETTask InitPoolAsync(string poolName, int size, PoolInflationType type = PoolInflationType.DOUBLE)
         {
             if (poolDict.ContainsKey(poolName))
             {
                 return;
             }
-            else
+            try
             {
-                try
+                string location = ResolveUIAssetLocation(poolName);
+                if (location == null)
                 {
-                    GameObject pb = GetGameObjectByResType(poolName);
-                    if (pb == null)
-                    {
-                        Debug.LogError("[ResourceManager] Invalide prefab name for pooling :" + poolName);
-                        return;
-                    }
+                    Debug.LogError("[ResourceManager] Invalid prefab name for pooling :" + poolName);
+                    return;
+                }
 
-                    
-                    GameObject poolRoot = GameObject.Find("Global/PoolRoot");
-                    if (poolRoot == null)
-                    {
-                        poolRoot = GameObject.Find("Global");
-                    }
-                    poolDict[poolName] = new GameObjectPool(poolName, pb, poolRoot, size, type);
-                }
-                catch (Exception e)
+                if (!assetHandles.TryGetValue(location, out AssetHandle handle) || handle == null)
                 {
-                    Debug.LogError(e);
+                    handle = YooAssets.LoadAssetAsync<GameObject>(location);
+                    assetHandles[location] = handle;
                 }
+                await handle.Task;
+                if (poolDict.ContainsKey(poolName))
+                {
+                    return;
+                }
+
+                GameObject pb = handle.AssetObject as GameObject;
+                if (pb == null)
+                {
+                    Debug.LogError("[ResourceManager] Failed to load prefab for pooling :" + location);
+                    return;
+                }
+
+                GameObject poolRoot = GameObject.Find("Global/PoolRoot");
+                if (poolRoot == null)
+                {
+                    poolRoot = GameObject.Find("Global");
+                }
+                if (poolRoot == null)
+                {
+                    Debug.LogError("[ResourceManager] PoolRoot not found for pooling :" + poolName);
+                    return;
+                }
+                poolDict[poolName] = new GameObjectPool(poolName, pb, poolRoot, size, type);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(e);
             }
         }
         
@@ -81,13 +108,14 @@ namespace ET
         /// </summary>
         /// <OtherParam name="poolName"></OtherParam>
         /// <returns></returns>
-        public static GameObject GetObjectFromPool( string poolName,    bool autoActive = true, int autoCreate = 0)
+        public static GameObject GetObjectFromPool( string poolName,    bool autoActive = true)
         {
             GameObject result = null;
 
-            if (!poolDict.ContainsKey(poolName) && autoCreate > 0)
+            if (!poolDict.ContainsKey(poolName))
             {
-                InitPool(poolName, autoCreate, PoolInflationType.INCREMENT);
+                Debug.LogWarning("[ResourceManager] Pool is not ready, call InitPoolAsync first :" + poolName);
+                return null;
             }
 
             if (poolDict.ContainsKey(poolName))
@@ -155,23 +183,6 @@ namespace ET
                 return;
             }
             ReturnObjectToPool(t.gameObject);
-        }
-
-        public static GameObject GetGameObjectByResType( string poolName)
-        {
-            string location = ResolveUIAssetLocation(poolName);
-            if (location == null)
-            {
-                return null;
-            }
-
-            if (!assetHandles.TryGetValue(location, out AssetHandle handle))
-            {
-                handle = YooAssets.LoadAssetSync<GameObject>(location);
-                assetHandles[location] = handle;
-            }
-
-            return handle.AssetObject as GameObject;
         }
 
         public static string ResolveUIAssetLocation(string assetName)

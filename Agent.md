@@ -71,6 +71,15 @@
 - **不要手改生成的 C# 配置/协议代码**，应通过 `Source/Tools/` 下的工具或 Unity 编辑器 ET 菜单重新生成；不要直接改生成后的 bytes/二进制。
 - 编辑器工具菜单在 `Assets/Editor/ET/` 下按模块组织（`excel`、`proto`、`hybridclr`、`yooassets`、`loader` 等）。
 
+### 3.5 资源加载（强制异步，禁止同步加载资源）
+
+- **禁止同步加载资源**：新增或修改代码不得调用 YooAsset 的同步接口，包括但不限于 `LoadAssetSync`、`LoadAllAssetsSync`、`LoadSubAssetsSync`、`LoadRawFileSync`、`LoadSceneSync` 以及 `WaitForAsyncComplete`。资源包一律使用 `LoadAssetAsync` / `LoadAllAssetsAsync` 等异步接口并 `await`。
+- 原因：HostPlay 模式下未内置、未缓存的 bundle 需要从远端下载；同步加载内部的 `WaitForAsyncComplete` 会在同一帧自旋 1000 次后超时，报 `Operation DownloadNormalFileOperation failed to wait for async complete !`，随后 bundle 加载失败。
+- **UI 窗口**：统一使用 `UIComponent.ShowWindowAsync`（同步版 `ShowWindow` 已删除），关闭走 `HideWindow`（其栈式恢复内部异步重新打开）；按钮/事件入口若本身无法 `await`，用 `AddListenerAsync` 或异步方法 `.NoContext()` 触发。
+- **图标**：统一使用 `IconHelper.LoadIconSpriteAsync`；同步版 `LoadIconSprite` 已删除。列表 cell、监控刷新等无法 `await` 的入口可 `.NoContext()` 触发异步刷新，并在 `await` 后校验节点/数据是否仍有效，防止回调串号。
+- **对象池 / LoopScrollRect**：统一使用 `GameObjectPoolHelper.InitPoolAsync`（`GetObjectFromPool` 不再自动同步加载，池未就绪时返回 null 并告警）；`LoopScrollPrefabSource` 首次取 cell 时异步初始化池，完成后自动回调 `RefillCells` / `RefillCellsFromEnd`。需要预热的池（如 `RedDot`）在启动流程中 `await InitPoolAsync` 预热。
+- `Resources.Load` 仅允许用于启动期的内置配置 ScriptableObject（如 `GlobalConfig`、`YooConfig`），不得用于业务资源。
+
 ## 4. 构建与验证
 
 ### 4.1 打开工程
@@ -108,8 +117,9 @@ dotnet build Source/Server/App/ET.App.csproj
 1. `dotnet build` 0 错误（注意 `TreatWarningsAsErrors`）；
 2. 如改了客户端代码，重新执行 `Source/build-client.ps1` 完成部署；
 3. 如改了配置/协议，确认通过工具重新生成且生成物同步更新；
-4. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
-5. 未实机验证的部分要明确说明，不要声称已验证。
+4. 改动涉及资源加载时，确认 `Source/Client` 内不再出现 `LoadAssetSync` / `WaitForAsyncComplete` 等同步加载调用；
+5. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
+6. 未实机验证的部分要明确说明，不要声称已验证。
 
 ## 5. 编码与仓库红线
 

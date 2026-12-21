@@ -9,8 +9,7 @@ namespace ET.Client
             //args.ClientScene.GetComponent<UIComponent>().CloseWindow(WindowID.WindowID_Loading);
             args.ClientScene.GetComponent<UIComponent>().ClearAllWindow();
 
-            args.ClientScene.GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Main);
-            await ETTask.CompletedTask;
+            await args.ClientScene.GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Main);
             //await args.CurrentScene.GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Helper);
         }
     }

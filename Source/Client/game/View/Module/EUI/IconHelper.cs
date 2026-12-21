@@ -15,61 +15,32 @@ namespace ET.Client
             return $"Assets/Res/game/Bundles/Atlas/{atlasName}/{lower}.spriteatlas";
         }
 
-        private static SpriteAtlas GetAtlas(string atlasName)
+        private static async ETTask<SpriteAtlas> GetAtlasAsync(string atlasName)
         {
             string location = GetAtlasLocation(atlasName);
             Dictionary<string, HandleBase> atlasHandles = GlobalComponent.Instance.AssetHandles;
-            if (!atlasHandles.TryGetValue(location, out HandleBase handle))
+            if (!atlasHandles.TryGetValue(location, out HandleBase handle) || handle == null)
             {
-                handle = YooAssets.LoadAssetSync<SpriteAtlas>(location);
+                handle = YooAssets.LoadAssetAsync<SpriteAtlas>(location);
                 atlasHandles[location] = handle;
             }
-            return (handle as AssetHandle)?.AssetObject as SpriteAtlas;
-        }
-
-        /// <summary>
-        /// 同步加载图集图片资源
-        /// </summary>
-        public static Sprite LoadIconSprite(string atlasName, string spriteName)
-        {
-            try
+            AssetHandle assetHandle = handle as AssetHandle;
+            if (assetHandle == null)
             {
-                SpriteAtlas spriteAtlas = GetAtlas(atlasName);
-                if (spriteAtlas == null)
-                {
-                    Log.Error($"spriteAtlas is null: {atlasName}");
-                    return null;
-                }
-                Sprite sprite = spriteAtlas.GetSprite(spriteName);
-                if (null == sprite)
-                {
-                    Log.Warning($"sprite is null: {spriteName}");
-                }
-                return sprite;
-            }
-            catch (Exception e)
-            {
-                Log.Error(e);
                 return null;
             }
+            await assetHandle.Task;
+            return assetHandle.AssetObject as SpriteAtlas;
         }
 
         /// <summary>
-        /// 异步加载图集图片资源
+        /// 异步加载图集图片资源（禁止同步加载资源）
         /// </summary>
         public static async ETTask<Sprite> LoadIconSpriteAsync(string atlasName, string spriteName)
         {
             try
             {
-                string location = GetAtlasLocation(atlasName);
-                Dictionary<string, HandleBase> atlasHandles = GlobalComponent.Instance.AssetHandles;
-                if (!atlasHandles.TryGetValue(location, out HandleBase handle))
-                {
-                    handle = YooAssets.LoadAssetAsync<SpriteAtlas>(location);
-                    await handle.Task;
-                    atlasHandles[location] = handle;
-                }
-                SpriteAtlas spriteAtlas = (handle as AssetHandle)?.AssetObject as SpriteAtlas;
+                SpriteAtlas spriteAtlas = await GetAtlasAsync(atlasName);
                 if (spriteAtlas == null)
                 {
                     Log.Error($"spriteAtlas is null: {atlasName}");

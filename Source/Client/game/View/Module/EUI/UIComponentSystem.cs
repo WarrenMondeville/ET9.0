@@ -95,26 +95,6 @@ namespace ET.Client
             self.CloseWindow(windowID);
         }
         
-        public static void ShowWindow<T>(this UIComponent self,WindowID preWindowID = WindowID.WindowID_Invaild, ShowWindowData showData = null) where T : Entity
-        {
-            WindowID windowsId = self.GetWindowIdByGeneric<T>();
-            self.ShowWindow(windowsId,preWindowID,showData);
-        }
-        
-        /// <summary>
-        /// 现实ID指定的UI窗口
-        /// </summary>
-        /// <OtherParam name="id"></OtherParam>
-        /// <OtherParam name="showData"></OtherParam>
-        public static void ShowWindow(this UIComponent self,WindowID id, WindowID preWindowID = WindowID.WindowID_Invaild, ShowWindowData showData = null)
-        {
-            UIBaseWindow baseWindow = self.ReadyToShowBaseWindow(id, showData);
-            if (null != baseWindow)
-            {
-                self.RealShowWindow(baseWindow, id, showData,preWindowID);
-            }
-        }
-
         public static async ETTask ShowWindowAsync(this UIComponent self,WindowID id,WindowID preWindowID = WindowID.WindowID_Invaild, ShowWindowData showData = null)
         {
             try
@@ -140,19 +120,6 @@ namespace ET.Client
         {
             WindowID windowsId = self.GetWindowIdByGeneric<T>();
            await self.ShowWindowAsync(windowsId,preWindowID,showData);
-        }
-        
-        public static void HideAndShowWindowStack(this UIComponent self,WindowID hideWindowId, WindowID showWindowId)
-        {
-            self.HideWindow(hideWindowId,true);
-            self.ShowWindow(showWindowId,preWindowID:hideWindowId);
-        }
-        
-        public static void HideAndShowWindowStack<T,K>(this UIComponent self) where T : Entity  where K : Entity
-        {
-            WindowID hideWindowId = self.GetWindowIdByGeneric<T>();
-            WindowID showWindowId = self.GetWindowIdByGeneric<K>();
-            self.HideAndShowWindowStack(hideWindowId,showWindowId);
         }
         
         public static async ETTask HideAndShowWindowStackAsync(this UIComponent self,WindowID hideWindowId, WindowID showWindowId)
@@ -193,7 +160,7 @@ namespace ET.Client
             }
 
             WindowID preWindowID = self.HideWindowsStack.Pop(); ;
-            self.ShowWindow(preWindowID);
+            self.ShowWindowAsync(preWindowID).NoContext();
         }
         
         public static void  HideWindow<T>(this UIComponent self,bool isPushToStack = false) where T : Entity 
@@ -234,24 +201,6 @@ namespace ET.Client
         {
             WindowID hideWindowId = self.GetWindowIdByGeneric<T>();
             self.UnLoadWindow(hideWindowId);
-        }
-
-        private static  UIBaseWindow  ReadyToShowBaseWindow(this UIComponent self,WindowID id, ShowWindowData showData = null)
-        {
-            UIBaseWindow baseWindow = self.GetUIBaseWindow(id);
-            // 如果UI不存在开始实例化新的窗口
-            if (null == baseWindow)
-            {
-                baseWindow = self.AddChild<UIBaseWindow>();
-                baseWindow.WindowID = id;
-                self.LoadBaseWindows(baseWindow);
-            }
-            
-            if (!baseWindow.IsPreLoad)
-            {
-                self.LoadBaseWindows(baseWindow);
-            }
-            return baseWindow;
         }
 
         private static async ETTask<UIBaseWindow> ShowBaseWindowAsync(this UIComponent self,WindowID id, ShowWindowData showData = null)
@@ -352,6 +301,8 @@ namespace ET.Client
             {
                 return;
             }
+            // 清空所有窗口时不再恢复栈内上一个窗口，避免后台异步重新打开已销毁的窗口
+            self.HideWindowsStack.Clear();
             foreach (KeyValuePair<int, UIBaseWindow> window in self.AllWindowsDic)
             {
                 UIBaseWindow baseWindow = window.Value;
@@ -436,42 +387,6 @@ namespace ET.Client
             return true;
         }
         
-        /// <summary>
-        /// 同步加载
-        /// </summary>
-        private static void LoadBaseWindows(this UIComponent self,  UIBaseWindow baseWindow)
-        {
-            if ( !UIPathComponent.Instance.WindowPrefabPath.TryGetValue((int)baseWindow.WindowID,out string value) )
-            {
-                Log.Error($"{baseWindow.WindowID} uiPath is not Exist!");
-                return;
-            }
-            string location = $"Assets/Res/game/Bundles/UI/Dlg/{value}.prefab";
-            if (!self.AssetHandles.TryGetValue(location, out HandleBase handle))
-            {
-                handle = YooAssets.LoadAssetSync<GameObject>(location);
-                self.AssetHandles[location] = handle;
-            }
-            GameObject go = (handle as AssetHandle)?.AssetObject as GameObject;
-            if (go == null)
-            {
-                Log.Error($"UI prefab load failed: {location}");
-                return;
-            }
-            baseWindow.UIPrefabGameObject      = UnityEngine.Object.Instantiate(go);
-            baseWindow.UIPrefabGameObject.name = go.name;
-            
-            UIEventComponent.Instance.GetUIEventHandler(baseWindow.WindowID).OnInitWindowCoreData(baseWindow);
-            
-            baseWindow?.SetRoot(EUIRootHelper.GetTargetRoot(baseWindow.WindowData.windowType));
-            baseWindow.uiTransform.SetAsLastSibling();
-            
-            UIEventComponent.Instance.GetUIEventHandler(baseWindow.WindowID).OnInitComponent(baseWindow);
-            UIEventComponent.Instance.GetUIEventHandler(baseWindow.WindowID).OnRegisterUIEvent(baseWindow);
-            
-            self.AllWindowsDic[(int)baseWindow.WindowID] = baseWindow;
-        }
-
         /// <summary>
         /// 异步加载
         /// </summary>

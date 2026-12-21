@@ -66,7 +66,7 @@ namespace ET.Client
                     Log.Error(errorCode.ToString());
                     return;
                 }
-                self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Roles);
+                await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Roles);
                 self.Root().GetComponent<UIComponent>().HideWindow(WindowID.WindowID_Server);
             }
             catch (Exception e)

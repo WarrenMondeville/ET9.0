@@ -7,6 +7,7 @@ namespace ET
     public class YooConfig: ScriptableObject
     {
         public EPlayMode EPlayMode;
-        public string Url;
+        public string Url1;
+        public string Url2;
     }
 }

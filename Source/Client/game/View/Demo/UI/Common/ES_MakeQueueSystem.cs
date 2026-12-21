@@ -6,7 +6,7 @@ namespace ET.Client
     [FriendOf(typeof (Production))]
     public static class ES_MakeQueueSystem
     {
-        public static void Refresh(this ES_MakeQueue self, Production production)
+        public static async ETTask Refresh(this ES_MakeQueue self, Production production)
         {
             if (production == null || !production.IsMakingState())
             {
@@ -16,7 +16,11 @@ namespace ET.Client
 
             self.uiTransform.SetVisible(true);
             int itemConfigId = ForgeProductionConfigCategory.Instance.Get(production.ConfigId).ItemConfigId;
-            self.ES_EquipItem.RefreshShowItem(itemConfigId);
+            await self.ES_EquipItem.RefreshShowItem(itemConfigId);
+            if (self.IsDisposed)
+            {
+                return;
+            }
 
             bool isCanRecive = production.IsMakingTimeOver() && production.IsMakingState();
 

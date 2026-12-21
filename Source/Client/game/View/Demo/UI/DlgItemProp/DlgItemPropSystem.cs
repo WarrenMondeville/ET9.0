@@ -101,12 +101,17 @@ namespace ET.Client
             }
         }
 
-        public static void RefreshInfo(this DlgItemProp self, Item item, ItemContainerType type)
+        public static async ETTask RefreshInfo(this DlgItemProp self, Item item, ItemContainerType type)
         {
             self.itemId = item.Id;
             self.ItemContainerType = type;
 
-            self.View.E_IconImage.overrideSprite = IconHelper.LoadIconSprite("Icons", item.Config.Icon);
+            var sprite = await IconHelper.LoadIconSpriteAsync("Icons", item.Config.Icon);
+            if (self.IsDisposed || self.itemId != item.Id)
+            {
+                return;
+            }
+            self.View.E_IconImage.overrideSprite = sprite;
             self.View.E_QualityImage.color = item.ItemQulityColor();
             self.View.E_NameText.text = item.Config.Name;
             self.View.E_DesText.text = item.Config.Desc;

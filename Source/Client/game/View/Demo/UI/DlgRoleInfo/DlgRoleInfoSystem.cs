@@ -46,17 +46,17 @@ namespace ET.Client
 		public static void ShowWindow(this DlgRoleInfo self, Entity contextData = null)
 		{
 			self.Refresh();
-			self.RefreshEquipshowItems();
+			self.RefreshEquipshowItems().NoContext();
 		}
 
-		public static void RefreshEquipshowItems(this DlgRoleInfo self)
+		public static async ETTask RefreshEquipshowItems(this DlgRoleInfo self)
 		{
-			self.View.ES_EquipItem_Head.RefreshShowItem(EquipPosition.Head);
-			self.View.ES_EquipItem_Clothes.RefreshShowItem(EquipPosition.Clothes);
-			self.View.ES_EquipItem_Shoes.RefreshShowItem(EquipPosition.Shoes);
-			self.View.ES_EquipItem_Ring.RefreshShowItem(EquipPosition.Ring);
-			self.View.ES_EquipItem_Weapon.RefreshShowItem(EquipPosition.Weapon);
-			self.View.ES_EquipItem_Shield.RefreshShowItem(EquipPosition.Shield);
+			await self.View.ES_EquipItem_Head.RefreshShowItem(EquipPosition.Head);
+			await self.View.ES_EquipItem_Clothes.RefreshShowItem(EquipPosition.Clothes);
+			await self.View.ES_EquipItem_Shoes.RefreshShowItem(EquipPosition.Shoes);
+			await self.View.ES_EquipItem_Ring.RefreshShowItem(EquipPosition.Ring);
+			await self.View.ES_EquipItem_Weapon.RefreshShowItem(EquipPosition.Weapon);
+			await self.View.ES_EquipItem_Shield.RefreshShowItem(EquipPosition.Shield);
 		}
 
 		public static void Refresh(this DlgRoleInfo self)

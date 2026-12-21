@@ -13,14 +13,36 @@ namespace UnityEngine.UI
         public int poolSize = 5;
 
         private bool inited = false;
+        private bool loading = false;
+        private bool inGetObject = false;
+        [NonSerialized] public Action onPoolReady;
         public virtual GameObject GetObject(int index)
         {
             try
             {
                 if(!inited)
                 {
-                     GameObjectPoolHelper.InitPool(prefabName, poolSize);
-                    inited = true;
+                    if (!GameObjectPoolHelper.HasPool(prefabName) && !loading)
+                    {
+                        loading = true;
+                        inGetObject = true;
+                        try
+                        {
+                            InitPoolAsync().NoContext();
+                        }
+                        finally
+                        {
+                            inGetObject = false;
+                        }
+                    }
+                    if (!inited)
+                    {
+                        return null;
+                    }
+                }
+                if (!GameObjectPoolHelper.HasPool(prefabName))
+                {
+                    return null;
                 }
                 return GameObjectPoolHelper.GetObjectFromPool(prefabName);
             }
@@ -28,6 +50,28 @@ namespace UnityEngine.UI
             {
                 Debug.LogError(e);
                 return null;
+            }
+        }
+
+        private async ETTask InitPoolAsync()
+        {
+            try
+            {
+                await GameObjectPoolHelper.InitPoolAsync(prefabName, poolSize);
+                inited = true;
+                // 预制体已缓存时 await 可能同步完成：由 GetObject 直接返回对象，避免回调重入 RefillCells
+                if (!inGetObject)
+                {
+                    onPoolReady?.Invoke();
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(e);
+            }
+            finally
+            {
+                loading = false;
             }
         }
         

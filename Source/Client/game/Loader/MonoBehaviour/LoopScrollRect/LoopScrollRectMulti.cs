@@ -21,12 +21,27 @@ namespace UnityEngine.UI
         // Multi Data Source cannot support TempPool
         protected override RectTransform GetFromTempPool(int itemIdx)
         {
-            RectTransform nextItem = prefabSource.GetObject(itemIdx).transform as RectTransform;
+            RectTransform nextItem = prefabSource.GetObject(itemIdx)?.transform as RectTransform;
+            if (nextItem == null)
+            {
+                return null;
+            }
             nextItem.transform.SetParent(content, false);
             nextItem.gameObject.SetActive(true);
 
             ProvideData(nextItem, itemIdx);
             return nextItem;
+        }
+
+        protected override void OnPrefabSourceReady()
+        {
+            if (this != null && isActiveAndEnabled)
+            {
+                if (m_LastRefillFromEnd)
+                    RefillCellsFromEnd();
+                else
+                    RefillCells();
+            }
         }
 
         protected override void ReturnToTempPool(bool fromStart, int count)

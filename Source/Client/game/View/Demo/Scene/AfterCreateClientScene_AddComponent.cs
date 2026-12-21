@@ -18,8 +18,8 @@ namespace ET.Client
             redDotComponent.AddRedDotNode("Root", "UpLevelButton", false);
             redDotComponent.AddRedDotNode("Root", "AddAttribute", false);
             
-            scene.GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Login);
-            await ETTask.CompletedTask;
+            await GameObjectPoolHelper.InitPoolAsync("RedDot", 5);
+            await scene.GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Login);
         }
     }
 }

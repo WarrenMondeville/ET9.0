@@ -61,7 +61,7 @@ namespace ET.Client
             List<Item> itemList = self.Root().GetComponent<BagComponent>().GetItemsByType(self.CurrentItemType);
             Scroll_Item_bagItem scrollItemBagItem = self.ScrollItemBagItems[index].BindTrans(trans);
             index = self.CurrentPageIndex * 30 + index;
-            scrollItemBagItem.Refresh(itemList[index].Id);
+            scrollItemBagItem.Refresh(itemList[index].Id).NoContext();
         }
 
         public static void OnTopToggleSelectHandler(this DlgBag self, int index)

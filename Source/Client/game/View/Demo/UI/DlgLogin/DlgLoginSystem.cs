@@ -44,7 +44,7 @@ namespace ET.Client
 				
 				//显示登录之后的页面逻辑
 				self.Root().GetComponent<UIComponent>().HideWindow(WindowID.WindowID_Login);
-				self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Server);
+				await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Server);
 			}
 			catch (Exception e)
 			{

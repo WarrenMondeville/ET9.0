@@ -6,27 +6,32 @@ namespace ET.Client
     {
         public static void RegisterEventHandler(this ES_EquipItem self, EquipPosition pos)
         {
-            self.E_QualityButton.AddListenerWithParam(self.OnSelectedHandler, pos);
+            self.E_QualityButton.AddListenerAsync(() => { return self.OnSelectedHandler(pos); });
         }
 
-        public static void OnSelectedHandler(this ES_EquipItem self, EquipPosition pos)
+        public static async ETTask OnSelectedHandler(this ES_EquipItem self, EquipPosition pos)
         {
             Item item = self.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
             if (item == null)
             {
                 return;
             }
-            self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_ItemProp);
-            self.Root().GetComponent<UIComponent>().GetDlgLogic<DlgItemProp>().RefreshInfo(item,ItemContainerType.Equip);
-            
+            await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_ItemProp);
+            DlgItemProp dlgItemProp = self.Root().GetComponent<UIComponent>().GetDlgLogic<DlgItemProp>();
+            if (dlgItemProp == null)
+            {
+                Log.Error("DlgItemProp is null after ShowWindowAsync");
+                return;
+            }
+            await dlgItemProp.RefreshInfo(item,ItemContainerType.Equip);
         }
 
-        public static void RefreshShowItem(this ES_EquipItem self, EquipPosition pos)
+        public static async ETTask RefreshShowItem(this ES_EquipItem self, EquipPosition pos)
         {
             Item item = self.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
             if (item != null)
             {
-                self.E_IconImage.overrideSprite = IconHelper.LoadIconSprite("Icons", item.Config.Icon);
+                self.E_IconImage.overrideSprite = await IconHelper.LoadIconSpriteAsync("Icons", item.Config.Icon);
                 self.E_QualityImage.color = item.ItemQulityColor();
             }
             else
@@ -37,12 +42,12 @@ namespace ET.Client
             }
         }
         
-        public static void RefreshShowItem(this ES_EquipItem self, int id)
+        public static async ETTask RefreshShowItem(this ES_EquipItem self, int id)
         {
             var item = ItemConfigCategory.Instance.Get(id);
             if (item != null)
             {
-                self.E_IconImage.overrideSprite = IconHelper.LoadIconSprite("Icons", item.Icon);
+                self.E_IconImage.overrideSprite = await IconHelper.LoadIconSpriteAsync("Icons", item.Icon);
             }
             else
             {

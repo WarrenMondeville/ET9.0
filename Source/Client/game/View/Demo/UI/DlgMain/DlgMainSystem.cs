@@ -12,13 +12,13 @@ namespace ET.Client
         public static void RegisterUIEvent(this DlgMain self)
         {
             //self.View.E_shopButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(); });
-            self.View.E_roleButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_RoleInfo); });
-            self.View.E_adventureButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_Adventure); });
-            self.View.E_bagButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_Bag); });
-            self.View.E_forgeButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_Forge); });
-            self.View.E_taskButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_Task); });
-            self.View.E_rankButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_Rank); });
-            self.View.E_chatButton.AddListener(() => { self.OnMainButtonClickHandle(WindowID.WindowID_Chat); });
+            self.View.E_roleButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_RoleInfo); });
+            self.View.E_adventureButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_Adventure); });
+            self.View.E_bagButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_Bag); });
+            self.View.E_forgeButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_Forge); });
+            self.View.E_taskButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_Task); });
+            self.View.E_rankButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_Rank); });
+            self.View.E_chatButton.AddListenerAsync(() => { return self.OnMainButtonClickHandle(WindowID.WindowID_Chat); });
             RedDotHelper.AddRedDotNodeView(self.Root(), "Role", self.View.E_roleButton.gameObject, Vector3.one, Vector3.zero);
             RedDotHelper.AddRedDotNodeView(self.Root(), "Forge", self.View.E_forgeButton.gameObject, Vector3.one, Vector3.zero);
             RedDotHelper.AddRedDotNodeView(self.Root(), "Task", self.View.E_taskButton.gameObject, Vector3.one, Vector3.zero);
@@ -58,29 +58,29 @@ namespace ET.Client
             await ETTask.CompletedTask;
         }
 
-        public static void OnMainButtonClickHandle(this DlgMain self, WindowID id)
+        public static async ETTask OnMainButtonClickHandle(this DlgMain self, WindowID id)
         {
-            self.Root().GetComponent<UIComponent>().ShowWindow(id);
+            await self.Root().GetComponent<UIComponent>().ShowWindowAsync(id);
         }
 
-        public static void OnRoleInfoButtonClickHandle(this DlgMain self)
+        public static async ETTask OnRoleInfoButtonClickHandle(this DlgMain self)
         {
-            self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_RoleInfo);
+            await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_RoleInfo);
         }
 
-        public static void OnForgeButtonClickHandle(this DlgMain self)
+        public static async ETTask OnForgeButtonClickHandle(this DlgMain self)
         {
-            self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Forge);
+            await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Forge);
         }
 
-        public static void OnBagButtonClickHandle(this DlgMain self)
+        public static async ETTask OnBagButtonClickHandle(this DlgMain self)
         {
-            self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Bag);
+            await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Bag);
         }
 
-        public static void OnAdventureButtonClickHandle(this DlgMain self)
+        public static async ETTask OnAdventureButtonClickHandle(this DlgMain self)
         {
-            self.Root().GetComponent<UIComponent>().ShowWindow(WindowID.WindowID_Adventure);
+            await self.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Adventure);
         }
 
         public static async ETTask OnTestButtonClickHandle(this DlgMain self)

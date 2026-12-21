@@ -31,6 +31,7 @@ namespace UnityEngine.UI
 
         protected int itemTypeStart = 0;
         protected int itemTypeEnd = 0;
+        protected bool m_LastRefillFromEnd = false;
 
         protected abstract float GetSize(RectTransform item, bool includeSpacing = true);
         protected abstract float GetDimension(Vector2 vector);
@@ -141,6 +142,7 @@ namespace UnityEngine.UI
         }
 
         protected virtual bool UpdateItems(Bounds viewBounds, Bounds contentBounds) { return false; }
+        protected virtual void OnPrefabSourceReady() { }
         //==========LoopScrollRect==========
 
         public enum MovementType
@@ -543,6 +545,7 @@ namespace UnityEngine.UI
         {
             if (!Application.isPlaying)
                 return;
+            m_LastRefillFromEnd = true;
 
             itemTypeEnd = reverseDirection ? endItem : totalCount - endItem;
             itemTypeStart = itemTypeEnd;
@@ -600,6 +603,7 @@ namespace UnityEngine.UI
         {
             if (!Application.isPlaying)
                 return;
+            m_LastRefillFromEnd = false;
 
             itemTypeStart = reverseDirection ? totalCount - startItem : startItem;
             if (totalCount >= 0 && itemTypeStart % contentConstraintCount != 0)
@@ -674,6 +678,11 @@ namespace UnityEngine.UI
             {
                 itemTypeStart--;
                 RectTransform newItem = GetFromTempPool(itemTypeStart);
+                if (newItem == null)
+                {
+                    itemTypeStart++;
+                    return -1;
+                }
                 newItem.SetSiblingIndex(deletedItemTypeStart);
                 size = Mathf.Max(GetSize(newItem, includeSpacing), size);
             }
@@ -743,6 +752,10 @@ namespace UnityEngine.UI
             for (int i = 0; i < count; i++)
             {
                 RectTransform newItem = GetFromTempPool(itemTypeEnd);
+                if (newItem == null)
+                {
+                    return -1;
+                }
                 newItem.SetSiblingIndex(content.childCount - deletedItemTypeEnd - 1);
                 size = Mathf.Max(GetSize(newItem, includeSpacing), size);
                 itemTypeEnd++;
@@ -852,6 +865,10 @@ namespace UnityEngine.UI
         protected override void OnEnable()
         {
             base.OnEnable();
+            if (prefabSource != null)
+            {
+                prefabSource.onPoolReady = OnPrefabSourceReady;
+            }
 
             if (m_HorizontalScrollbar)
                 m_HorizontalScrollbar.onValueChanged.AddListener(SetHorizontalNormalizedPosition);

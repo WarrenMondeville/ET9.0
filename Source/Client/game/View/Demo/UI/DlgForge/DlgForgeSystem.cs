@@ -12,7 +12,10 @@ namespace ET.Client
     {
         protected override void Run(DlgForge t)
         {
-            t?.RefreshMakeQueue();
+            if (t != null)
+            {
+                t.RefreshMakeQueue().NoContext();
+            }
         }
     }
 
@@ -28,26 +31,30 @@ namespace ET.Client
 
         public static void ShowWindow(this DlgForge self, Entity contextData = null)
         {
-            self.Refresh();
+            self.Refresh().NoContext();
         }
 
         public static void HideWindow(this DlgForge self, Entity contextData = null)
         {
         }
 
-        public static void Refresh(this DlgForge self)
+        public static async ETTask Refresh(this DlgForge self)
         {
-            self.RefreshMakeQueue();
+            await self.RefreshMakeQueue();
+            if (self.IsDisposed)
+            {
+                return;
+            }
             self.RefreshProduction();
             self.RefreshMaterialCount();
         }
 
-        public static void RefreshMakeQueue(this DlgForge self)
+        public static async ETTask RefreshMakeQueue(this DlgForge self)
         {
             Production production = self.Root().GetComponent<ForgeComponent>().GetProductionByIndex(0);
-            self.View.ES_MakeQueue1.Refresh(production);
+            await self.View.ES_MakeQueue1.Refresh(production);
             production = self.Root().GetComponent<ForgeComponent>().GetProductionByIndex(1);
-            self.View.ES_MakeQueue2.Refresh(production);
+            await self.View.ES_MakeQueue2.Refresh(production);
             self.Root().GetComponent<TimerComponent>().Remove(ref self.MakeQueueTimer);
             int count = self.Root().GetComponent<ForgeComponent>().GetMakingProductionQueueCount();
             if (count > 0)
@@ -79,7 +86,7 @@ namespace ET.Client
             int unitLevel = numericComponent.GetAsInt(NumericType.Level);
             var config = ForgeProductionConfigCategory.Instance.GetProductionByLevelIndex(unitLevel, index);
 
-            scrollItemProduction.ES_EquipItem.RefreshShowItem(config.ItemConfigId);
+            scrollItemProduction.ES_EquipItem.RefreshShowItem(config.ItemConfigId).NoContext();
             scrollItemProduction.E_NameText.SetText(ItemConfigCategory.Instance.Get(config.ItemConfigId).Name);
             scrollItemProduction.E_Mat1Text.SetText("");
             scrollItemProduction.E_Mat2Text.SetText(config.ConsumeCount.ToString());
@@ -100,7 +107,7 @@ namespace ET.Client
                     return;
                 }
 
-                self.Refresh();
+                await self.Refresh();
             }
             catch (Exception e)
             {

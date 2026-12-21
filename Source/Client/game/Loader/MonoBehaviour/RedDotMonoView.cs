@@ -19,6 +19,13 @@ public class RedDotMonoView: MonoBehaviour
 
     public void Show( GameObject redDotGameObject )
     {
+        if (redDotGameObject == null)
+        {
+            this.isRedDotActive = false;
+            this.redDotGameObject = null;
+            this.redDotCountLabel = null;
+            return;
+        }
         this.isRedDotActive = true;
         this.redDotGameObject = redDotGameObject;
         redDotGameObject.transform.SetParent(this.transform,false);
