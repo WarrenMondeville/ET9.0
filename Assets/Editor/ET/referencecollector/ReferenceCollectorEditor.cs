@@ -115,12 +115,12 @@ public class ReferenceCollectorEditor: Editor
 		}
 		var eventType = Event.current.type;
         //在Inspector 窗口上创建区域，向区域拖拽资源对象，获取到拖拽到区域的对象
-        if (eventType == EventType.DragUpdated || eventType == EventType.DragPerform)
+        if (eventType == UnityEngine.EventType.DragUpdated || eventType == UnityEngine.EventType.DragPerform)
 		{
 			// Show a copy icon on the drag
 			DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
 
-			if (eventType == EventType.DragPerform)
+			if (eventType == UnityEngine.EventType.DragPerform)
 			{
 				DragAndDrop.AcceptDrag();
 				foreach (var o in DragAndDrop.objectReferences)

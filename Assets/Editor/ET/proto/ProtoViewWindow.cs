@@ -108,7 +108,7 @@ namespace ET.Editor
             float tmpWidth = 420;
             var rectNormal = GUILayoutUtility.GetRect(tmpWidth, 20);
             Event curEvent = Event.current;
-            if (Event.current.type == EventType.MouseUp)
+            if (Event.current.type == UnityEngine.EventType.MouseUp)
             {
                 if (rectNormal.Contains(curEvent.mousePosition))
                 {
