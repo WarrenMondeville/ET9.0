@@ -1,6 +1,6 @@
 namespace ET.Client
 {
-    public partial class RankInfo:Entity,IAwake,IDestroy
+    public partial class RankInfo:Entity
     {
         public long UnitId;
         public string Name;

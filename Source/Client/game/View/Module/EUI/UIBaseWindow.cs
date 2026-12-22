@@ -50,7 +50,7 @@ namespace ET.Client
         public GameObject UIPrefabGameObject = null;
         public WindowCoreData WindowData { get; set; }
 
-        private void Awake()
+        public void Awake()
         {
             this.WindowData = this.AddChild<WindowCoreData>();
         }
@@ -71,12 +71,5 @@ namespace ET.Client
             this.uiTransform.transform.localScale = Vector3.one;
         }
 
-        public class UIBaseWindow_AwakeSystem: AwakeSystem<UIBaseWindow>
-        {
-            protected override void Awake(UIBaseWindow self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

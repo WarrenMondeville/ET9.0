@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    public partial class LocationProxyComponent: Entity, IAwake
+    public partial class LocationProxyComponent: Entity
     {
 
         private ActorId GetLocationSceneId(long key)

@@ -6,7 +6,7 @@ namespace ET.Server
     {
     }
 
-    public class UnitCache: Entity, IAwake, IDestroy
+    public class UnitCache: Entity
     {
         public string key { get; set; }
         public Dictionary<string, byte[]> TypeBytes = new Dictionary<string, byte[]>();

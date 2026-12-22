@@ -183,30 +183,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_StartGameImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgRolesViewComponent_AwakeSystem: AwakeSystem<DlgRolesViewComponent>
-		{
-		    protected override void Awake(DlgRolesViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgRolesViewComponent_DestroySystem: DestroySystem<DlgRolesViewComponent>
-		{
-		    protected override void Destroy(DlgRolesViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

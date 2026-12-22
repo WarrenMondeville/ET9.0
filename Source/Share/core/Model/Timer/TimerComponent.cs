@@ -57,11 +57,11 @@ namespace ET
         // 记录最小时间，不用每次都去MultiMap取第一个值
         public long minTime = long.MaxValue;
 
-        private void Awake()
+        public void Awake()
         {
         }
 
-        private void Update()
+        public void Update()
         {
             if (this.timeId.Count == 0)
             {
@@ -314,21 +314,7 @@ namespace ET
             return this.NewRepeatedTimerInner(time, type, args);
         }
 
-        public class TimerComponent_AwakeSystem: AwakeSystem<TimerComponent>
-        {
-            protected override void Awake(TimerComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class TimerComponent_UpdateSystem: UpdateSystem<TimerComponent>
-        {
-            protected override void Update(TimerComponent self)
-            {
-                self.Update();
-            }
-        }
 
     }
 }

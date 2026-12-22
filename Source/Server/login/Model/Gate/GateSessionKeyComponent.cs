@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    public partial class GateSessionKeyComponent : Entity, IAwake
+    public partial class GateSessionKeyComponent : Entity
     {
         public readonly Dictionary<long, string> sessionKey = new();
 

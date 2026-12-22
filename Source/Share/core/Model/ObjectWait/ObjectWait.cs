@@ -66,12 +66,12 @@ namespace ET
     {
         public Dictionary<Type, object> tcss = new Dictionary<Type, object>();
 
-        private void Awake()
+        public void Awake()
         {
             this.tcss.Clear();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             foreach (object v in this.tcss.Values.ToArray())
             {
@@ -115,21 +115,7 @@ namespace ET
             ((ResultCallback<T>) tcs).SetResult(obj);
         }
 
-        public class ObjectWait_AwakeSystem: AwakeSystem<ObjectWait>
-        {
-            protected override void Awake(ObjectWait self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ObjectWait_DestroySystem: DestroySystem<ObjectWait>
-        {
-            protected override void Destroy(ObjectWait self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

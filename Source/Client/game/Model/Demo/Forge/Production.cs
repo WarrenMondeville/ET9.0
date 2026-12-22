@@ -12,7 +12,7 @@ namespace ET.Client
         Recived = 0, //已领取
         Making = 1, //正在制造 
     }
-    public partial class Production: Entity, IAwake, IDestroy
+    public partial class Production: Entity
 #if SERVER
     ,ISerializeToEntity
 #endif

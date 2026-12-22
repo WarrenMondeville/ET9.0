@@ -28,13 +28,13 @@ namespace ET
                     }
                 }
 
-        private void Awake(int aiConfigId)
+        public void Awake(int aiConfigId)
         {
             this.AIConfigId = aiConfigId;
             this.Timer = this.Root().GetComponent<TimerComponent>().NewRepeatedTimer(1000, TimerInvokeType.AITimer, this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Root().GetComponent<TimerComponent>()?.Remove(ref this.Timer);
             this.CancellationToken?.Cancel();
@@ -93,21 +93,7 @@ namespace ET
             this.CancellationToken = null;
         }
 
-        public class AIComponent_int_AwakeSystem: AwakeSystem<AIComponent, int>
-        {
-            protected override void Awake(AIComponent self, int aiConfigId)
-            {
-                self.Awake(aiConfigId);
-            }
-        }
 
-        public class AIComponent_DestroySystem: DestroySystem<AIComponent>
-        {
-            protected override void Destroy(AIComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

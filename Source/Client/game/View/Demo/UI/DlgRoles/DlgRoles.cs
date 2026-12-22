@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgRoles :Entity,IAwake,IUILogic
+	public  partial class DlgRoles :Entity,IUILogic
 	{
 
 		public DlgRolesViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgRolesViewComponent>();}

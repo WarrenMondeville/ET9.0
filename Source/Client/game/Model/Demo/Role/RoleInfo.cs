@@ -1,6 +1,6 @@
 namespace ET.Client
 {
-    public partial class RoleInfo:Entity,IAwake
+    public partial class RoleInfo:Entity
     {
         public string Name;
         public int ServerId;

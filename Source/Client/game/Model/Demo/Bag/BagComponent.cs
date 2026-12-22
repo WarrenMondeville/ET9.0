@@ -7,9 +7,9 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Client
 {
     //[ChildType(typeof (Item))]
-    public partial class BagComponent: Entity, IAwake, IDestroy
+    public partial class BagComponent: Entity
 #if SERVER
-            , IDeserialize, ITransfer, IUnitCache
+            , ITransfer, IUnitCache
 #endif
     {
 #if SERVER

@@ -55,30 +55,16 @@ namespace ET.Client
 		    this.ELabel_Test2Text.text = message;
 		}
 
-		private void Awake(Transform transform)
+		public void Awake(Transform transform)
 		{
 			this.uiTransform = transform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class ESCommonUI_UnityEngine_Transform_AwakeSystem: AwakeSystem<ESCommonUI, UnityEngine.Transform>
-		{
-		    protected override void Awake(ESCommonUI self, UnityEngine.Transform transform)
-		    {
-		        self.Awake(transform);
-		    }
-		}
 
-		public class ESCommonUI_DestroySystem: DestroySystem<ESCommonUI>
-		{
-		    protected override void Destroy(ESCommonUI self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

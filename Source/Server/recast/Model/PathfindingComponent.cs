@@ -31,7 +31,7 @@ namespace ET
 
         public DtNavMeshQuery query;
 
-        private void Awake(string name)
+        public void Awake(string name)
         {
             this.Name = name;
             byte[] buffer = NavmeshComponent.Instance.Get(name);
@@ -50,7 +50,7 @@ namespace ET
             this.query = new DtNavMeshQuery(this.navMesh);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Name = string.Empty;
             this.navMesh = null;
@@ -102,20 +102,6 @@ namespace ET
             }
         }
 
-        public class PathfindingComponent_string_AwakeSystem: AwakeSystem<PathfindingComponent, string>
-        {
-            protected override void Awake(PathfindingComponent self, string name)
-            {
-                self.Awake(name);
-            }
-        }
 
-        public class PathfindingComponent_DestroySystem: DestroySystem<PathfindingComponent>
-        {
-            protected override void Destroy(PathfindingComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

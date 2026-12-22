@@ -11,7 +11,7 @@ namespace ET.Server
     {
         public HttpListener Listener;
 
-        private void Awake(string address)
+        public void Awake(string address)
         {
             try
             {
@@ -36,7 +36,7 @@ namespace ET.Server
             }
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Listener.Stop();
             this.Listener.Close();
@@ -80,20 +80,6 @@ namespace ET.Server
 
         }
 
-        public class HttpComponent_string_AwakeSystem: AwakeSystem<HttpComponent, string>
-        {
-            protected override void Awake(HttpComponent self, string address)
-            {
-                self.Awake(address);
-            }
-        }
 
-        public class HttpComponent_DestroySystem: DestroySystem<HttpComponent>
-        {
-            protected override void Destroy(HttpComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

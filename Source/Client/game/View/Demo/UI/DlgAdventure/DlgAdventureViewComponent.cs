@@ -88,30 +88,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgAdventureViewComponent_AwakeSystem: AwakeSystem<DlgAdventureViewComponent>
-		{
-		    protected override void Awake(DlgAdventureViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgAdventureViewComponent_DestroySystem: DestroySystem<DlgAdventureViewComponent>
-		{
-		    protected override void Destroy(DlgAdventureViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

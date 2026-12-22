@@ -5,12 +5,12 @@ namespace ET.Client
     {
         public long Ping { get; set; } //延迟值
 
-        private void Awake()
+        public void Awake()
         {
             this.PingAsync().NoContext();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Ping = default;
         }
@@ -59,21 +59,7 @@ namespace ET.Client
             }
         }
 
-        public class PingComponent_AwakeSystem: AwakeSystem<PingComponent>
-        {
-            protected override void Awake(PingComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class PingComponent_DestroySystem: DestroySystem<PingComponent>
-        {
-            protected override void Destroy(PingComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

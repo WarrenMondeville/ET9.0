@@ -6,12 +6,12 @@ namespace ET.Server
     {
         public List<ServerInfo> ServerInfos { get; set; } = new List<ServerInfo>();
 
-        private void Awake()
+        public void Awake()
         {
             this.AwakeAsync().NoContext();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             foreach (ServerInfo serverInfo in this.ServerInfos)
             {
@@ -47,20 +47,6 @@ namespace ET.Server
             return this.ServerInfos;
         }
 
-        public class ServerInfoManagerComponent_AwakeSystem: AwakeSystem<ServerInfoManagerComponent>
-        {
-            protected override void Awake(ServerInfoManagerComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ServerInfoManagerComponent_DestroySystem: DestroySystem<ServerInfoManagerComponent>
-        {
-            protected override void Destroy(ServerInfoManagerComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

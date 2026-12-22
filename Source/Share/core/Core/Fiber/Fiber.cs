@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 
@@ -69,7 +69,7 @@ namespace ET
         {
             try
             {
-                this.EntitySystem.Publish(new UpdateEvent());
+                this.EntitySystem.Update();
             }
             catch (Exception e)
             {
@@ -81,7 +81,7 @@ namespace ET
         {
             try
             {
-                this.EntitySystem.Publish(new LateUpdateEvent());
+                this.EntitySystem.LateUpdate();
                 FrameFinishUpdate();
                 
                 this.ThreadSynchronizationContext.Update();

@@ -8,14 +8,14 @@ namespace ET
         public long key;
         public int level;
 
-        private void Awake(long type, long k, int count)
+        public void Awake(long type, long k, int count)
         {
             this.type = type;
             this.key = k;
             this.level = count;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Scene<CoroutineLockComponent>().RunNextCoroutine(this.type, this.key, this.level + 1);
             this.type = 0;
@@ -23,21 +23,7 @@ namespace ET
             this.level = 0;
         }
 
-        public class CoroutineLock_long_long_int_AwakeSystem: AwakeSystem<CoroutineLock, long, long, int>
-        {
-            protected override void Awake(CoroutineLock self, long type, long k, int count)
-            {
-                self.Awake(type, k, count);
-            }
-        }
 
-        public class CoroutineLock_DestroySystem: DestroySystem<CoroutineLock>
-        {
-            protected override void Destroy(CoroutineLock self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

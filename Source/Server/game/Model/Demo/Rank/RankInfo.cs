@@ -1,6 +1,6 @@
 namespace ET.Server
 {
-    public class RankInfo:Entity,IAwake,IDestroy
+    public class RankInfo:Entity
     {
         public long UnitId;
         public string Name;

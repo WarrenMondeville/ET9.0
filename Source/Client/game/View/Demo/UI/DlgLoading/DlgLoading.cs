@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using UnityEngine;
 namespace ET.Client
 {
-	public  partial class DlgLoading :Entity,IAwake,IUILogic
+	public  partial class DlgLoading :Entity,IUILogic
 	{
 
 		public DlgLoadingViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgLoadingViewComponent>();} 

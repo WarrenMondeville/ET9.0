@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    public partial class CoroutineLockComponent: Entity, IAwake, IScene, IUpdate
+    public partial class CoroutineLockComponent: Entity, IScene, IUpdate
     {
         public Fiber Fiber { get; set; }
         public int SceneType { get; set; }
@@ -51,21 +51,7 @@ namespace ET
             coroutineLockQueueType.Notify(key, level);
         }
 
-        public class CoroutineLockComponent_AwakeSystem: AwakeSystem<CoroutineLockComponent>
-        {
-            protected override void Awake(CoroutineLockComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class CoroutineLockComponent_UpdateSystem: UpdateSystem<CoroutineLockComponent>
-        {
-            protected override void Update(CoroutineLockComponent self)
-            {
-                self.Update();
-            }
-        }
 
     }
 }

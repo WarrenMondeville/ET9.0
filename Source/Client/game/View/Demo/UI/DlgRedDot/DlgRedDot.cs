@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using UnityEngine;
 namespace ET.Client
 {
-	public  partial class DlgRedDot :Entity,IAwake,IUILogic
+	public  partial class DlgRedDot :Entity,IUILogic
 	{
 
 		public DlgRedDotViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgRedDotViewComponent>();}

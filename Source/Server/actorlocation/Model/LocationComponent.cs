@@ -13,33 +13,19 @@ namespace ET.Server
             set;
         }
 
-        private void Awake(ActorId lockActorId, CoroutineLock coroutineLock)
+        public void Awake(ActorId lockActorId, CoroutineLock coroutineLock)
         {
             this.CoroutineLock = coroutineLock;
             this.LockActorId = lockActorId;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.CoroutineLock.Dispose();
             this.LockActorId = default;
         }
 
-        public class LockInfo_ET_ActorId_ET_CoroutineLock_AwakeSystem: AwakeSystem<LockInfo, ET.ActorId, ET.CoroutineLock>
-        {
-            protected override void Awake(LockInfo self, ET.ActorId lockActorId, ET.CoroutineLock coroutineLock)
-            {
-                self.Awake(lockActorId, coroutineLock);
-            }
-        }
 
-        public class LockInfo_DestroySystem: DestroySystem<LockInfo>
-        {
-            protected override void Destroy(LockInfo self)
-            {
-                self.Destroy();
-            }
-        }
     }
 
     public partial class LocationOneType: Entity, IAwake
@@ -48,7 +34,7 @@ namespace ET.Server
 
         public readonly Dictionary<long, EntityRef<LockInfo>> lockInfos = new();
 
-        private void Awake()
+        public void Awake()
         {
         }
 
@@ -135,19 +121,12 @@ namespace ET.Server
             }
         }
 
-        public class LocationOneType_AwakeSystem: AwakeSystem<LocationOneType>
-        {
-            protected override void Awake(LocationOneType self)
-            {
-                self.Awake();
-            }
-        }
     }
 
     public partial class LocationManagerComoponent: Entity, IAwake
     {
 
-        private void Awake()
+        public void Awake()
         {
         }
 
@@ -162,12 +141,5 @@ namespace ET.Server
             return locationOneType;
         }
 
-        public class LocationManagerComoponent_AwakeSystem: AwakeSystem<LocationManagerComoponent>
-        {
-            protected override void Awake(LocationManagerComoponent self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

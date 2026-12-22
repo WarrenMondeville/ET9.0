@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using UnityEngine;
 namespace ET.Client
 {
-	public  partial class DlgHelper :Entity,IAwake,IUILogic
+	public  partial class DlgHelper :Entity,IUILogic
 	{
 
 		public DlgHelperViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgHelperViewComponent>();} 

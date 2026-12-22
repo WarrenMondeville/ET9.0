@@ -10,7 +10,7 @@ using MongoDB.Bson.Serialization.Attributes;
     public partial class EquipInfoComponent:Entity,IAwake,IDestroy
 
 #if SERVER
-        ,ISerializeToEntity,IDeserialize
+        ,ISerializeToEntity
 #endif
     {
 
@@ -24,11 +24,11 @@ using MongoDB.Bson.Serialization.Attributes;
 #endif
         public List<EntityRef<AttributeEntry>> EntryList = new List<EntityRef<AttributeEntry>>();
 
-        private void Awake()
+        public void Awake()
         {
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.IsInited = false;
             this.Score = 0;
@@ -63,21 +63,7 @@ using MongoDB.Bson.Serialization.Attributes;
 
 
 
-        public class EquipInfoComponent_AwakeSystem: AwakeSystem<EquipInfoComponent>
-        {
-            protected override void Awake(EquipInfoComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class EquipInfoComponent_DestroySystem: DestroySystem<EquipInfoComponent>
-        {
-            protected override void Destroy(EquipInfoComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

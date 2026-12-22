@@ -13,7 +13,7 @@ namespace ET.Client
         public HttpGetRouterResponse Info;
         public int RouterIndex;
 
-        private void Awake(string address)
+        public void Awake(string address)
         {
             this.Address = address;
             string ip = this.Address.Substring(0, this.Address.LastIndexOf(":"));
@@ -84,13 +84,6 @@ namespace ET.Client
             return new IPEndPoint(ipAddress, port);
         }
 
-        public class RouterAddressComponent_string_AwakeSystem: AwakeSystem<RouterAddressComponent, string>
-        {
-            protected override void Awake(RouterAddressComponent self, string address)
-            {
-                self.Awake(address);
-            }
-        }
 
     }
 }

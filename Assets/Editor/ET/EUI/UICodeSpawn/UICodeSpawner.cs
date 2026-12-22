@@ -99,7 +99,6 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("namespace ET.Client");
         strBuilder.AppendLine("{");
         
-        strBuilder.AppendFormat("\t[FriendOf(typeof({0}))]\r\n", strDlgName);
        
         strBuilder.AppendFormat("\tpublic static  class {0}\r\n", strDlgName + "System");
           strBuilder.AppendLine("\t{");
@@ -153,8 +152,6 @@ public partial class UICodeSpawner
         
         strBuilder.AppendLine("namespace ET.Client");
         strBuilder.AppendLine("{");
-        strBuilder.AppendLine("\t[FriendOf(typeof(WindowCoreData))]");
-        strBuilder.AppendLine("\t[FriendOf(typeof(UIBaseWindow))]");
         strBuilder.AppendFormat("\t[AUIEvent(WindowID.WindowID_{0})]\n",strDlgName.Substring(3));
         strBuilder.AppendFormat("\tpublic  class {0}EventHandler : IAUIEventHandler\r\n", strDlgName);
           strBuilder.AppendLine("\t{");
@@ -241,7 +238,6 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("{");
        
 
-        strBuilder.AppendLine("\t[ComponentOf(typeof(UIBaseWindow))]");
         strBuilder.AppendFormat("\tpublic  class {0} :Entity,IAwake,IUILogic\r\n", strDlgName);
           strBuilder.AppendLine("\t{");
           strBuilder.AppendLine("");
@@ -284,26 +280,20 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("using UnityEngine.UI;");
         strBuilder.AppendLine("namespace ET.Client");
         strBuilder.AppendLine("{");
-        strBuilder.AppendLine("\t[ObjectSystem]");
-        strBuilder.AppendFormat("\tpublic class {0}AwakeSystem : AwakeSystem<{1}> \r\n", strDlgComponentName, strDlgComponentName);
+        strBuilder.AppendFormat("\tpublic partial class {0}\r\n", strDlgComponentName);
         strBuilder.AppendLine("\t{");
-        strBuilder.AppendFormat("\t\tprotected override void Awake({0} self)\n",strDlgComponentName);
+        strBuilder.AppendLine("\t\tpublic void Awake()");
         strBuilder.AppendLine("\t\t{");
-        strBuilder.AppendLine("\t\t\tself.uiTransform = self.GetParent<UIBaseWindow>().uiTransform;");
+        strBuilder.AppendLine("\t\t\tthis.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;");
         strBuilder.AppendLine("\t\t}");
-        strBuilder.AppendLine("\t}");
-        strBuilder.AppendLine("\n");
-        
-       
-        strBuilder.AppendLine("\t[ObjectSystem]");
-        strBuilder.AppendFormat("\tpublic class {0}DestroySystem : DestroySystem<{1}> \r\n", strDlgComponentName, strDlgComponentName);
-        strBuilder.AppendLine("\t{");
-        strBuilder.AppendFormat("\t\tprotected override void Destroy({0} self)",strDlgComponentName);
-        strBuilder.AppendLine("\n\t\t{");
-        strBuilder.AppendFormat("\t\t\tself.DestroyWidget();\r\n");
+        strBuilder.AppendLine();
+        strBuilder.AppendLine("\t\tpublic void Destroy()");
+        strBuilder.AppendLine("\t\t{");
+        strBuilder.AppendLine("\t\t\tthis.DestroyWidget();");
         strBuilder.AppendLine("\t\t}");
         strBuilder.AppendLine("\t}");
         strBuilder.AppendLine("}");
+
         sw.Write(strBuilder);
         sw.Flush();
         sw.Close();
@@ -332,8 +322,6 @@ public partial class UICodeSpawner
 	    strBuilder.AppendLine("using UnityEngine.UI;");
 	    strBuilder.AppendLine("namespace ET.Client");
 	    strBuilder.AppendLine("{");
-	    strBuilder.AppendLine("\t[EnableMethod]");
-	    strBuilder.AppendLine("\t[ComponentOf(typeof(UIBaseWindow))]");
 	    
 	    strBuilder.AppendFormat("\tpublic  class {0} : Entity,IAwake,IDestroy \r\n", strDlgComponentName)
 		    .AppendLine("\t{");

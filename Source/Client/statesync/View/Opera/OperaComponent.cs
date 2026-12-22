@@ -10,12 +10,12 @@ namespace ET.Client
 
 	    public int mapMask;
 
-        private void Awake()
+        public void Awake()
         {
             this.mapMask = LayerMask.GetMask("Map");
         }
 
-        private void Update()
+        public void Update()
         {
             if (Input.GetMouseButtonDown(1))
             {
@@ -97,20 +97,6 @@ namespace ET.Client
             Log.Debug($"TestCancelAfter end");
         }
 
-        public class OperaComponent_AwakeSystem: AwakeSystem<OperaComponent>
-        {
-            protected override void Awake(OperaComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class OperaComponent_UpdateSystem: UpdateSystem<OperaComponent>
-        {
-            protected override void Update(OperaComponent self)
-            {
-                self.Update();
-            }
-        }
     }
 }

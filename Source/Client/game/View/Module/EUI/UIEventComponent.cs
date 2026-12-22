@@ -12,13 +12,13 @@ namespace ET.Client
         public readonly Dictionary<WindowID, IAUIEventHandler> UIEventHandlers = new Dictionary<WindowID, IAUIEventHandler>();
         public bool IsClicked { get; set; }
 
-        private void Awake()
+        public void Awake()
         {
             UIEventComponent.Instance = this;
             this.AwakeCore();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.UIEventHandlers.Clear();
             this.IsClicked = false;
@@ -51,20 +51,6 @@ namespace ET.Client
             this.IsClicked = isClicked;
         }
 
-        public class UIEventComponent_AwakeSystem: AwakeSystem<UIEventComponent>
-        {
-            protected override void Awake(UIEventComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class UIEventComponent_DestroySystem: DestroySystem<UIEventComponent>
-        {
-            protected override void Destroy(UIEventComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

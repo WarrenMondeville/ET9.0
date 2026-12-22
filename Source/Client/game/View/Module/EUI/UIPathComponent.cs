@@ -11,13 +11,13 @@ namespace ET.Client
         
         public  Dictionary<string,int> WindowTypeIdDict = new Dictionary<string, int>();
 
-        private void Awake()
+        public void Awake()
         {
             UIPathComponent.Instance = this;
             this.AwakeCore();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.WindowPrefabPath.Clear();
             this.WindowTypeIdDict.Clear();
@@ -34,20 +34,6 @@ namespace ET.Client
             }
         }
 
-        public class UIPathComponent_AwakeSystem: AwakeSystem<UIPathComponent>
-        {
-            protected override void Awake(UIPathComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class UIPathComponent_DestroySystem: DestroySystem<UIPathComponent>
-        {
-            protected override void Destroy(UIPathComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

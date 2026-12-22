@@ -264,7 +264,7 @@ namespace ET.Client
         /// </summary>
         /// <OtherParam name="self"></OtherParam>
         /// <OtherParam name="closeButton"></OtherParam>
-        public static void RegisterCloseEvent<T>(this Entity self,Button closeButton)  where T : Entity,IAwake,IUILogic
+        public static void RegisterCloseEvent<T>(this Entity self,Button closeButton)  where T : Entity,IUILogic
         {
             closeButton.onClick.RemoveAllListeners();
             closeButton.onClick.AddListener(() => { self.Root().GetComponent<UIComponent>().HideWindow(self.GetParent<UIBaseWindow>().WindowID); });

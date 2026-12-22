@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgForge :Entity,IAwake,IUILogic
+	public  partial class DlgForge :Entity,IUILogic
 	{
 
 		public DlgForgeViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgForgeViewComponent>();}

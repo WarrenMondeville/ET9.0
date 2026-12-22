@@ -126,30 +126,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_PasswordImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgLoginViewComponent_AwakeSystem: AwakeSystem<DlgLoginViewComponent>
-		{
-		    protected override void Awake(DlgLoginViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgLoginViewComponent_DestroySystem: DestroySystem<DlgLoginViewComponent>
-		{
-		    protected override void Destroy(DlgLoginViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

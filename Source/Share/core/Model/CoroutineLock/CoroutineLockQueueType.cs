@@ -5,7 +5,7 @@ namespace ET
     public partial class CoroutineLockQueueType: Entity, IAwake
     {
 
-        private void Awake()
+        public void Awake()
         {
         }
 
@@ -45,13 +45,6 @@ namespace ET
             }
         }
 
-        public class CoroutineLockQueueType_AwakeSystem: AwakeSystem<CoroutineLockQueueType>
-        {
-            protected override void Awake(CoroutineLockQueueType self)
-            {
-                self.Awake();
-            }
-        }
 
     }
 }

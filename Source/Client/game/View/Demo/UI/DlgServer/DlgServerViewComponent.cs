@@ -69,30 +69,16 @@ namespace ET.Client
 		private UnityEngine.UI.LoopHorizontalScrollRect m_ELoopScrollList_serverLoopHorizontalScrollRect = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgServerViewComponent_AwakeSystem: AwakeSystem<DlgServerViewComponent>
-		{
-		    protected override void Awake(DlgServerViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgServerViewComponent_DestroySystem: DestroySystem<DlgServerViewComponent>
-		{
-		    protected override void Destroy(DlgServerViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

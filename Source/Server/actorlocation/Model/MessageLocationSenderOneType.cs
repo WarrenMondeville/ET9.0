@@ -26,14 +26,14 @@ namespace ET.Server
                     }
                 }
 
-        private void Awake()
+        public void Awake()
         {
             // 每10s扫描一次过期的actorproxy进行回收,过期时间是2分钟
             // 可能由于bug或者进程挂掉，导致ActorLocationSender发送的消息没有确认，结果无法自动删除，每一分钟清理一次这种ActorLocationSender
             this.CheckTimer = this.Root().GetComponent<TimerComponent>().NewRepeatedTimer(10 * 1000, TimerInvokeType.MessageLocationSenderChecker, this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Root().GetComponent<TimerComponent>()?.Remove(ref this.CheckTimer);
         }
@@ -261,21 +261,7 @@ namespace ET.Server
             }
         }
 
-        public class MessageLocationSenderOneType_AwakeSystem: AwakeSystem<MessageLocationSenderOneType>
-        {
-            protected override void Awake(MessageLocationSenderOneType self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class MessageLocationSenderOneType_DestroySystem: DestroySystem<MessageLocationSenderOneType>
-        {
-            protected override void Destroy(MessageLocationSenderOneType self)
-            {
-                self.Destroy();
-            }
-        }
     }
     
     
@@ -283,7 +269,7 @@ namespace ET.Server
     {
         public long CheckTimer;
 
-        private void Awake()
+        public void Awake()
         {
         }
 
@@ -299,12 +285,5 @@ namespace ET.Server
             return messageLocationSenderOneType;
         }
 
-        public class MessageLocationSenderComponent_AwakeSystem: AwakeSystem<MessageLocationSenderComponent>
-        {
-            protected override void Awake(MessageLocationSenderComponent self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

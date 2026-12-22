@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace ET.Client
 {
-    public partial class RankComponent:Entity,IAwake,IDestroy
+    public partial class RankComponent:Entity
     {
         public List<EntityRef<RankInfo>> RankInfos = new List<EntityRef<RankInfo>>(100);
 

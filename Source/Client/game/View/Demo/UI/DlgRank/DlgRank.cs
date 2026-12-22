@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace ET.Client
 {
-	public  partial class DlgRank :Entity,IAwake,IUILogic
+	public  partial class DlgRank :Entity,IUILogic
 	{
 
 		public DlgRankViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgRankViewComponent>();}

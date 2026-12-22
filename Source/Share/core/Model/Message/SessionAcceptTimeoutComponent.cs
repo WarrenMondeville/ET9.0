@@ -22,31 +22,17 @@ namespace ET
                     }
                 }
 
-        private void Awake()
+        public void Awake()
         {
             this.Timer = this.Root().GetComponent<TimerComponent>().NewOnceTimer(TimeInfo.Instance.ServerNow() + 5000, TimerCoreInvokeType.SessionAcceptTimeout, this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Root().GetComponent<TimerComponent>()?.Remove(ref this.Timer);
         }
 
-        public class SessionAcceptTimeoutComponent_AwakeSystem: AwakeSystem<SessionAcceptTimeoutComponent>
-        {
-            protected override void Awake(SessionAcceptTimeoutComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class SessionAcceptTimeoutComponent_DestroySystem: DestroySystem<SessionAcceptTimeoutComponent>
-        {
-            protected override void Destroy(SessionAcceptTimeoutComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace ET.Client
 {
     //[ChildType(typeof (ChatInfo))]
-    public partial class ChatComponent: Entity, IAwake, IDestroy
+    public partial class ChatComponent: Entity
     {
         public Queue<EntityRef<ChatInfo>> ChatMessageQueue = new Queue<EntityRef<ChatInfo>>(100);
 

@@ -4,15 +4,15 @@ using ET.Server;
 
 namespace ET
 {
-    public partial class UnitDBSAveComponent
+    public partial class UnitDBSAveComponent: IAwake, IDestroy
     {
-        private void Awake()
+        public void Awake()
         {
             // 正式项目应为5-10min
             this.Timer = this.Root().GetComponent<TimerComponent>().NewRepeatedTimer(10000, TimerInvokeType.SaveChangeDBData, this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Root().GetComponent<TimerComponent>().Remove(ref this.Timer);
         }
@@ -37,21 +37,7 @@ namespace ET
             }
         }
 
-        public class UnitDBSAveComponent_AwakeSystem: AwakeSystem<UnitDBSAveComponent>
-        {
-            protected override void Awake(UnitDBSAveComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class UnitDBSAveComponent_DestroySystem: DestroySystem<UnitDBSAveComponent>
-        {
-            protected override void Destroy(UnitDBSAveComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
         public void AddChange(Type t)
         {

@@ -17,12 +17,12 @@ namespace ET.Client
         
         public Dictionary<string, RedDotMonoView> RedDotMonoViewDict = new Dictionary<string, RedDotMonoView>();
 
-        private void Awake()
+        public void Awake()
         {
            //Game.Scene.GetComponent<ResourcesComponent>().LoadBundleAsync("RedDot".StringToAB()).NoContext();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             foreach (var List in this.RedDotNodeParentsDict.Values)
             {
@@ -313,20 +313,6 @@ namespace ET.Client
             GameObjectPoolHelper.ReturnTransformToPool(go.transform);
         }
 
-        public class RedDotComponent_AwakeSystem: AwakeSystem<RedDotComponent>
-        {
-            protected override void Awake(RedDotComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class RedDotComponent_DestroySystem: DestroySystem<RedDotComponent>
-        {
-            protected override void Destroy(RedDotComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

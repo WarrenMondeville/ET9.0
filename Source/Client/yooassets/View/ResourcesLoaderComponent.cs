@@ -13,17 +13,17 @@ namespace ET.Client
         public ResourcePackage package;
         public Dictionary<string, HandleBase> handlers = new();
 
-        private void Awake()
+        public void Awake()
         {
             this.package = YooAssets.GetPackage("DefaultPackage");
         }
 
-        private void Awake(string packageName)
+        public void Awake(string packageName)
         {
             this.package = YooAssets.GetPackage(packageName);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             foreach (var kv in this.handlers)
             {
@@ -103,28 +103,7 @@ namespace ET.Client
             this.handlers.Add(location, handler);
         }
 
-        public class ResourcesLoaderComponent_AwakeSystem: AwakeSystem<ResourcesLoaderComponent>
-        {
-            protected override void Awake(ResourcesLoaderComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ResourcesLoaderComponent_string_AwakeSystem: AwakeSystem<ResourcesLoaderComponent, string>
-        {
-            protected override void Awake(ResourcesLoaderComponent self, string packageName)
-            {
-                self.Awake(packageName);
-            }
-        }
 
-        public class ResourcesLoaderComponent_DestroySystem: DestroySystem<ResourcesLoaderComponent>
-        {
-            protected override void Destroy(ResourcesLoaderComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

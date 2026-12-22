@@ -3,12 +3,12 @@ namespace ET.Client
     public partial class ClientSessionErrorComponent: Entity, IAwake, IDestroy
     {
 
-        private void Awake()
+        public void Awake()
         {
 
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             Fiber fiber = this.Fiber();
             if (fiber.IsDisposed)
@@ -20,21 +20,7 @@ namespace ET.Client
             fiber.Root.GetComponent<ProcessInnerSender>().Send(new ActorId(fiber.Process, SceneType.Main), message);
         }
 
-        public class ClientSessionErrorComponent_AwakeSystem: AwakeSystem<ClientSessionErrorComponent>
-        {
-            protected override void Awake(ClientSessionErrorComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ClientSessionErrorComponent_DestroySystem: DestroySystem<ClientSessionErrorComponent>
-        {
-            protected override void Destroy(ClientSessionErrorComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

@@ -22,7 +22,7 @@ namespace ET.Client
 
         public readonly Dictionary<string, HandleBase> AssetHandles = new Dictionary<string, HandleBase>();
 
-        private void Awake()
+        public void Awake()
         {
             GlobalComponent.Instance = this;
 
@@ -39,12 +39,5 @@ namespace ET.Client
             this.GlobalConfig = Resources.Load<GlobalConfig>("GlobalConfig");
         }
 
-        public class GlobalComponent_AwakeSystem: AwakeSystem<GlobalComponent>
-        {
-            protected override void Awake(GlobalComponent self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

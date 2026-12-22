@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace ET.Client
 {
-	public  partial class DlgBag :Entity,IAwake,IUILogic
+	public  partial class DlgBag :Entity,IUILogic
 	{
 
 		public DlgBagViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgBagViewComponent>();}

@@ -297,30 +297,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_EButton_MailNode2Image = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgRedDotViewComponent_AwakeSystem: AwakeSystem<DlgRedDotViewComponent>
-		{
-		    protected override void Awake(DlgRedDotViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgRedDotViewComponent_DestroySystem: DestroySystem<DlgRedDotViewComponent>
-		{
-		    protected override void Destroy(DlgRedDotViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

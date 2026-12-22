@@ -19,13 +19,13 @@ namespace ET
             }
         }
 
-        private void Awake(long type)
+        public void Awake(long type)
         {
             this.isStart = false;
             this.type = type;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.queue.Clear();
             this.type = 0;
@@ -74,21 +74,7 @@ namespace ET
             return false;
         }
 
-        public class CoroutineLockQueue_long_AwakeSystem: AwakeSystem<CoroutineLockQueue, long>
-        {
-            protected override void Awake(CoroutineLockQueue self, long type)
-            {
-                self.Awake(type);
-            }
-        }
 
-        public class CoroutineLockQueue_DestroySystem: DestroySystem<CoroutineLockQueue>
-        {
-            protected override void Destroy(CoroutineLockQueue self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

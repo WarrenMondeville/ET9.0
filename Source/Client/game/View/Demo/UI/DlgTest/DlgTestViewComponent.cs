@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	public  class DlgTestViewComponent : Entity,IAwake,IDestroy 
+	public  class DlgTestViewComponent : Entity
 	{
 		public UnityEngine.UI.Text ELabel_Test
      	{

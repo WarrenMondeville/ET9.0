@@ -1,6 +1,6 @@
 ﻿namespace ET
 {
-    public class FiberParentComponent: Entity, IAwake
+    public class FiberParentComponent: Entity
     {
         public int ParentFiberId { get; set; }
     }

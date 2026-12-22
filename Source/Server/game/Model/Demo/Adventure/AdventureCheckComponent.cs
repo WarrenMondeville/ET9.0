@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    public class AdventureCheckComponent:Entity,IAwake,IDestroy
+    public class AdventureCheckComponent:Entity
     {
         //public List<int> EnemyIdList = new List<int>();
         //public List<int> EnemyHpList = new List<int>();

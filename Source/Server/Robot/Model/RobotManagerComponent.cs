@@ -6,11 +6,11 @@ namespace ET.Server
     {
         public HashSet<int> robots = new();
 
-        private void Awake()
+        public void Awake()
         {
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             async ETTask Remove(int f)
             {
@@ -29,20 +29,6 @@ namespace ET.Server
             this.robots.Add(robot);
         }
 
-        public class RobotManagerComponent_AwakeSystem: AwakeSystem<RobotManagerComponent>
-        {
-            protected override void Awake(RobotManagerComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class RobotManagerComponent_DestroySystem: DestroySystem<RobotManagerComponent>
-        {
-            protected override void Destroy(RobotManagerComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

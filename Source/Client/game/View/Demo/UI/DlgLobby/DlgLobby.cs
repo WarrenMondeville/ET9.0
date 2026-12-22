@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgLobby :Entity,IAwake,IDestroy,IUILogic
+	public  partial class DlgLobby :Entity,IUILogic
 	{
 
 		public DlgLobbyViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgLobbyViewComponent>();}

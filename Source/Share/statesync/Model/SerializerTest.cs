@@ -3,19 +3,19 @@
 namespace ET
 {
     [MemoryPackable]
-    public partial class AA : Entity, IAwake
+    public partial class AA : Entity
     {
     }
 
     [MemoryPackable]
-    public partial class BB : Entity, IAwake, ISerializeToEntity
+    public partial class BB : Entity, ISerializeToEntity
     {
         [MemoryPackInclude]
         public int B { get; set; }
     }
 
     [MemoryPackable]
-    public partial class CC : Entity, IAwake //, ISerializeToEntity
+    public partial class CC : Entity //, ISerializeToEntity
     {
         [MemoryPackInclude]
         public int C { get; set; }

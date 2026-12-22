@@ -1,6 +1,6 @@
 ﻿namespace ET.Server
 {
-    public class GateMapComponent: Entity, IAwake
+    public class GateMapComponent: Entity
     {
         private EntityRef<Scene> scene;
 

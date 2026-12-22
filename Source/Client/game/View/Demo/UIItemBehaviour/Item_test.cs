@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	public  partial class Scroll_Item_test : Entity,IAwake,IDestroy ,IUIScrollItem
+	public  partial class Scroll_Item_test : Entity,IDestroy ,IUIScrollItem
 	{
 		private bool isCacheNode = false;
 		public void SetCacheMode(bool isCache)
@@ -102,17 +102,10 @@ namespace ET.Client
 		private UnityEngine.UI.Text m_ELabel_ContentText = null;
 		public Transform uiTransform = null;
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class Scroll_Item_test_DestroySystem: DestroySystem<Scroll_Item_test>
-		{
-		    protected override void Destroy(Scroll_Item_test self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

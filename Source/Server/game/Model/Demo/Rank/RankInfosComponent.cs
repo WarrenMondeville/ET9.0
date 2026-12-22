@@ -4,7 +4,7 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Server
 {
     //[ChildType(typeof(RankInfo))]
-    public class RankInfosComponent:Entity,IDestroy,IAwake
+    public class RankInfosComponent:Entity
     {
         [BsonIgnore]//存库,
         public SortedList<RankInfo, long> SortedRankInfoList { get; set; } = new SortedList<RankInfo, long>(new RankInfoCompare());

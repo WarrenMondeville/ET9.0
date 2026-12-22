@@ -47,13 +47,13 @@ namespace ET.Server
         // 看见我的Player单独放一个Dict，用于广播
         public Dictionary<long, EntityRef<AOIEntity>> BeSeePlayers = new Dictionary<long, EntityRef<AOIEntity>>();
 
-        private void Awake(int distance, float3 pos)
+        public void Awake(int distance, float3 pos)
         {
             this.ViewDistance = distance;
             this.Scene().GetComponent<AOIManagerComponent>().Add(this, pos.x, pos.z);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Scene().GetComponent<AOIManagerComponent>()?.Remove(this);
             this.ViewDistance = 0;
@@ -209,20 +209,6 @@ namespace ET.Server
             return this.BeSeePlayers.ContainsKey(unitId);
         }
 
-        public class AOIEntity_int_Unity_Mathematics_float3_AwakeSystem: AwakeSystem<AOIEntity, int, Unity.Mathematics.float3>
-        {
-            protected override void Awake(AOIEntity self, int distance, Unity.Mathematics.float3 pos)
-            {
-                self.Awake(distance, pos);
-            }
-        }
 
-        public class AOIEntity_DestroySystem: DestroySystem<AOIEntity>
-        {
-            protected override void Destroy(AOIEntity self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

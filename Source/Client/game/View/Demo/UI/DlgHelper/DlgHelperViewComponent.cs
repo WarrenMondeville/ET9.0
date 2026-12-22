@@ -31,30 +31,16 @@ namespace ET.Client
 		private UnityEngine.UI.Text m_E_TipText = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgHelperViewComponent_AwakeSystem: AwakeSystem<DlgHelperViewComponent>
-		{
-		    protected override void Awake(DlgHelperViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgHelperViewComponent_DestroySystem: DestroySystem<DlgHelperViewComponent>
-		{
-		    protected override void Destroy(DlgHelperViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

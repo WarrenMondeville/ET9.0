@@ -4,11 +4,11 @@ namespace ET
 	public partial class UnitComponent: Entity, IAwake, IDestroy
 	{
 
-		private void Awake()
+		public void Awake()
 		{
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 		}
 
@@ -28,21 +28,7 @@ namespace ET
 			unit?.Dispose();
 		}
 
-		public class UnitComponent_AwakeSystem: AwakeSystem<UnitComponent>
-		{
-		    protected override void Awake(UnitComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class UnitComponent_DestroySystem: DestroySystem<UnitComponent>
-		{
-		    protected override void Destroy(UnitComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 
 	}
 }

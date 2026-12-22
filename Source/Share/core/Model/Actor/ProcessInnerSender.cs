@@ -13,19 +13,19 @@ namespace ET
         
         public readonly List<MessageInfo> list = new();
 
-        private void Destroy()
+        public void Destroy()
         {
             Fiber fiber = this.Fiber();
             MessageQueue.Instance.RemoveQueue(fiber.Id);
         }
 
-        private void Awake()
+        public void Awake()
         {
             Fiber fiber = this.Fiber();
             MessageQueue.Instance.AddQueue(fiber.Id);
         }
 
-        private void Update()
+        public void Update()
         {
             this.list.Clear();
             Fiber fiber = this.Fiber();
@@ -165,29 +165,8 @@ namespace ET
             return response;
         }
 
-        public class ProcessInnerSender_DestroySystem: DestroySystem<ProcessInnerSender>
-        {
-            protected override void Destroy(ProcessInnerSender self)
-            {
-                self.Destroy();
-            }
-        }
 
-        public class ProcessInnerSender_AwakeSystem: AwakeSystem<ProcessInnerSender>
-        {
-            protected override void Awake(ProcessInnerSender self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ProcessInnerSender_UpdateSystem: UpdateSystem<ProcessInnerSender>
-        {
-            protected override void Update(ProcessInnerSender self)
-            {
-                self.Update();
-            }
-        }
 
     }
 }

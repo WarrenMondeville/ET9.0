@@ -5,7 +5,7 @@ namespace ET.Server
         Normal,
         Game,
     }
-    public class SessionStateComponent:Entity,IAwake
+    public class SessionStateComponent:Entity
     {
         public SessionState State{ get; set; }
     }

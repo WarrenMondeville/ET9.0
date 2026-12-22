@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	public  partial class Scroll_Item_serverTest : Entity,IAwake,IDestroy,IUIScrollItem
+	public  partial class Scroll_Item_serverTest : Entity,IDestroy,IUIScrollItem
 	{
 		private bool isCacheNode = false;
 		public void SetCacheMode(bool isCache)
@@ -128,17 +128,10 @@ namespace ET.Client
 		private UnityEngine.UI.Text m_E_serverTestTipText = null;
 		public Transform uiTransform = null;
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class Scroll_Item_serverTest_DestroySystem: DestroySystem<Scroll_Item_serverTest>
-		{
-		    protected override void Destroy(Scroll_Item_serverTest self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

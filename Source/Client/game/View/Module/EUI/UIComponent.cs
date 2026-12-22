@@ -16,7 +16,7 @@ namespace ET.Client
     }
     
     //[ChildType(typeof(UIBaseWindow))]
-    public partial class UIComponent : Entity,IAwake,IDestroy
+    public partial class UIComponent : Entity,IDestroy
     {
         public HashSet<WindowID> LoadingWindows                = new HashSet<WindowID>();
         public List<WindowID> VisibleWindowsQueue              = new List<WindowID>();
@@ -421,20 +421,6 @@ namespace ET.Client
             this.LoadingWindows.Remove(baseWindow.WindowID);
         }
 
-        public class UIComponent_AwakeSystem: AwakeSystem<UIComponent>
-        {
-            protected override void Awake(UIComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class UIComponent_DestroySystem: DestroySystem<UIComponent>
-        {
-            protected override void Destroy(UIComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

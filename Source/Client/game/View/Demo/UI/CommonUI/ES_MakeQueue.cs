@@ -157,30 +157,16 @@ namespace ET.Client
 		    await ETTask.CompletedTask;
 		}
 
-		private void Awake(Transform transform)
+		public void Awake(Transform transform)
 		{
 			this.uiTransform = transform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class ES_MakeQueue_UnityEngine_Transform_AwakeSystem: AwakeSystem<ES_MakeQueue, UnityEngine.Transform>
-		{
-		    protected override void Awake(ES_MakeQueue self, UnityEngine.Transform transform)
-		    {
-		        self.Awake(transform);
-		    }
-		}
 
-		public class ES_MakeQueue_DestroySystem: DestroySystem<ES_MakeQueue>
-		{
-		    protected override void Destroy(ES_MakeQueue self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

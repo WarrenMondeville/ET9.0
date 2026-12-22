@@ -29,12 +29,12 @@ namespace ET
                     }
                 }
 
-        private void Awake()
+        public void Awake()
         {
             this.RepeatedTimer = this.Root().GetComponent<TimerComponent>().NewRepeatedTimer(CheckInteral, TimerCoreInvokeType.SessionIdleChecker, this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Root().GetComponent<TimerComponent>()?.Remove(ref this.RepeatedTimer);
         }
@@ -55,21 +55,7 @@ namespace ET
             session.Dispose();
         }
 
-        public class SessionIdleCheckerComponent_AwakeSystem: AwakeSystem<SessionIdleCheckerComponent>
-        {
-            protected override void Awake(SessionIdleCheckerComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class SessionIdleCheckerComponent_DestroySystem: DestroySystem<SessionIdleCheckerComponent>
-        {
-            protected override void Destroy(SessionIdleCheckerComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

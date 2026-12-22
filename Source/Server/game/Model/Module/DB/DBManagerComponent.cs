@@ -7,12 +7,12 @@ namespace ET.Server
         
         public DBComponent[] DBComponents { get; set; } = new DBComponent[IdGenerater.MaxZone];
 
-        private void Awake()
+        public void Awake()
         {
             DBManagerComponent.Instance = this;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             if (DBManagerComponent.Instance == this)
             {
@@ -39,20 +39,6 @@ namespace ET.Server
             return dbComponent;
         }
 
-        public class DBManagerComponent_AwakeSystem: AwakeSystem<DBManagerComponent>
-        {
-            protected override void Awake(DBManagerComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class DBManagerComponent_DestroySystem: DestroySystem<DBManagerComponent>
-        {
-            protected override void Destroy(DBManagerComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

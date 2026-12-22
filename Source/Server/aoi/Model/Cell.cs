@@ -33,12 +33,12 @@ namespace ET.Server
             return sb.ToString();
         }
 
-        private void Awake()
+        public void Awake()
         {
 
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AOIUnits.Clear();
 
@@ -57,20 +57,6 @@ namespace ET.Server
             this.AOIUnits.Remove(aoiEntity.Id);
         }
 
-        public class Cell_AwakeSystem: AwakeSystem<Cell>
-        {
-            protected override void Awake(Cell self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class Cell_DestroySystem: DestroySystem<Cell>
-        {
-            protected override void Destroy(Cell self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

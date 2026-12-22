@@ -53,7 +53,7 @@ namespace ET
             }
         }
 
-        private void Awake(int configId)
+        public void Awake(int configId)
         {
             this.ConfigId = configId;
         }
@@ -68,13 +68,6 @@ namespace ET
             return this.Config().Type;
         }
 
-        public class Unit_int_AwakeSystem: AwakeSystem<Unit, int>
-        {
-            protected override void Awake(Unit self, int configId)
-            {
-                self.Awake(configId);
-            }
-        }
 
     }
 }

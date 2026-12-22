@@ -1,6 +1,6 @@
 namespace ET.Server
 {
-    public partial class RoleInfo:Entity,IAwake,ITransfer,IUnitCache
+    public partial class RoleInfo:Entity,ITransfer,IUnitCache
     {
         public string Name;
         public int ServerId;

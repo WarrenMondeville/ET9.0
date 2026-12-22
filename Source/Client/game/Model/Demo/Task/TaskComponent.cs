@@ -9,9 +9,9 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET
 {
     //[ChildType(typeof (TaskInfo))]
-    public partial class TaskComponent: Entity, IAwake, IDestroy
+    public partial class TaskComponent: Entity, IAwake
 #if SERVER
-            , IDeserialize, IUnitCache, ITransfer
+            , IUnitCache, ITransfer
 #endif
     {
 #if SERVER
@@ -33,7 +33,7 @@ namespace ET
         public M2C_UpdateTaskInfo M2CUpdateTaskInfo = M2C_UpdateTaskInfo.Create();
 #endif
 
-        private void Awake()
+        public void Awake()
         {
     //self.TaskInfoDic = new SortedDictionary<int, TaskInfo>();
         }
@@ -89,14 +89,5 @@ namespace ET
     taskInfo.FromMessage(proto);
     EventSystem.Instance.Publish(this.Root(),new UpdateTaskInfo() { ClientScene = this.Root() });
         }
-
-        public class TaskComponent_AwakeSystem: AwakeSystem<TaskComponent>
-        {
-            protected override void Awake(TaskComponent self)
-            {
-                self.Awake();
-            }
-        }
-
     }
 }

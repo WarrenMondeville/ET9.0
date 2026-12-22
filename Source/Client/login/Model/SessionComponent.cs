@@ -1,6 +1,6 @@
 ﻿namespace ET.Client
 {
-	public class SessionComponent: Entity, IAwake, IDestroy
+	public class SessionComponent: Entity
 	{
 		private EntityRef<Session> session;
 

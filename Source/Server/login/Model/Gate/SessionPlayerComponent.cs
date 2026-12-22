@@ -22,12 +22,12 @@ namespace ET.Server
 
 		public bool IsLoginAgain { get; set; }
 
-		private void Awake()
+		public void Awake()
 		{
 		    this.IsLoginAgain = false;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 		    if (!this.IsLoginAgain && this.Player != null)
 		    {
@@ -44,20 +44,6 @@ namespace ET.Server
 		    return this.Root().GetComponent<PlayerComponent>().Get(this.AccountId);
 		}
 
-		public class SessionPlayerComponent_AwakeSystem: AwakeSystem<SessionPlayerComponent>
-		{
-		    protected override void Awake(SessionPlayerComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class SessionPlayerComponent_DestroySystem: DestroySystem<SessionPlayerComponent>
-		{
-		    protected override void Destroy(SessionPlayerComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

@@ -43,25 +43,16 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("using UnityEngine.UI;");
         strBuilder.AppendLine("namespace ET.Client");
         strBuilder.AppendLine("{");
-        strBuilder.AppendLine("\t[ObjectSystem]");
-        strBuilder.AppendFormat("\tpublic class {0}AwakeSystem : AwakeSystem<{1},Transform> \r\n", strDlgName, strDlgName);
+        strBuilder.AppendFormat("\tpublic partial class {0}\r\n", strDlgName);
         strBuilder.AppendLine("\t{");
-        strBuilder.AppendFormat("\t\tprotected override void Awake({0} self,Transform transform)\n",strDlgName);
+        strBuilder.AppendLine("\t\tpublic void Awake(Transform transform)");
         strBuilder.AppendLine("\t\t{");
-        strBuilder.AppendLine("\t\t\tself.uiTransform = transform;");
+        strBuilder.AppendLine("\t\t\tthis.uiTransform = transform;");
         strBuilder.AppendLine("\t\t}");
-        strBuilder.AppendLine("\t}");
-        strBuilder.AppendLine("\n");
-        
-       
-        strBuilder.AppendLine("\t[ObjectSystem]");
-        strBuilder.AppendFormat("\tpublic class {0}DestroySystem : DestroySystem<{1}> \r\n", strDlgName, strDlgName);
-        strBuilder.AppendLine("\t{");
-        strBuilder.AppendFormat("\t\tprotected override void Destroy({0} self)",strDlgName);
-        strBuilder.AppendLine("\n\t\t{");
-
-        strBuilder.AppendFormat("\t\t\tself.DestroyWidget();\r\n");
-        
+        strBuilder.AppendLine();
+        strBuilder.AppendLine("\t\tpublic void Destroy()");
+        strBuilder.AppendLine("\t\t{");
+        strBuilder.AppendLine("\t\t\tthis.DestroyWidget();");
         strBuilder.AppendLine("\t\t}");
         strBuilder.AppendLine("\t}");
         strBuilder.AppendLine("}");
@@ -95,7 +86,6 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("using UnityEngine.UI;");
         strBuilder.AppendLine("namespace ET.Client");
         strBuilder.AppendLine("{");
-        strBuilder.AppendLine("\t[EnableMethod]");
         strBuilder.AppendFormat("\tpublic  class {0} : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy \r\n", strDlgName)
             .AppendLine("\t{");
         

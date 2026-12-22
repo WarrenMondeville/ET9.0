@@ -5,7 +5,7 @@ namespace ET
         Common = 1, //普通词条
         Special = 2, //特殊词条
     }
-    public partial class AttributeEntry: Entity, IAwake, IDestroy
+    public partial class AttributeEntry: Entity, IDestroy
 #if SERVER
     ,ISerializeToEntity
 #endif
@@ -25,7 +25,7 @@ namespace ET
         /// </summary>
         public EntryType Type;
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Key = 0;
             this.Value = 0;
@@ -41,13 +41,6 @@ namespace ET
         }
 
 
-        public class AttributeEntry_DestroySystem: DestroySystem<AttributeEntry>
-        {
-            protected override void Destroy(AttributeEntry self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

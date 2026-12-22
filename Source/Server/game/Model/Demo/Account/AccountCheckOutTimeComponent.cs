@@ -22,14 +22,14 @@ namespace ET.Server
                 }
             }
 
-        private void Awake(long accountId)
+        public void Awake(long accountId)
         {
             this.AccountId = accountId;
             this.Root().GetComponent<TimerComponent>().Remove(ref this.Timer);
             this.Timer = this.Root().GetComponent<TimerComponent>().NewOnceTimer(TimeInfo.Instance.ServerNow() + 600000, TimerInvokeType.AccountSessionChekOutTime, this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AccountId = 0;
             this.Root().GetComponent<TimerComponent>().Remove(ref this.Timer);
@@ -48,20 +48,6 @@ namespace ET.Server
             session?.Disconnect().NoContext();
         }
 
-        public class AccountCheckOutTimeComponent_long_AwakeSystem: AwakeSystem<AccountCheckOutTimeComponent, long>
-        {
-            protected override void Awake(AccountCheckOutTimeComponent self, long accountId)
-            {
-                self.Awake(accountId);
-            }
-        }
 
-        public class AccountCheckOutTimeComponent_DestroySystem: DestroySystem<AccountCheckOutTimeComponent>
-        {
-            protected override void Destroy(AccountCheckOutTimeComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

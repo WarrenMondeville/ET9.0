@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 namespace ET.Server
 {
-    public partial class AOIManagerComponent: Entity, IAwake
+    public partial class AOIManagerComponent: Entity
     {
         public const int CellSize = 10 * 1000;
 

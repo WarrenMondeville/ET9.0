@@ -10,7 +10,7 @@ namespace ET.Client
     //[ChildType(typeof (Production))]
     public partial class ForgeComponent: Entity, IAwake, IDestroy
 #if SERVER
-            , IDeserialize, ITransfer, IUnitCache
+            , ITransfer, IUnitCache
 #endif
     {
 #if SERVER
@@ -33,12 +33,12 @@ namespace ET.Client
         }
     }
 
-        private void Awake()
+        public void Awake()
         {
 
         }
 
-        private void Destroy()
+        public void Destroy()
         {
 
         }
@@ -122,21 +122,7 @@ namespace ET.Client
     return count;
         }
 
-        public class ForgeComponent_AwakeSystem: AwakeSystem<ForgeComponent>
-        {
-            protected override void Awake(ForgeComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ForgeComponent_DestroySystem: DestroySystem<ForgeComponent>
-        {
-            protected override void Destroy(ForgeComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

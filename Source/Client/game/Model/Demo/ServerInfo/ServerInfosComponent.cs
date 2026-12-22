@@ -7,7 +7,7 @@ namespace ET.Client
         public List<ServerInfo> ServerInfoList { get; set; }
         public int CurrentServerId { get; set; }
 
-        private void Destroy()
+        public void Destroy()
         {
             foreach (ServerInfo serverInfo in this.ServerInfoList)
             {
@@ -16,26 +16,12 @@ namespace ET.Client
             this.ServerInfoList.Clear();
         }
 
-        private void Awake()
+        public void Awake()
         {
             this.ServerInfoList = new List<ServerInfo>();
         }
 
-        public class ServerInfosComponent_DestroySystem: DestroySystem<ServerInfosComponent>
-        {
-            protected override void Destroy(ServerInfosComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
-        public class ServerInfosComponent_AwakeSystem: AwakeSystem<ServerInfosComponent>
-        {
-            protected override void Awake(ServerInfosComponent self)
-            {
-                self.Awake();
-            }
-        }
 
     }
 }

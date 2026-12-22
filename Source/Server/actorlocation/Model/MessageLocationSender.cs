@@ -11,33 +11,19 @@ namespace ET.Server
         // 最近接收或者发送消息的时间
         public long LastSendOrRecvTime;
 
-        private void Awake()
+        public void Awake()
         {
             this.LastSendOrRecvTime = TimeInfo.Instance.ServerNow();
             this.ActorId = default;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             Log.Debug($"actor location remove: {this.Id}");
             this.LastSendOrRecvTime = 0;
             this.ActorId = default;
         }
 
-        public class MessageLocationSender_AwakeSystem: AwakeSystem<MessageLocationSender>
-        {
-            protected override void Awake(MessageLocationSender self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class MessageLocationSender_DestroySystem: DestroySystem<MessageLocationSender>
-        {
-            protected override void Destroy(MessageLocationSender self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

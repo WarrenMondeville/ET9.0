@@ -20,7 +20,7 @@ namespace ET.Server
 
         public long LastCheckTime = 0;
 
-        private void Awake(IPEndPoint outerAddress, string innerIP)
+        public void Awake(IPEndPoint outerAddress, string innerIP)
         {
         #if UNITY_WEBGL
             this.OuterTcp = new WebSocketTransport(outerAddress);
@@ -32,7 +32,7 @@ namespace ET.Server
             this.InnerSocket = new UdpTransport(new IPEndPoint(IPAddress.Parse(innerIP), 0));
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.OuterUdp?.Dispose();
             this.OuterTcp?.Dispose();
@@ -40,7 +40,7 @@ namespace ET.Server
             this.IPEndPoint = null;
         }
 
-        private void Update()
+        public void Update()
         {
             this.OuterUdp?.Update();
             this.OuterTcp?.Update();
@@ -623,28 +623,7 @@ namespace ET.Server
             routerNode.Dispose();
         }
 
-        public class RouterComponent_System_Net_IPEndPoint_string_AwakeSystem: AwakeSystem<RouterComponent, System.Net.IPEndPoint, string>
-        {
-            protected override void Awake(RouterComponent self, System.Net.IPEndPoint outerAddress, string innerIP)
-            {
-                self.Awake(outerAddress, innerIP);
-            }
-        }
 
-        public class RouterComponent_DestroySystem: DestroySystem<RouterComponent>
-        {
-            protected override void Destroy(RouterComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
-        public class RouterComponent_UpdateSystem: UpdateSystem<RouterComponent>
-        {
-            protected override void Update(RouterComponent self)
-            {
-                self.Update();
-            }
-        }
     }
 }

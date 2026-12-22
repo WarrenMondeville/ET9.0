@@ -1,6 +1,6 @@
 ﻿namespace ET.Server
 {
-	public class PlayerSessionComponent : Entity, IAwake
+	public class PlayerSessionComponent : Entity
 	{
 		private EntityRef<Session> session;
 

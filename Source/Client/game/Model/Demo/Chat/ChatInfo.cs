@@ -1,6 +1,6 @@
 namespace ET.Client
 {
-    public class ChatInfo:Entity,IAwake,IDestroy
+    public class ChatInfo:Entity
     {
         public string Name;
         public string Message;

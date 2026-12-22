@@ -14,7 +14,7 @@ namespace ET
     {
         public AService AService { get; set; }
 
-        private void Awake(IKcpTransport kcpTransport)
+        public void Awake(IKcpTransport kcpTransport)
         {
             this.AService = new KService(kcpTransport, ServiceType.Outer);
             this.AService.AcceptCallback = this.OnAccept;
@@ -22,12 +22,12 @@ namespace ET
             this.AService.ErrorCallback = this.OnError;
         }
 
-        private void Update()
+        public void Update()
         {
             this.AService.Update();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AService.Dispose();
         }
@@ -95,29 +95,8 @@ namespace ET
             return session;
         }
 
-        public class NetComponent_ET_IKcpTransport_AwakeSystem: AwakeSystem<NetComponent, ET.IKcpTransport>
-        {
-            protected override void Awake(NetComponent self, ET.IKcpTransport kcpTransport)
-            {
-                self.Awake(kcpTransport);
-            }
-        }
 
-        public class NetComponent_UpdateSystem: UpdateSystem<NetComponent>
-        {
-            protected override void Update(NetComponent self)
-            {
-                self.Update();
-            }
-        }
 
-        public class NetComponent_DestroySystem: DestroySystem<NetComponent>
-        {
-            protected override void Destroy(NetComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

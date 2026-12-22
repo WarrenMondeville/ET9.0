@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using UnityEngine;
 namespace ET.Client
 {
-	public  partial class DlgLogin :Entity,IAwake,IUILogic
+	public  partial class DlgLogin :Entity,IUILogic
 	{
 		
 		public DlgLoginViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgLoginViewComponent>();} 

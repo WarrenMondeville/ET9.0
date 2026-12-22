@@ -39,7 +39,7 @@ namespace ET.Server
 
         public RouterStatus Status;
 
-        private void Awake()
+        public void Awake()
         {
             long timeNow = TimeInfo.Instance.ServerNow();
             this.LastRecvInnerTime = timeNow;
@@ -50,7 +50,7 @@ namespace ET.Server
             this.InnerConn = 0;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.InnerConn = 0;
             this.LastRecvInnerTime = 0;
@@ -84,20 +84,6 @@ namespace ET.Server
             return true;
         }
 
-        public class RouterNode_AwakeSystem: AwakeSystem<RouterNode>
-        {
-            protected override void Awake(RouterNode self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class RouterNode_DestroySystem: DestroySystem<RouterNode>
-        {
-            protected override void Destroy(RouterNode self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

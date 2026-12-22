@@ -29,20 +29,24 @@ namespace ET
 #endif
     
     {
+            public void Awake()
+            {
+            }
+
         public int ConfigId = 0;
 
         public int TaskState = 0;
 
         public int TaskProgress = 0;
 
-        private void Awake(int a)
+        public void Awake(int a)
         {
             this.ConfigId = a;
             this.TaskProgress = 0;
             this.TaskState = (int) ET.TaskState.Doing;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.ConfigId = 0;
             this.TaskProgress = 0;
@@ -107,21 +111,7 @@ namespace ET
             }
         }
 
-        public class TaskInfo_int_AwakeSystem: AwakeSystem<TaskInfo, int>
-        {
-            protected override void Awake(TaskInfo self, int a)
-            {
-                self.Awake(a);
-            }
-        }
 
-        public class TaskInfo_DestroySystem: DestroySystem<TaskInfo>
-        {
-            protected override void Destroy(TaskInfo self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

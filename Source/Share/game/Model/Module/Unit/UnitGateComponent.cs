@@ -4,18 +4,11 @@ namespace ET
 	{
 		public long GateSessionActorId;
 
-		private void Awake(long a)
+		public void Awake(long a)
 		{
 		    this.GateSessionActorId = a;
 		}
 
-		public class UnitGateComponent_long_AwakeSystem: AwakeSystem<UnitGateComponent, long>
-		{
-		    protected override void Awake(UnitGateComponent self, long a)
-		    {
-		        self.Awake(a);
-		    }
-		}
 
 	}
 }

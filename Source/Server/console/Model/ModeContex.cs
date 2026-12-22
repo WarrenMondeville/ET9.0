@@ -4,30 +4,16 @@ namespace ET.Server
     {
         public string Mode = "";
 
-        private void Awake()
+        public void Awake()
         {
             this.Mode = "";
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Mode = "";
         }
 
-        public class ModeContex_AwakeSystem: AwakeSystem<ModeContex>
-        {
-            protected override void Awake(ModeContex self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ModeContex_DestroySystem: DestroySystem<ModeContex>
-        {
-            protected override void Destroy(ModeContex self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

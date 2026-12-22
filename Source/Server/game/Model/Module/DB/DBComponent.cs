@@ -8,14 +8,14 @@ namespace ET.Server
     /// <summary>
     /// 用来缓存数据
     /// </summary>
-    public partial class DBComponent: Entity, IAwake<string, string, int>, IDestroy
+    public partial class DBComponent: Entity, IAwake<string, string, int>
     {
         public const int TaskCount = 32;
 
         public MongoClient mongoClient;
         public IMongoDatabase database;
 
-        private void Awake(string dbConnection, string dbName, int zone)
+        public void Awake(string dbConnection, string dbName, int zone)
         {
             this.mongoClient = new MongoClient(dbConnection);
             this.database = this.mongoClient.GetDatabase(dbName);
@@ -234,12 +234,5 @@ namespace ET.Server
 		    }
         }
 
-        public class DBComponent_string_string_int_AwakeSystem: AwakeSystem<DBComponent, string, string, int>
-        {
-            protected override void Awake(DBComponent self, string dbConnection, string dbName, int zone)
-            {
-                self.Awake(dbConnection, dbName, zone);
-            }
-        }
     }
 }

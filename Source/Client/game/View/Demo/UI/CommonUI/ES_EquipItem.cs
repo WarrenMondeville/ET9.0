@@ -88,12 +88,12 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_IconImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake(Transform transform)
+		public void Awake(Transform transform)
 		{
 			this.uiTransform = transform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
@@ -151,20 +151,6 @@ namespace ET.Client
 		    }
 		}
 
-		public class ES_EquipItem_UnityEngine_Transform_AwakeSystem: AwakeSystem<ES_EquipItem, UnityEngine.Transform>
-		{
-		    protected override void Awake(ES_EquipItem self, UnityEngine.Transform transform)
-		    {
-		        self.Awake(transform);
-		    }
-		}
 
-		public class ES_EquipItem_DestroySystem: DestroySystem<ES_EquipItem>
-		{
-		    protected override void Destroy(ES_EquipItem self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

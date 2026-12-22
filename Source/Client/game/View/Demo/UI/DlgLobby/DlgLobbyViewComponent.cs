@@ -69,30 +69,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_EnterMapImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgLobbyViewComponent_AwakeSystem: AwakeSystem<DlgLobbyViewComponent>
-		{
-		    protected override void Awake(DlgLobbyViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgLobbyViewComponent_DestroySystem: DestroySystem<DlgLobbyViewComponent>
-		{
-		    protected override void Destroy(DlgLobbyViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

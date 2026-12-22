@@ -88,30 +88,16 @@ namespace ET.Client
 		private UnityEngine.UI.LoopVerticalScrollRect m_E_RankLoopVerticalScrollRect = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgRankViewComponent_AwakeSystem: AwakeSystem<DlgRankViewComponent>
-		{
-		    protected override void Awake(DlgRankViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgRankViewComponent_DestroySystem: DestroySystem<DlgRankViewComponent>
-		{
-		    protected override void Destroy(DlgRankViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

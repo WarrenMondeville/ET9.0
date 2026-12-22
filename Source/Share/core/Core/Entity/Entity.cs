@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using MemoryPack;
@@ -373,7 +373,10 @@ namespace ET
                     
                 if (!this.IsNew)
                 {
-                    EntitySystemSingleton.Instance.Deserialize(this);
+                    if (this is IDeserialize iDeserialize)
+                    {
+                        iDeserialize.Deserialize();
+                    }
                 }
             }
         }
@@ -485,9 +488,9 @@ namespace ET
             }
 
             // 触发Destroy事件
-            if (this is IDestroy)
+            if (this is IDestroy iDestroy)
             {
-                EntitySystemSingleton.Instance.Destroy(this);
+                iDestroy.Destroy();
             }
 
             this.iScene = null;
@@ -618,9 +621,9 @@ namespace ET
             }
 
             // 如果有IGetComponent接口，则触发GetComponentSystem
-            if (this is IGetComponentSys)
+            if (this is IGetComponentSys iGetComponentSys)
             {
-                EntitySystemSingleton.Instance.GetComponentSys(this, typeof(K));
+                iGetComponentSys.GetComponentSys(typeof(K));
             }
             
             Entity component;
@@ -641,9 +644,9 @@ namespace ET
 
             // 如果有IGetComponent接口，则触发GetComponentSystem
             // 这个要在tryget之前调用，因为有可能components没有，但是执行GetComponentSystem后又有了
-            if (this is IGetComponentSys)
+            if (this is IGetComponentSys iGetComponentSys)
             {
-                EntitySystemSingleton.Instance.GetComponentSys(this, type);
+                iGetComponentSys.GetComponentSys(type);
             }
             
             Entity component;
@@ -688,12 +691,15 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = this.Id;
             component.ComponentParent = this;
-            EntitySystemSingleton.Instance.Awake(component);
+            if (component is IAwake awake)
+            {
+                awake.Awake();
+            }
 
             return component;
         }
 
-        public K AddComponentWithId<K>(long id, bool isFromPool = false) where K : Entity, IAwake, new()
+        public K AddComponentWithId<K>(long id, bool isFromPool = false) where K : Entity, new()
         {
             Type type = typeof (K);
             if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
@@ -704,7 +710,10 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = id;
             component.ComponentParent = this;
-            EntitySystemSingleton.Instance.Awake(component);
+            if (component is IAwake awake)
+            {
+                awake.Awake();
+            }
 
             return component as K;
         }
@@ -720,7 +729,10 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = id;
             component.ComponentParent = this;
-            EntitySystemSingleton.Instance.Awake(component, p1);
+            if (component is IAwake<P1> awake)
+            {
+                awake.Awake(p1);
+            }
 
             return component as K;
         }
@@ -736,7 +748,10 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = id;
             component.ComponentParent = this;
-            EntitySystemSingleton.Instance.Awake(component, p1, p2);
+            if (component is IAwake<P1, P2> awake)
+            {
+                awake.Awake(p1, p2);
+            }
 
             return component as K;
         }
@@ -752,8 +767,10 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = id;
             component.ComponentParent = this;
-            EntitySystemSingleton entitySystemSingleton = EntitySystemSingleton.Instance;
-            EntitySystemSingleton.Instance.Awake(component, p1, p2, p3);
+            if (component is IAwake<P1, P2, P3> awake)
+            {
+                awake.Awake(p1, p2, p3);
+            }
 
             return component as K;
         }
@@ -769,7 +786,10 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = id;
             component.ComponentParent = this;
-            EntitySystemSingleton.Instance.Awake(component, p1, p2, p3, p4);
+            if (component is IAwake<P1, P2, P3, P4> awake)
+            {
+                awake.Awake(p1, p2, p3, p4);
+            }
 
             return component as K;
         }
@@ -785,12 +805,15 @@ namespace ET
             Entity component = Create(type, isFromPool);
             component.Id = id;
             component.ComponentParent = this;
-            EntitySystemSingleton.Instance.Awake(component, p1, p2, p3, p4, p5);
+            if (component is IAwake<P1, P2, P3, P4, P5> awake)
+            {
+                awake.Awake(p1, p2, p3, p4, p5);
+            }
 
             return component as K;
         }
 
-        public K AddComponent<K>(bool isFromPool = false) where K : Entity, IAwake, new()
+        public K AddComponent<K>(bool isFromPool = false) where K : Entity, new()
         {
             return this.AddComponentWithId<K>(this.Id, isFromPool);
         }
@@ -826,14 +849,17 @@ namespace ET
             return entity;
         }
 
-        public T AddChild<T>(bool isFromPool = false) where T : Entity, IAwake
+        public T AddChild<T>(bool isFromPool = false) where T : Entity
         {
             Type type = typeof (T);
             T component = (T) Entity.Create(type, isFromPool);
             component.Id = IdGenerater.Instance.GenerateId();
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component);
+            if (component is IAwake awake)
+            {
+                awake.Awake();
+            }
             return component;
         }
 
@@ -844,7 +870,10 @@ namespace ET
             component.Id = IdGenerater.Instance.GenerateId();
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a);
+            if (component is IAwake<A> awake)
+            {
+                awake.Awake(a);
+            }
             return component;
         }
 
@@ -855,7 +884,10 @@ namespace ET
             component.Id = IdGenerater.Instance.GenerateId();
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b);
+            if (component is IAwake<A, B> awake)
+            {
+                awake.Awake(a, b);
+            }
             return component;
         }
 
@@ -866,7 +898,10 @@ namespace ET
             component.Id = IdGenerater.Instance.GenerateId();
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b, c);
+            if (component is IAwake<A, B, C> awake)
+            {
+                awake.Awake(a, b, c);
+            }
             return component;
         }
 
@@ -877,7 +912,10 @@ namespace ET
             component.Id = IdGenerater.Instance.GenerateId();
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b, c, d);
+            if (component is IAwake<A, B, C, D> awake)
+            {
+                awake.Awake(a, b, c, d);
+            }
             return component;
         }
 
@@ -888,17 +926,23 @@ namespace ET
             component.Id = IdGenerater.Instance.GenerateId();
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b, c, d, e);
+            if (component is IAwake<A, B, C, D, E> awake)
+            {
+                awake.Awake(a, b, c, d, e);
+            }
             return component;
         }
 
-        public T AddChildWithId<T>(long id, bool isFromPool = false) where T : Entity, IAwake
+        public T AddChildWithId<T>(long id, bool isFromPool = false) where T : Entity
         {
             Type type = typeof (T);
             T component = Entity.Create(type, isFromPool) as T;
             component.Id = id;
             component.Parent = this;
-            EntitySystemSingleton.Instance.Awake(component);
+            if (component is IAwake awake)
+            {
+                awake.Awake();
+            }
             return component;
         }
 
@@ -909,7 +953,10 @@ namespace ET
             component.Id = id;
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a);
+            if (component is IAwake<A> awake)
+            {
+                awake.Awake(a);
+            }
             return component;
         }
 
@@ -920,7 +967,10 @@ namespace ET
             component.Id = id;
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b);
+            if (component is IAwake<A, B> awake)
+            {
+                awake.Awake(a, b);
+            }
             return component;
         }
 
@@ -931,7 +981,10 @@ namespace ET
             component.Id = id;
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b, c);
+            if (component is IAwake<A, B, C> awake)
+            {
+                awake.Awake(a, b, c);
+            }
             return component;
         }
 
@@ -942,7 +995,10 @@ namespace ET
             component.Id = id;
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b, c, d);
+            if (component is IAwake<A, B, C, D> awake)
+            {
+                awake.Awake(a, b, c, d);
+            }
             return component;
         }
 
@@ -953,7 +1009,10 @@ namespace ET
             component.Id = id;
             component.Parent = this;
 
-            EntitySystemSingleton.Instance.Awake(component, a, b, c, d, e);
+            if (component is IAwake<A, B, C, D, E> awake)
+            {
+                awake.Awake(a, b, c, d, e);
+            }
             return component;
         }
 
@@ -970,7 +1029,10 @@ namespace ET
                 return;
             }
             
-            EntitySystemSingleton.Instance.Serialize(this);
+            if (this is ISerialize iSerialize)
+            {
+                iSerialize.Serialize();
+            }
             
             if (this.components != null && this.components.Count != 0)
             {

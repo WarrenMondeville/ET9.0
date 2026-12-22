@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Server
 {
     //[ChildType(typeof (Item))]
-    public class EquipmentsComponent: Entity, IAwake, IDestroy,ITransfer,IDeserialize,IUnitCache
+    public class EquipmentsComponent: Entity, ITransfer,IUnitCache
 
     {
 

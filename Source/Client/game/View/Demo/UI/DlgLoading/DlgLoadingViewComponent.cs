@@ -12,30 +12,16 @@ namespace ET.Client
 
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgLoadingViewComponent_AwakeSystem: AwakeSystem<DlgLoadingViewComponent>
-		{
-		    protected override void Awake(DlgLoadingViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgLoadingViewComponent_DestroySystem: DestroySystem<DlgLoadingViewComponent>
-		{
-		    protected override void Destroy(DlgLoadingViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

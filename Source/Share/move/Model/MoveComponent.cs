@@ -95,12 +95,12 @@ namespace ET
                     }
                 }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.MoveFinish(false);
         }
 
-        private void Awake()
+        public void Awake()
         {
             this.StartTime = 0;
             this.StartPos = float3.zero;
@@ -359,21 +359,7 @@ namespace ET
             }
         }
 
-        public class MoveComponent_DestroySystem: DestroySystem<MoveComponent>
-        {
-            protected override void Destroy(MoveComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
-        public class MoveComponent_AwakeSystem: AwakeSystem<MoveComponent>
-        {
-            protected override void Awake(MoveComponent self)
-            {
-                self.Awake();
-            }
-        }
 
     }
 }

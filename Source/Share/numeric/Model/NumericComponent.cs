@@ -13,7 +13,7 @@ namespace ET
         public long New;
     }
 
-    public partial class NumericComponent: Entity, IAwake, ITransfer
+    public partial class NumericComponent: Entity, ITransfer
     {
         [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfArrays)]
         public Dictionary<int, long> NumericDic = new Dictionary<int, long>();

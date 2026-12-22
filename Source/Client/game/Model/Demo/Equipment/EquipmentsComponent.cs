@@ -6,11 +6,11 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Client
 {
     //[ChildType(typeof (Item))]
-    public partial class EquipmentsComponent: Entity, IAwake, IDestroy
+    public partial class EquipmentsComponent: Entity, IDestroy
     {
         public Dictionary<int, EntityRef<Item>> EquipItems = new Dictionary<int, EntityRef<Item>>();
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Clear();
         }
@@ -69,13 +69,6 @@ namespace ET.Client
             return true;
         }
 
-        public class EquipmentsComponent_DestroySystem: DestroySystem<EquipmentsComponent>
-        {
-            protected override void Destroy(EquipmentsComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    public partial class UnitDBSAveComponent:Entity,IAwake,IDestroy
+    public partial class UnitDBSAveComponent: Entity
     {
 
         //hashset所有的值唯一,不能重复

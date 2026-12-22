@@ -16,7 +16,7 @@ namespace ET
         // Mailbox的类型
         public int MailBoxType { get; set; }
 
-        private void Awake(int mailBoxType)
+        public void Awake(int mailBoxType)
         {
             Fiber fiber = this.Fiber();
             this.MailBoxType = mailBoxType;
@@ -24,7 +24,7 @@ namespace ET
             fiber.Mailboxes.Add(this);
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Fiber().Mailboxes.Remove(this.ParentInstanceId);
         }
@@ -36,21 +36,7 @@ namespace ET
             EventSystem.Instance.Invoke(this.MailBoxType, new MailBoxInvoker() {MailBoxComponent = this, MessageObject = messageObject, FromAddress = fromAddress});
         }
 
-        public class MailBoxComponent_int_AwakeSystem: AwakeSystem<MailBoxComponent, int>
-        {
-            protected override void Awake(MailBoxComponent self, int mailBoxType)
-            {
-                self.Awake(mailBoxType);
-            }
-        }
 
-        public class MailBoxComponent_DestroySystem: DestroySystem<MailBoxComponent>
-        {
-            protected override void Destroy(MailBoxComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

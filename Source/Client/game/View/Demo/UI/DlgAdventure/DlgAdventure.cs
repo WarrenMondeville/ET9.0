@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgAdventure :Entity,IAwake,IUILogic
+	public  partial class DlgAdventure :Entity,IUILogic
 	{
 
 		public DlgAdventureViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgAdventureViewComponent>();}

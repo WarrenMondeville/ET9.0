@@ -44,14 +44,11 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("{");
         
         
-        strBuilder.AppendLine("\t[ObjectSystem]");
-        strBuilder.AppendFormat("\tpublic class Scroll_{0}DestroySystem : DestroySystem<Scroll_{1}> \r\n", strDlgName, strDlgName);
+        strBuilder.AppendFormat("\tpublic partial class Scroll_{0}\r\n", strDlgName);
         strBuilder.AppendLine("\t{");
-        strBuilder.AppendFormat("\t\tprotected override void Destroy( Scroll_{0} self )",strDlgName);
-        strBuilder.AppendLine("\n\t\t{");
-        
-        strBuilder.AppendFormat("\t\t\tself.DestroyWidget();\r\n");
-
+        strBuilder.AppendLine("\t\tpublic void Destroy()");
+        strBuilder.AppendLine("\t\t{");
+        strBuilder.AppendLine("\t\t\tthis.DestroyWidget();");
         strBuilder.AppendLine("\t\t}");
         strBuilder.AppendLine("\t}");
         strBuilder.AppendLine("}");
@@ -85,7 +82,6 @@ public partial class UICodeSpawner
         strBuilder.AppendLine("using UnityEngine.UI;");
         strBuilder.AppendLine("namespace ET.Client");
         strBuilder.AppendLine("{");
-        strBuilder.AppendLine("\t[EnableMethod]");
         strBuilder.AppendFormat("\tpublic  class Scroll_{0} : Entity,IAwake,IDestroy,IUIScrollItem \r\n", strDlgName)
             .AppendLine("\t{");
         

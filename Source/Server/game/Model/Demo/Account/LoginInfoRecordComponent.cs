@@ -3,11 +3,11 @@ using MongoDB.Driver.Linq;
 
 namespace ET.Server
 {
-    public partial class LoginInfoRecordComponent:Entity,IAwake,IDestroy
+    public partial class LoginInfoRecordComponent:Entity,IDestroy
     {
         public Dictionary<long, int> AccountInfoRecordDic = new Dictionary<long, int>();
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AccountInfoRecordDic.Clear();
         }
@@ -43,12 +43,5 @@ namespace ET.Server
             return this.AccountInfoRecordDic.ContainsKey(key);
         }
 
-        public class LoginInfoRecordComponent_DestroySystem: DestroySystem<LoginInfoRecordComponent>
-        {
-            protected override void Destroy(LoginInfoRecordComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

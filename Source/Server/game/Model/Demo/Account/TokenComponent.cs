@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    public partial class TokenComponent:Entity,IAwake
+    public partial class TokenComponent:Entity
     {
         public readonly Dictionary<long, string> TokenDictionary = new Dictionary<long, string>();
          

@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgServer :Entity,IAwake,IUILogic
+	public  partial class DlgServer :Entity,IUILogic
 	{
 
 		public DlgServerViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgServerViewComponent>();} 

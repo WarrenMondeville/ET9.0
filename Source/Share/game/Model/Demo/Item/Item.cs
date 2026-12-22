@@ -19,12 +19,12 @@ namespace ET
         //物品配置数据
         public ItemConfig Config => ItemConfigCategory.Instance.Get(this.ConfigId);
 
-        private void Awake(int a)
+        public void Awake(int a)
         {
             this.ConfigId = a;
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Quality = 0;
             this.ConfigId = 0;
@@ -47,21 +47,7 @@ namespace ET
 
         }
 
-        public class Item_int_AwakeSystem: AwakeSystem<Item, int>
-        {
-            protected override void Awake(Item self, int a)
-            {
-                self.Awake(a);
-            }
-        }
 
-        public class Item_DestroySystem: DestroySystem<Item>
-        {
-            protected override void Destroy(Item self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

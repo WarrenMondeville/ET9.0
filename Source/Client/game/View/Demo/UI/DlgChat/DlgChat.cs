@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgChat :Entity,IAwake,IUILogic
+	public  partial class DlgChat :Entity,IUILogic
 	{
 
 		public DlgChatViewComponent View { get => ((UIBaseWindow)this.Parent).GetComponent<DlgChatViewComponent>();}

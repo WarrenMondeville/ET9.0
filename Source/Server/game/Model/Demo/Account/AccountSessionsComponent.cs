@@ -2,11 +2,11 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    public partial class AccountSessionsComponent:Entity,IAwake,IDestroy
+    public partial class AccountSessionsComponent:Entity,IDestroy
     {
         public Dictionary<long, long> AccountSessionDictionary = new Dictionary<long, long>();
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AccountSessionDictionary.Clear();
         }
@@ -40,12 +40,5 @@ namespace ET.Server
 
         }
 
-        public class AccountSessionsComponent_DestroySystem: DestroySystem<AccountSessionsComponent>
-        {
-            protected override void Destroy(AccountSessionsComponent self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

@@ -7,12 +7,12 @@ namespace ET.Client
 
         public ActorId netClientActorId;
 
-        private void Awake()
+        public void Awake()
         {
 
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.RemoveFiberAsync().NoContext();
         }
@@ -109,21 +109,7 @@ namespace ET.Client
             return response;
         }
 
-        public class ClientSenderComponent_AwakeSystem: AwakeSystem<ClientSenderComponent>
-        {
-            protected override void Awake(ClientSenderComponent self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class ClientSenderComponent_DestroySystem: DestroySystem<ClientSenderComponent>
-        {
-            protected override void Destroy(ClientSenderComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

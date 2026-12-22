@@ -70,7 +70,7 @@ namespace ET
             set;
         }
 
-        private void Awake(AService aService)
+        public void Awake(AService aService)
         {
             this.AService = aService;
             long timeNow = TimeInfo.Instance.ClientNow();
@@ -82,7 +82,7 @@ namespace ET
             Log.Info($"session create: zone: {this.Zone()} id: {this.Id} {timeNow} ");
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AService.Remove(this.Id, this.Error);
 
@@ -161,21 +161,7 @@ namespace ET
             this.AService.Send(this.Id, memoryBuffer);
         }
 
-        public class Session_ET_AService_AwakeSystem: AwakeSystem<Session, ET.AService>
-        {
-            protected override void Awake(Session self, ET.AService aService)
-            {
-                self.Awake(aService);
-            }
-        }
 
-        public class Session_DestroySystem: DestroySystem<Session>
-        {
-            protected override void Destroy(Session self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

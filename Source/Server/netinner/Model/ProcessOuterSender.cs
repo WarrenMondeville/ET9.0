@@ -16,7 +16,7 @@ namespace ET.Server
         
         public NetworkProtocol InnerProtocol = NetworkProtocol.KCP;
 
-        private void Awake(IPEndPoint address)
+        public void Awake(IPEndPoint address)
         {
             switch (this.InnerProtocol)
             {
@@ -37,12 +37,12 @@ namespace ET.Server
             this.AService.ErrorCallback = this.OnError;
         }
 
-        private void Update()
+        public void Update()
         {
             this.AService.Update();
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.AService.Dispose();
         }
@@ -238,28 +238,7 @@ namespace ET.Server
             return response;
         }
 
-        public class ProcessOuterSender_System_Net_IPEndPoint_AwakeSystem: AwakeSystem<ProcessOuterSender, System.Net.IPEndPoint>
-        {
-            protected override void Awake(ProcessOuterSender self, System.Net.IPEndPoint address)
-            {
-                self.Awake(address);
-            }
-        }
 
-        public class ProcessOuterSender_UpdateSystem: UpdateSystem<ProcessOuterSender>
-        {
-            protected override void Update(ProcessOuterSender self)
-            {
-                self.Update();
-            }
-        }
 
-        public class ProcessOuterSender_DestroySystem: DestroySystem<ProcessOuterSender>
-        {
-            protected override void Destroy(ProcessOuterSender self)
-            {
-                self.Destroy();
-            }
-        }
     }
 }

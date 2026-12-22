@@ -5,7 +5,7 @@ namespace ET.Client
     public partial class RouterCheckComponent: Entity, IAwake
     {
 
-        private void Awake()
+        public void Awake()
         {
             this.CheckAsync().NoContext();
         }
@@ -70,13 +70,6 @@ namespace ET.Client
             }
         }
 
-        public class RouterCheckComponent_AwakeSystem: AwakeSystem<RouterCheckComponent>
-        {
-            protected override void Awake(RouterCheckComponent self)
-            {
-                self.Awake();
-            }
-        }
 
     }
 }

@@ -373,30 +373,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_chatImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgMainViewComponent_AwakeSystem: AwakeSystem<DlgMainViewComponent>
-		{
-		    protected override void Awake(DlgMainViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgMainViewComponent_DestroySystem: DestroySystem<DlgMainViewComponent>
-		{
-		    protected override void Destroy(DlgMainViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

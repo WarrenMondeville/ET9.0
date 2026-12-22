@@ -9,7 +9,7 @@ namespace ET
         Stop =1,
         
     }
-    public partial class ServerInfo:Entity,IAwake
+    public partial class ServerInfo:Entity
     {
         public int Status { get; set; }
         public string ServerName { get; set; }

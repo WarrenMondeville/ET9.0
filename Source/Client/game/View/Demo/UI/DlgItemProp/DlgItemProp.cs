@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	public  partial class DlgItemProp :Entity,IAwake,IUILogic
+	public  partial class DlgItemProp :Entity,IUILogic
 	{
 		public long itemId;
 

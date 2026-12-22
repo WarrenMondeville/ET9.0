@@ -1,87 +1,81 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace ET
 {
     public class EntitySystem
     {
-        private readonly Dictionary<Type, Queue<EntityRef<Entity>>> queues = new();
-        
-        public Queue<EntityRef<Entity>> GetQueue(Type type)
-        {
-            if (!this.queues.TryGetValue(type, out var queue))
-            {
-                queue = new Queue<EntityRef<Entity>>();
-                this.queues.Add(type, queue);
-            }
+        private readonly Queue<EntityRef<Entity>> updateQueue = new();
+        private readonly Queue<EntityRef<Entity>> lateUpdateQueue = new();
 
-            return queue;
-        }
-        
         public virtual void RegisterSystem(Entity component)
         {
-            Type type = component.GetType();
-
-            TypeSystems.OneTypeSystems oneTypeSystems = EntitySystemSingleton.Instance.TypeSystems.GetOneTypeSystems(type);
-            if (oneTypeSystems == null)
+            if (component is IUpdate)
             {
-                return;
+                this.updateQueue.Enqueue(component);
             }
 
-            foreach (Type queueType in oneTypeSystems.ClassType)
+            if (component is ILateUpdate)
             {
-                var queue = this.GetQueue(queueType);
-                queue.Enqueue(component);
+                this.lateUpdateQueue.Enqueue(component);
             }
         }
-        
-        public void Publish<T>(T t) where T: struct
+
+        public void Update()
         {
-            Type systemType = typeof(AClassEventSystem<T>);
-            Queue<EntityRef<Entity>> queue = this.GetQueue(systemType);
-            int count = queue.Count;
+            int count = this.updateQueue.Count;
             while (count-- > 0)
             {
-                Entity component = queue.Dequeue();
+                Entity component = this.updateQueue.Dequeue();
                 if (component == null)
                 {
                     continue;
                 }
+
                 if (component.IsDisposed)
                 {
                     continue;
                 }
-                if (component is not IClassEvent<T>)
-                {
-                    continue;
-                }
+
+                this.updateQueue.Enqueue(component);
+
                 try
                 {
-                    List<ISystemType> systems = EntitySystemSingleton.Instance.TypeSystems.GetSystems(component.GetType(), systemType);
-                    if (systems == null)
-                    {
-                        continue;
-                    }
-
-                    queue.Enqueue(component);
-
-                    foreach (AClassEventSystem<T> classSystem in systems)
-                    {
-                        try
-                        {
-                            classSystem.Run(component, t);
-                        }
-                        catch (Exception e)
-                        {
-                            Log.Error(e);
-                        }
-                    }
+                    ((IUpdate)component).Update();
                 }
                 catch (Exception e)
                 {
                     throw new Exception($"entity system update fail: {component.GetType().FullName}", e);
                 }
+            }
+        }
 
+        public void LateUpdate()
+        {
+            int count = this.lateUpdateQueue.Count;
+            while (count-- > 0)
+            {
+                Entity component = this.lateUpdateQueue.Dequeue();
+                if (component == null)
+                {
+                    continue;
+                }
+
+                if (component.IsDisposed)
+                {
+                    continue;
+                }
+
+                this.lateUpdateQueue.Enqueue(component);
+
+                try
+                {
+                    ((ILateUpdate)component).LateUpdate();
+                }
+                catch (Exception e)
+                {
+                    throw new Exception($"entity system late update fail: {component.GetType().FullName}", e);
+                }
             }
         }
     }

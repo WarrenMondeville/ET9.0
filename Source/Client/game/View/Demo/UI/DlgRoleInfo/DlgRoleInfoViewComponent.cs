@@ -355,30 +355,16 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;
 
-		private void Awake()
+		public void Awake()
 		{
 			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class DlgRoleInfoViewComponent_AwakeSystem: AwakeSystem<DlgRoleInfoViewComponent>
-		{
-		    protected override void Awake(DlgRoleInfoViewComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class DlgRoleInfoViewComponent_DestroySystem: DestroySystem<DlgRoleInfoViewComponent>
-		{
-		    protected override void Destroy(DlgRoleInfoViewComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

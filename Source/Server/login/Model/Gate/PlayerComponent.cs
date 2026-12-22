@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace ET.Server
 {
-	public partial class PlayerComponent : Entity, IAwake, IDestroy
+	public partial class PlayerComponent : Entity
 	{
 		public readonly Dictionary<long, EntityRef<Player>> idPlayers = new Dictionary<long, EntityRef<Player>>();
 

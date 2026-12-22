@@ -22,12 +22,12 @@ namespace ET.Server
                 }
             }
 
-        private void Destroy()
+        public void Destroy()
         {
             this.Root().GetComponent<TimerComponent>().Remove(ref this.Timer);
         }
 
-        private void Awake()
+        public void Awake()
         {
             this.Timer = this.Root().GetComponent<TimerComponent>().NewOnceTimer(TimeInfo.Instance.ServerNow() + 10000, TimerInvokeType.PlayerOfflineOutTime,this);
         }
@@ -37,20 +37,6 @@ namespace ET.Server
             DisconnectHelper.KickPlayer(this.GetParent<Player>()).NoContext();
         }
 
-        public class PlayerOfflineOutTimeComponent_DestroySystem: DestroySystem<PlayerOfflineOutTimeComponent>
-        {
-            protected override void Destroy(PlayerOfflineOutTimeComponent self)
-            {
-                self.Destroy();
-            }
-        }
 
-        public class PlayerOfflineOutTimeComponent_AwakeSystem: AwakeSystem<PlayerOfflineOutTimeComponent>
-        {
-            protected override void Awake(PlayerOfflineOutTimeComponent self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

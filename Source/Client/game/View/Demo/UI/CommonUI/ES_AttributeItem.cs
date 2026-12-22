@@ -100,30 +100,16 @@ namespace ET.Client
 		    await ETTask.CompletedTask;
 		}
 
-		private void Awake(Transform transform)
+		public void Awake(Transform transform)
 		{
 			this.uiTransform = transform;
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class ES_AttributeItem_UnityEngine_Transform_AwakeSystem: AwakeSystem<ES_AttributeItem, UnityEngine.Transform>
-		{
-		    protected override void Awake(ES_AttributeItem self, UnityEngine.Transform transform)
-		    {
-		        self.Awake(transform);
-		    }
-		}
 
-		public class ES_AttributeItem_DestroySystem: DestroySystem<ES_AttributeItem>
-		{
-		    protected override void Destroy(ES_AttributeItem self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }

@@ -4,7 +4,7 @@ namespace ET.Client
 {
     public static class EUIModelViewHelper
     {
-        public static Dictionary<int, T> AddUIScrollItems<K,T>(this K self, Dictionary<int, T> dictionary, int count) where K : Entity,IUILogic  where T : Entity,IAwake,IUIScrollItem
+        public static Dictionary<int, T> AddUIScrollItems<K,T>(this K self, Dictionary<int, T> dictionary, int count) where K : Entity,IUILogic  where T : Entity,IUIScrollItem
         {
             if (dictionary == null)
             {

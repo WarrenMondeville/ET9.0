@@ -4,7 +4,7 @@ using System.Collections;
 
 namespace ET.Server
 {
-    public partial class WatcherComponent: Entity, IAwake
+    public partial class WatcherComponent: Entity
     {
         public readonly Dictionary<int, System.Diagnostics.Process> Processes = new Dictionary<int, System.Diagnostics.Process>();
 
@@ -23,12 +23,5 @@ namespace ET.Server
             }
         }
 
-        public class WatcherComponent_AwakeSystem: AwakeSystem<WatcherComponent>
-        {
-            protected override void Awake(WatcherComponent self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

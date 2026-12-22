@@ -20,7 +20,7 @@ namespace ET.Server
     {
         public CancellationTokenSource CancellationTokenSource;
 
-        private void Awake()
+        public void Awake()
         {
             this.Start().NoContext();
         }
@@ -73,12 +73,5 @@ namespace ET.Server
             }
         }
 
-        public class ConsoleComponent_AwakeSystem: AwakeSystem<ConsoleComponent>
-        {
-            protected override void Awake(ConsoleComponent self)
-            {
-                self.Awake();
-            }
-        }
     }
 }

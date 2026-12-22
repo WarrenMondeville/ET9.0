@@ -6,7 +6,7 @@ namespace ET.Client
     {
         public byte Flag { get; set; }
 
-        private void Awake()
+        public void Awake()
         {
             NetComponent netComponent = this.GetParent<NetComponent>();
             KService kService = (KService)netComponent.AService;
@@ -16,7 +16,7 @@ namespace ET.Client
             });
         }
 
-        private void Destroy()
+        public void Destroy()
         {
             NetComponent netComponent = this.GetParent<NetComponent>();
             KService kService = (KService)netComponent.AService;
@@ -30,21 +30,7 @@ namespace ET.Client
             kService.Transport.Send(bytes, index, length, ipEndPoint, ChannelType.Connect);
         }
 
-        public class RouterConnector_AwakeSystem: AwakeSystem<RouterConnector>
-        {
-            protected override void Awake(RouterConnector self)
-            {
-                self.Awake();
-            }
-        }
 
-        public class RouterConnector_DestroySystem: DestroySystem<RouterConnector>
-        {
-            protected override void Destroy(RouterConnector self)
-            {
-                self.Destroy();
-            }
-        }
 
     }
 }

@@ -11,7 +11,7 @@
 - **核心技术**：
   - ET 的 Entity-Component-System（ECS）与 Actor / Fiber 模型；
   - HybridCLR 热更新 + YooAsset 资源管理；
-  - MemoryPack 序列化、Protobuf 协议、SourceGenerator 代码生成；
+  - MemoryPack 序列化、Protobuf 协议；
   - UGUI（`com.unity.ugui 2.0.0`）、URP 17.0.3。
 - **语言**：客户端 C# 11（`Directory.Build.props`），服务端工程 C# 12。
 - **重要约定**：`Directory.Build.props` 中 `TreatWarningsAsErrors=true`，出现编译警告即视为失败。
@@ -23,7 +23,7 @@
 | `Source/Share/` | 前后端共享：ECS 核心（`core`）、模型、状态同步、寻路、网络、数学库、配置系统等 |
 | `Source/Client/` | 客户端各模块（`loader`、`login`、`statesync`、`ui`、`yooassets`、`memorypack`、`excel`、`proto`、`referencecollector` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
 | `Source/Server/` | 服务端：`App`（入口）、`Model`（已合并原 Hotfix）、`Robot`（独立机器人/压测 `ET.Robot.csproj`，复用客户端 `login`/`statesync` 的 Model 源码），以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
-| `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`sourcegenerator` 等 |
+| `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`core`、`loader`、`recast`、`mathematics` |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
 | `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
@@ -47,7 +47,7 @@
 - `Model/`：数据、组件、配置与业务逻辑（原 Model + Hotfix 已合并，客户端与服务端共用此布局）；
 - `View/`：需要引用 Unity / 视图层的模型数据与表现逻辑（原 ModelView + HotfixView 已合并，仅客户端）。
 
-实体逻辑直接写在对应的实体类中（组件、Child 与普通 Entity 一致）：实体类声明为 `partial` 并标记 `[EnableMethod]`，生命周期与业务方法均为实例方法；每个生命周期方法配套一个**手写**的嵌套适配器类（如 `class NetComponent_DestroySystem: DestroySystem<NetComponent>`），不再使用 `[EntitySystem]` 标记，也不再由源码生成器生成系统适配器。数据用 `[ComponentOf]` / `[ChildOf]` 等特性声明归属。源码生成器 `Source/Tools/sourcegenerator/ET.SourceGenerator.dll` 通过 csproj 的 `<Analyzer>` 自动参与编译，只负责消息/事件/协议序列化等其余生成。
+实体逻辑直接写在对应的实体类中（组件、Child 与普通 Entity 一致）：实体类声明为 `partial`，需要哪个生命周期就实现对应接口并写同名方法（`IAwake.Awake()`、`IUpdate.Update()`、`IDestroy.Destroy()` 等），`Entity`/`EntitySystem` 直接强转接口调用，**不再有适配器类、不再有 `EntitySystemSingleton` 注册表**。实体不再带任何框架标注（`[ComponentOf]` / `[ChildOf]` / `[EnableMethod]` / `[FriendOf]` / `[StaticField]` / `[UniqueId]` 等已全部移除）。仓库不再使用自有源码生成器与分析器，仅保留 MemoryPack 官方生成器。
 
 ### 3.2 程序集划分
 

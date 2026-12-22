@@ -22,14 +22,14 @@ namespace ET.Client
 		public float stopSpeed;
 		public Animator Animator;
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.animationClips = null;
 			this.Parameter = null;
 			this.Animator = null;
 		}
 
-		private void Awake()
+		public void Awake()
 		{
 			Animator animator = this.GetParent<Unit>().GetComponent<GameObjectComponent>().GameObject.GetComponent<Animator>();
 
@@ -58,7 +58,7 @@ namespace ET.Client
 			}
 		}
 
-		private void Update()
+		public void Update()
 		{
 			if (this.isStop)
 			{
@@ -211,28 +211,7 @@ namespace ET.Client
 			this.Animator.speed = this.stopSpeed;
 		}
 
-		public class AnimatorComponent_DestroySystem: DestroySystem<AnimatorComponent>
-		{
-		    protected override void Destroy(AnimatorComponent self)
-		    {
-		        self.Destroy();
-		    }
-		}
 
-		public class AnimatorComponent_AwakeSystem: AwakeSystem<AnimatorComponent>
-		{
-		    protected override void Awake(AnimatorComponent self)
-		    {
-		        self.Awake();
-		    }
-		}
 
-		public class AnimatorComponent_UpdateSystem: UpdateSystem<AnimatorComponent>
-		{
-		    protected override void Update(AnimatorComponent self)
-		    {
-		        self.Update();
-		    }
-		}
 	}
 }

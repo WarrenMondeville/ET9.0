@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	public  partial class Scroll_Item_bagItem : Entity,IAwake,IDestroy,IUIScrollItem
+	public  partial class Scroll_Item_bagItem : Entity,IDestroy,IUIScrollItem
 	{
 		private bool isCacheNode = false;
 		public void SetCacheMode(bool isCache)
@@ -164,17 +164,10 @@ namespace ET.Client
 		    await dlgItemProp.RefreshInfo(item,ItemContainerType.Bag);
 		}
 
-		private void Destroy()
+		public void Destroy()
 		{
 			this.DestroyWidget();
 		}
 
-		public class Scroll_Item_bagItem_DestroySystem: DestroySystem<Scroll_Item_bagItem>
-		{
-		    protected override void Destroy(Scroll_Item_bagItem self)
-		    {
-		        self.Destroy();
-		    }
-		}
 	}
 }
