@@ -1,6 +1,5 @@
 ﻿namespace ET
 {
-    [UniqueId]
     public static partial class ErrorCore
     {
         public const int ERR_Success = 0;

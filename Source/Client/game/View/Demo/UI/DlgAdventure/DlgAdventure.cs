@@ -7,8 +7,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgAdventure :Entity,IAwake,IUILogic
 	{
 

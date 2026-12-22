@@ -14,8 +14,6 @@ namespace ET.Server
 
     }
     
-    [EnableClass]
-    [FriendOf(typeof(RankInfo))]
     public class RankInfoCompare : IComparer<RankInfo>
     {
         public int Compare(RankInfo x, RankInfo y)

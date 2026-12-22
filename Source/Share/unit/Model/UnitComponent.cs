@@ -1,8 +1,6 @@
 namespace ET
 {
 	
-	[EnableMethod]
-	[ComponentOf(typeof(Scene))]
 	public partial class UnitComponent: Entity, IAwake, IDestroy
 	{
 

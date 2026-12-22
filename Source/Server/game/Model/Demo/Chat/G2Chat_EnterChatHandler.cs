@@ -1,7 +1,5 @@
 namespace ET.Server
 {
-    [FriendOf(typeof(ChatInfoUnit))]
-    [FriendOf(typeof(ChatInfoUnitsComponent))]
     [MessageHandler(SceneType.Chat)]
     public class G2Chat_EnterChatHandler: MessageHandler<Scene, G2Chat_EnterChat, Chat2G_EnterChat>
     {

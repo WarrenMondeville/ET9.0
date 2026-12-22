@@ -6,8 +6,6 @@ using System;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class RouterAddressComponent: Entity, IAwake<string>
     {
         public AddressFamily AddressFamily { get; set; }

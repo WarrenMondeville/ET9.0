@@ -3,11 +3,8 @@ using System;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class UIPathComponent : Entity,IAwake,IDestroy
     {
-        [StaticField]
         public static UIPathComponent Instance { get; set; }
 
         public  Dictionary<int, string> WindowPrefabPath = new Dictionary<int, string>();

@@ -3,8 +3,6 @@ using System.Text;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ChildOf(typeof(AOIManagerComponent))]
     public partial class Cell: Entity, IAwake, IDestroy
     {
         // 处在这个cell的单位

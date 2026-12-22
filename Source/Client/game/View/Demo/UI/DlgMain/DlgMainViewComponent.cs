@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgMainViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Text E_lvText

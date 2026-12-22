@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(AttributeEntry))]
-	[FriendOf(typeof(EquipInfoComponent))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgItemProp :Entity,IAwake,IUILogic
 	{
 		public long itemId;

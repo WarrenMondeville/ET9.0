@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-    [FriendOf(typeof(RedDotComponent))]
     public static class RedDotHelper
     {
         /// <summary>

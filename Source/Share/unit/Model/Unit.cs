@@ -4,8 +4,6 @@ using Unity.Mathematics;
 
 namespace ET
 {
-    [EnableMethod]
-    [ChildOf(typeof(UnitComponent))]
     [DebuggerDisplay("ViewName,nq")]
     public partial class Unit: Entity, IAwake<int>
     {

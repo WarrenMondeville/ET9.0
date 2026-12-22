@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class RobotManagerComponent: Entity, IAwake, IDestroy
     {
         public HashSet<int> robots = new();

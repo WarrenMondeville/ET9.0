@@ -1,8 +1,6 @@
 using System;
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Session))]
     public partial class AccountCheckOutTimeComponent:Entity,IAwake<long>,IDestroy
     {
         public long Timer = 0;

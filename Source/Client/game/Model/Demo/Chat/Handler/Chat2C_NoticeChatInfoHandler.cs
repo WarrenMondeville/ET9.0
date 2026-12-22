@@ -1,6 +1,5 @@
 namespace ET.Client
 {
-    [FriendOf(typeof(ChatInfo))]
     [MessageHandler(SceneType.StateSync)]
     public class Chat2C_NoticeChatInfoHandler : MessageHandler<Scene, Chat2C_NoticeChatInfo>
     {

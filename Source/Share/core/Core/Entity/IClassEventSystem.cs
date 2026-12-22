@@ -15,7 +15,7 @@ namespace ET
         void Run(Entity e, T t);
     }
     
-    public abstract class ClassEventSystem<E, T> : SystemObject, AClassEventSystem<T> where E: Entity, IClassEvent<T> where T: struct
+    public abstract class ClassEventSystem<E, T> : Object, AClassEventSystem<T> where E: Entity, IClassEvent<T> where T: struct
     {
         public void Run(Entity e, T t)
         {

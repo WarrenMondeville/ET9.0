@@ -4,8 +4,6 @@ using System.Collections;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class WatcherComponent: Entity, IAwake
     {
         public readonly Dictionary<int, System.Diagnostics.Process> Processes = new Dictionary<int, System.Diagnostics.Process>();

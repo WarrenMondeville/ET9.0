@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgRolesViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.LoopHorizontalScrollRect E_RolesLoopHorizontalScrollRect

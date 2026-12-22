@@ -1,7 +1,5 @@
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class AccountInfoComponent:Entity,IAwake,IDestroy
     {
         public string Token { get; set; }

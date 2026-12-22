@@ -12,10 +12,8 @@
     <ProjectReference Include="ET.Loader.csproj" />
     <ProjectReference Include="ET.MemoryPack.csproj" />
     <ProjectReference Include="ET.Recast.csproj" />
-    <ProjectReference Include="ET.SourceGeneratorAttribute.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Analyzer Include="$(SourceRoot)Tools\sourcegenerator\ET.SourceGenerator.dll" />
     <Analyzer Include="$(MSBuildThisFileDirectory)memorypack\Runtime\MemoryPack.Generator\MemoryPack.Generator.Roslyn3.dll" />
   </ItemGroup>
 </Project>

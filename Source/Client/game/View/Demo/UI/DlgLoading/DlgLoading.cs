@@ -5,8 +5,6 @@ using UnityEngine.UI;
 using UnityEngine;
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgLoading :Entity,IAwake,IUILogic
 	{
 

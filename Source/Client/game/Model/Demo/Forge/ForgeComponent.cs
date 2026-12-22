@@ -8,9 +8,6 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Client
 {
     //[ChildType(typeof (Production))]
-    [EnableMethod]
-    [FriendOf(typeof(Production))]
-    [ComponentOf(typeof(Scene))]
     public partial class ForgeComponent: Entity, IAwake, IDestroy
 #if SERVER
             , IDeserialize, ITransfer, IUnitCache

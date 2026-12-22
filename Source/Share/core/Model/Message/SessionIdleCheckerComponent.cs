@@ -1,8 +1,6 @@
 using System;
 namespace ET
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Session))]
     public partial class SessionIdleCheckerComponent: Entity, IAwake, IDestroy
     {
         public long RepeatedTimer;

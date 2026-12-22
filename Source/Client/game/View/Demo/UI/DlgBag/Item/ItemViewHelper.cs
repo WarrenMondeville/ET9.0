@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-    [FriendOf(typeof(ET.Item))]
     public static class ItemViewHelper
     {
         public static Color ItemQulityColor(this Item item)

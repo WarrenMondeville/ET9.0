@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class LocationProxyComponent: Entity, IAwake
     {
 

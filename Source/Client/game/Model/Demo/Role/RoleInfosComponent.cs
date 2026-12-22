@@ -3,8 +3,6 @@ using System;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class RoleInfosComponent:Entity,IAwake,IDestroy
     {
         public List<EntityRef<RoleInfo>> RoleInfos = new List<EntityRef<RoleInfo>>();

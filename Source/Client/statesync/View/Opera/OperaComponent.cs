@@ -4,8 +4,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(Scene))]
 	public partial class OperaComponent: Entity, IAwake, IUpdate
     {
         public Vector3 ClickPoint;

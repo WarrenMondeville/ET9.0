@@ -31,7 +31,6 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\Model\ET.Model.csproj" />
-        <ProjectReference Include="..\..\Tools\sourcegenerator\ET.SourceGenerator\ET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
     <ItemGroup>
         <CompilerVisibleProperty Include="DotNetAssembly" />

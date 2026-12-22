@@ -11,8 +11,6 @@ namespace ET.Client
 		Run,
 	}
 
-	[EnableMethod]
-	[ComponentOf]
 	public partial class AnimatorComponent : Entity, IAwake, IUpdate, IDestroy
 	{
 		public Dictionary<string, AnimationClip> animationClips = new();

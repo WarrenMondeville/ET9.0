@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class ProcessInnerSender: Entity, IAwake, IDestroy, IUpdate
     {
         public const long TIMEOUT_TIME = 40 * 1000;

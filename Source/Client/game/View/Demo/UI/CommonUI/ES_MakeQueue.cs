@@ -4,9 +4,6 @@ using UnityEngine.UI;
 using System;
 namespace ET.Client
 {
-	[FriendOf(typeof(Production))]
-	[EnableMethod]
-	[ChildOf(typeof(DlgForgeViewComponent))]
 	public  partial class ES_MakeQueue : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
 		public ES_EquipItem ES_EquipItem

@@ -6,9 +6,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(TaskInfo))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgTask :Entity,IAwake,IUILogic
 	{
 

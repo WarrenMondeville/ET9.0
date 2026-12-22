@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-    [FriendOf(typeof(GlobalComponent))]
     public static class EUIRootHelper
     {
         public static void Init()

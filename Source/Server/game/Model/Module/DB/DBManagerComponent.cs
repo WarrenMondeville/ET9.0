@@ -1,11 +1,8 @@
 using System;
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class DBManagerComponent: Entity, IAwake, IDestroy
     {
-        [StaticField]
         public static DBManagerComponent Instance;
         
         public DBComponent[] DBComponents { get; set; } = new DBComponent[IdGenerater.MaxZone];

@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class CoroutineLockComponent: Entity, IAwake, IScene, IUpdate
     {
         public Fiber Fiber { get; set; }

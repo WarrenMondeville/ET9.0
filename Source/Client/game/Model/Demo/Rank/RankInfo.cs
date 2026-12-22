@@ -1,7 +1,5 @@
 namespace ET.Client
 {
-    [EnableMethod]
-    [ChildOf(typeof(RankComponent))]
     public partial class RankInfo:Entity,IAwake,IDestroy
     {
         public long UnitId;

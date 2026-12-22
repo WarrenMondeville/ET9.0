@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class RankComponent:Entity,IAwake,IDestroy
     {
         public List<EntityRef<RankInfo>> RankInfos = new List<EntityRef<RankInfo>>(100);

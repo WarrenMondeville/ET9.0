@@ -62,8 +62,6 @@ namespace ET
         }
     }
 
-    [EnableMethod]
-    [ComponentOf]
     public partial class ObjectWait: Entity, IAwake, IDestroy
     {
         public Dictionary<Type, object> tcss = new Dictionary<Type, object>();

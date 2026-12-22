@@ -11,7 +11,7 @@ namespace ET
 		void Run(Entity o);
 	}
 
-	public abstract class DestroySystem<T> : SystemObject, IDestroySystem where T: Entity, IDestroy
+	public abstract class DestroySystem<T> : Object, IDestroySystem where T: Entity, IDestroy
 	{
 		void IDestroySystem.Run(Entity o)
 		{

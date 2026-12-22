@@ -7,7 +7,6 @@ namespace ET
     // 支持多线程
     public static class RandomGenerator
     {
-        [StaticField]
         [ThreadStatic]
         private static Random random;
 

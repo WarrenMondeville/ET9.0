@@ -3,7 +3,6 @@ using System;
 namespace ET.Server
 {
     [MessageSessionHandler(SceneType.Gate)]
-    [FriendOf(typeof(SessionPlayerComponent))]
     public class C2G_LoginGameGateHandler : MessageSessionHandler<C2G_LoginGameGate, G2C_LoginGameGate>
     {
         protected override async ETTask Run(Session session, C2G_LoginGameGate request, G2C_LoginGameGate response)

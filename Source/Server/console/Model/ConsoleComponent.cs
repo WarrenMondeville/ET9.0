@@ -16,9 +16,6 @@ namespace ET.Server
         public const string Robot = "Robot";
     }
 
-    [EnableMethod]
-    [FriendOf(typeof(ModeContex))]
-    [ComponentOf(typeof(Scene))]
     public partial class ConsoleComponent: Entity, IAwake
     {
         public CancellationTokenSource CancellationTokenSource;

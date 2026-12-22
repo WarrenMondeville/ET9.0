@@ -34,8 +34,6 @@ namespace ET
         }
     }
 
-    [EnableMethod]
-    [ChildOf]
     public sealed partial class Session: Entity, IAwake<AService>, IDestroy
     {
         public AService AService { get; set; }

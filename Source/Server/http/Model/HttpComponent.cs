@@ -7,8 +7,6 @@ namespace ET.Server
     /// <summary>
     /// http请求分发器
     /// </summary>
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class HttpComponent: Entity, IAwake<string>, IDestroy
     {
         public HttpListener Listener;

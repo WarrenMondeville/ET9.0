@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Unit))]
     public partial class UnitDBSAveComponent:Entity,IAwake,IDestroy
     {
 

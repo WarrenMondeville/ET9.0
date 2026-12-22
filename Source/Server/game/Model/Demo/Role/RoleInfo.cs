@@ -1,7 +1,5 @@
 namespace ET.Server
 {
-    [EnableMethod]
-    [ChildOf]
     public partial class RoleInfo:Entity,IAwake,ITransfer,IUnitCache
     {
         public string Name;

@@ -3,8 +3,6 @@ using MongoDB.Driver.Linq;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class LoginInfoRecordComponent:Entity,IAwake,IDestroy
     {
         public Dictionary<long, int> AccountInfoRecordDic = new Dictionary<long, int>();

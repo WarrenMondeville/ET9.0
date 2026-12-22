@@ -6,9 +6,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(ServerInfosComponent))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgServer :Entity,IAwake,IUILogic
 	{
 

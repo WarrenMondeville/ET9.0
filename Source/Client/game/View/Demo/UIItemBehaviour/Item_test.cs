@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	[EnableMethod]
 	public  partial class Scroll_Item_test : Entity,IAwake,IDestroy ,IUIScrollItem
 	{
 		private bool isCacheNode = false;

@@ -16,7 +16,6 @@ namespace ET
     public class Fiber: IDisposable
     {
         // 该字段只能框架使用，绝对不能改成public，改了后果自负
-        [StaticField]
         [ThreadStatic]
         public static Fiber Instance;
         

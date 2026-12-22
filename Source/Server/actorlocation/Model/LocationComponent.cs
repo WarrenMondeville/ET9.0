@@ -3,8 +3,6 @@ using System;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ChildOf(typeof(LocationOneType))]
     public partial class LockInfo: Entity, IAwake<ActorId, CoroutineLock>, IDestroy
     {
         public ActorId LockActorId;
@@ -44,9 +42,6 @@ namespace ET.Server
         }
     }
 
-    [EnableMethod]
-    [FriendOf(typeof(LockInfo))]
-    [ChildOf(typeof(LocationManagerComoponent))]
     public partial class LocationOneType: Entity, IAwake
     {
         public readonly Dictionary<long, ActorId> locations = new();
@@ -149,8 +144,6 @@ namespace ET.Server
         }
     }
 
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class LocationManagerComoponent: Entity, IAwake
     {
 

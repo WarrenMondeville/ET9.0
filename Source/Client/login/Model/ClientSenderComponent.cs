@@ -1,8 +1,6 @@
 using System.Threading.Tasks;
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class ClientSenderComponent: Entity, IAwake, IDestroy
     {
         public int fiberId;

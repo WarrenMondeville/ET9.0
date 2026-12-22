@@ -4,11 +4,8 @@ using YooAsset;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class GlobalComponent: Entity, IAwake
     {
-        [StaticField]
         public static GlobalComponent Instance;
         
         public Transform Global;

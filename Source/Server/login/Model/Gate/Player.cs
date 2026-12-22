@@ -7,8 +7,6 @@ namespace ET.Server
         Game,
     }
 
-    [EnableMethod]
-    [ChildOf(typeof(PlayerComponent))]
     public sealed partial class Player : Entity, IAwake<string>, IAwake<long, long>, IDestroy
     {
         public long Account { get; set; }

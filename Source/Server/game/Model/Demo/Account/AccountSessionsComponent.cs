@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class AccountSessionsComponent:Entity,IAwake,IDestroy
     {
         public Dictionary<long, long> AccountSessionDictionary = new Dictionary<long, long>();

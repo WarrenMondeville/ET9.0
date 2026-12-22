@@ -1,7 +1,5 @@
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Session))]
     public partial class ClientSessionErrorComponent: Entity, IAwake, IDestroy
     {
 

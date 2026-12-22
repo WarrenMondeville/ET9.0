@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class TokenComponent:Entity,IAwake
     {
         public readonly Dictionary<long, string> TokenDictionary = new Dictionary<long, string>();

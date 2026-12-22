@@ -15,7 +15,7 @@ namespace ET
 	/// 序列化前执行的System
 	/// </summary>
 	/// <typeparam name="T"></typeparam>
-	public abstract class SerializeSystem<T> : SystemObject, ISerializeSystem where T: Entity, ISerialize
+	public abstract class SerializeSystem<T> : Object, ISerializeSystem where T: Entity, ISerialize
 	{
 		void ISerializeSystem.Run(Entity o)
 		{

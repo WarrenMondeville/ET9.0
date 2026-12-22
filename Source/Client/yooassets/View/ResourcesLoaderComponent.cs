@@ -8,8 +8,6 @@ namespace ET.Client
     /// 用来管理资源，生命周期跟随Parent，比如CurrentScene用到的资源应该用CurrentScene的ResourcesLoaderComponent来加载
     /// 这样CurrentScene释放后，它用到的所有资源都释放了
     /// </summary>
-    [EnableMethod]
-    [ComponentOf]
     public partial class ResourcesLoaderComponent : Entity, IAwake, IAwake<string>, IDestroy
     {
         public ResourcePackage package;

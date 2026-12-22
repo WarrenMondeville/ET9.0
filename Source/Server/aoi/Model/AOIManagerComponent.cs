@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 namespace ET.Server
 {
-    [EnableMethod]
-    [FriendOf(typeof(AOIEntity))]
-    [FriendOf(typeof(Cell))]
-    [ComponentOf(typeof(Scene))]
     public partial class AOIManagerComponent: Entity, IAwake
     {
         public const int CellSize = 10 * 1000;

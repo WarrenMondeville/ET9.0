@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET.Client
 {
-    [FriendOf(typeof(ServerInfosComponent))]
-    [FriendOf(typeof(RoleInfosComponent))]
     public static class LoginHelper
     {
         public static async ETTask<int> LoginByRouterAsync(Scene root, string address, string account, string password)

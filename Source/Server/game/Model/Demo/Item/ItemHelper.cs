@@ -1,6 +1,5 @@
 namespace ET.Server
 {
-    [FriendOf(typeof (ET.Item))]
     public static class ItemHelper
     {
         public static void RandomQuality(this Item item)

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [FriendOf(typeof (RoleInfo))]
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_GetRoleHandler: MessageSessionHandler<C2A_GetRoles, A2C_GetRoles>
     {

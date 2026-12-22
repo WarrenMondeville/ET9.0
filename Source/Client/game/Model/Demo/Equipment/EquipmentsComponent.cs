@@ -6,8 +6,6 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Client
 {
     //[ChildType(typeof (Item))]
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class EquipmentsComponent: Entity, IAwake, IDestroy
     {
         public Dictionary<int, EntityRef<Item>> EquipItems = new Dictionary<int, EntityRef<Item>>();

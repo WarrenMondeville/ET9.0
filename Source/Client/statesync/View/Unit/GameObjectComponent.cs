@@ -3,8 +3,6 @@ using System;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Unit))]
     public partial class GameObjectComponent: Entity, IAwake, IDestroy
     {
         private GameObject gameObject;

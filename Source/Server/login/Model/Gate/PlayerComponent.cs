@@ -3,8 +3,6 @@ using System.Linq;
 
 namespace ET.Server
 {
-	[EnableMethod]
-	[ComponentOf(typeof(Scene))]
 	public partial class PlayerComponent : Entity, IAwake, IDestroy
 	{
 		public readonly Dictionary<long, EntityRef<Player>> idPlayers = new Dictionary<long, EntityRef<Player>>();

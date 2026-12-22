@@ -39,8 +39,6 @@ namespace ET
         public object Args;
     }
 
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class TimerComponent: Entity, IAwake, IUpdate
     {
         /// <summary>

@@ -1,8 +1,6 @@
 using System;
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Session))]
     public partial class PingComponent: Entity, IAwake, IDestroy
     {
         public long Ping { get; set; } //延迟值

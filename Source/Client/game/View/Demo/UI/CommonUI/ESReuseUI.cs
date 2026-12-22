@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	[EnableMethod]
 	public  partial class ESReuseUI : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
 		public UnityEngine.UI.Image EImage_testImage

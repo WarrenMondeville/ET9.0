@@ -6,7 +6,6 @@ namespace ET.Server
         BlackList = 1,
     }
 
-    [ChildOf(typeof(Session))]
     public class Account: Entity, IAwake
     {
         public string AccountName { get; set; }

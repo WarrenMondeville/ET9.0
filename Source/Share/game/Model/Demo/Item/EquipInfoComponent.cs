@@ -7,8 +7,6 @@ namespace ET
 using MongoDB.Bson.Serialization.Attributes;
 #endif
     //[ChildType(typeof(AttributeEntry))]
-    [EnableMethod]
-    [ComponentOf(typeof(Item))]
     public partial class EquipInfoComponent:Entity,IAwake,IDestroy
 
 #if SERVER

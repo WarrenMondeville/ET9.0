@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [FriendOf(typeof(UnitCache))]
-    [FriendOf(typeof(UnitCacheComponent))]
     [MessageHandler(SceneType.UnitCache)]
     public class Other2UnitCache_AddOrUpdateUnitHandler: MessageHandler<Scene, Other2UnitCache_AddOrUpdateUnit, UnitCache2Other_AddOrUpdateUnit>
     {
@@ -26,8 +24,6 @@ namespace ET.Server
         }
     }
 
-    [FriendOf(typeof(UnitCache))]
-    [FriendOf(typeof(UnitCacheComponent))]
     [MessageHandler(SceneType.UnitCache)]
     public class Other2UnitCache_GetUnitHandler: MessageHandler<Scene, Other2UnitCache_GetUnit, UnitCache2Other_GetUnit>
     {
@@ -67,8 +63,6 @@ namespace ET.Server
         }
     }
 
-    [FriendOf(typeof(UnitCache))]
-    [FriendOf(typeof(UnitCacheComponent))]
     [MessageHandler(SceneType.UnitCache)]
     public class Other2UnitCache_DeleteUnitHandler: MessageHandler<Scene, Other2UnitCache_DeleteUnit, UnitCache2Other_DeleteUnit>
     {

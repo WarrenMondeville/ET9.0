@@ -57,7 +57,7 @@ namespace ET
                 }
                 try
                 {
-                    List<SystemObject> systems = EntitySystemSingleton.Instance.TypeSystems.GetSystems(component.GetType(), systemType);
+                    List<ISystemType> systems = EntitySystemSingleton.Instance.TypeSystems.GetSystems(component.GetType(), systemType);
                     if (systems == null)
                     {
                         continue;

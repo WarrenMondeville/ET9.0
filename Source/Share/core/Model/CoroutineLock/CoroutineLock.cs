@@ -2,8 +2,6 @@ using System;
 
 namespace ET
 {
-    [EnableMethod]
-    [ChildOf(typeof(CoroutineLockQueue))]
     public partial class CoroutineLock: Entity, IAwake<long, long, int>, IDestroy
     {
         public long type;

@@ -4,8 +4,6 @@ using Unity.Mathematics;
 
 namespace ET
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Unit))]
     public partial class MoveComponent: Entity, IAwake, IDestroy
     {
         public float3 PreTarget

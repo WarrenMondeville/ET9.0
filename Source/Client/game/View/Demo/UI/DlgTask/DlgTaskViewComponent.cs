@@ -3,8 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgTaskViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Image E_BgImage

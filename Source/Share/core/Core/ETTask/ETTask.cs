@@ -53,13 +53,10 @@ namespace ET
     [AsyncMethodBuilder(typeof (ETAsyncTaskMethodBuilder))]
     public class ETTask: ICriticalNotifyCompletion, IETTask
     {
-        [StaticField]
         public static Action<Exception> ExceptionHandler;
 
-        [StaticField]
         private static ETTask completedTask;
         
-        [StaticField]
         public static ETTask CompletedTask
         {
             get
@@ -68,7 +65,6 @@ namespace ET
             }
         }
 
-        [StaticField]
         private static readonly ConcurrentQueue<ETTask> queue = new();
 
         /// <summary>
@@ -241,7 +237,6 @@ namespace ET
     [AsyncMethodBuilder(typeof (ETAsyncTaskMethodBuilder<>))]
     public class ETTask<T>: ICriticalNotifyCompletion, IETTask
     {
-        [StaticField]
         private static readonly ConcurrentQueue<ETTask<T>> queue = new();
         
         /// <summary>

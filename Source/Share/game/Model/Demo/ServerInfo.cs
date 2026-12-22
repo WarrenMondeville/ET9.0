@@ -9,8 +9,6 @@ namespace ET
         Stop =1,
         
     }
-    [EnableMethod]
-    [ChildOf]
     public partial class ServerInfo:Entity,IAwake
     {
         public int Status { get; set; }

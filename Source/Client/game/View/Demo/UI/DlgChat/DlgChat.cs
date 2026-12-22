@@ -6,9 +6,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(ChatInfo))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgChat :Entity,IAwake,IUILogic
 	{
 

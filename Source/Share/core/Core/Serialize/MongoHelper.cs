@@ -9,7 +9,6 @@ namespace ET
 {
     public static class MongoHelper
     {
-        [StaticField]
         private static readonly JsonWriterSettings defaultSettings = new() { OutputMode = JsonOutputMode.RelaxedExtendedJson };
         
         public static string ToJson(object obj)

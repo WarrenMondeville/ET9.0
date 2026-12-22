@@ -4,8 +4,6 @@ using System;
 namespace ET.Server
 {
     // 知道对方的Id，使用这个类发actor消息
-    [EnableMethod]
-    [ChildOf(typeof(MessageLocationSenderOneType))]
     public partial class MessageLocationSender: Entity, IAwake, IDestroy
     {
         public ActorId ActorId;

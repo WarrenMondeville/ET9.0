@@ -6,8 +6,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgRoleInfo :Entity,IAwake,IUILogic
 	{
 

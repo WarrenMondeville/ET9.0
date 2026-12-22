@@ -4,8 +4,6 @@ using UnityEngine.UI;
 using System;
 namespace ET.Client
 {
-	[EnableMethod]
-	[ChildOf(typeof(DlgRoleInfoViewComponent))]
 	public  partial class ES_AttributeItem : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
 		public UnityEngine.UI.Text E_AttributeValueText

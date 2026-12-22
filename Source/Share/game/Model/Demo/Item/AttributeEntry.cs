@@ -5,8 +5,6 @@ namespace ET
         Common = 1, //普通词条
         Special = 2, //特殊词条
     }
-    [ChildOf(typeof(EquipInfoComponent))]
-    [EnableMethod]
     public partial class AttributeEntry: Entity, IAwake, IDestroy
 #if SERVER
     ,ISerializeToEntity

@@ -6,11 +6,8 @@ namespace ET.Client
     /// <summary>
     /// 管理所有UI GameObject
     /// </summary>
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class UIEventComponent : Entity,IAwake,IDestroy
     {
-        [StaticField]
         public static UIEventComponent Instance { get; set; }
         public readonly Dictionary<WindowID, IAUIEventHandler> UIEventHandlers = new Dictionary<WindowID, IAUIEventHandler>();
         public bool IsClicked { get; set; }

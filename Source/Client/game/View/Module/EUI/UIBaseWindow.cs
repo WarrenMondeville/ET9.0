@@ -3,8 +3,6 @@ using UnityEngine;
 namespace ET.Client
 {
     //[ChildType(typeof(WindowCoreData))]
-    [EnableMethod]
-    [ChildOf(typeof(UIComponent))]
     public partial class UIBaseWindow : Entity,IAwake
     {
         public bool IsPreLoad

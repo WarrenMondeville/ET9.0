@@ -2,8 +2,6 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace ET
 {
-    [EnableMethod]
-    [ChildOf]
     public partial class Item: Entity, IAwake<int>, IDestroy
 #if SERVER
             , ISerializeToEntity

@@ -23,8 +23,6 @@ namespace ET
         Sub,
         Update,
     }
-    [EnableMethod]
-    [ChildOf(typeof(TaskComponent))]
     public partial class TaskInfo: Entity, IAwake, IAwake<int>, IDestroy
 #if SERVER
      ,ISerializeToEntity

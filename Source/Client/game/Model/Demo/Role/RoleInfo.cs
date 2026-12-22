@@ -1,7 +1,5 @@
 namespace ET.Client
 {
-    [EnableMethod]
-    [ChildOf(typeof(RoleInfosComponent))]
     public partial class RoleInfo:Entity,IAwake
     {
         public string Name;

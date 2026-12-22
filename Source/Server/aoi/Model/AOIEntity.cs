@@ -3,9 +3,6 @@ using Unity.Mathematics;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [FriendOf(typeof(Cell))]
-    [ComponentOf(typeof(Unit))]
     public partial class AOIEntity: Entity, IAwake<int, float3>, IDestroy
     {
         public Unit Unit => this.GetParent<Unit>();

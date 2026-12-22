@@ -1,7 +1,5 @@
 namespace ET
 {
-	[EnableMethod]
-	[ComponentOf(typeof(Unit))]
 	public partial class UnitGateComponent : Entity, IAwake<long>, ITransfer
 	{
 		public long GateSessionActorId;

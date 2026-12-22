@@ -3,7 +3,6 @@ using System;
 
 namespace ET.Server
 {
-    [FriendOf(typeof (ET.Server.RoleInfo))]
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_CreateRoleHandler: MessageSessionHandler<C2A_CreateRole, A2C_CreateRole>
     {

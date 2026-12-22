@@ -37,8 +37,6 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\..\Server\*\Core\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
-        <ProjectReference Include="$(MSBuildThisFileDirectory)..\sourcegenerator\ET.SourceGenerator\ET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
-        <ProjectReference Include="$(MSBuildThisFileDirectory)..\sourcegenerator\ET.SourceGeneratorAttribute\ET.SourceGeneratorAttribute.csproj" />
     </ItemGroup>
     
     <ItemGroup>

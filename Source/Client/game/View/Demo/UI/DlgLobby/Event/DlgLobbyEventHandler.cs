@@ -1,7 +1,5 @@
 namespace ET.Client
 {
-	[FriendOf(typeof(WindowCoreData))]
-	[FriendOf(typeof(UIBaseWindow))]
 	[AUIEvent(WindowID.WindowID_Lobby)]
 	public  class DlgLobbyEventHandler : IAUIEventHandler
 	{

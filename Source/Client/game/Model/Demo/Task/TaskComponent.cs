@@ -9,10 +9,6 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET
 {
     //[ChildType(typeof (TaskInfo))]
-    [EnableMethod]
-    [FriendOf(typeof(ET.TaskComponent))]
-    [FriendOf(typeof(ET.TaskInfo))]
-    [ComponentOf(typeof(Scene))]
     public partial class TaskComponent: Entity, IAwake, IDestroy
 #if SERVER
             , IDeserialize, IUnitCache, ITransfer

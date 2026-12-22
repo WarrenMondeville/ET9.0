@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class GateSessionKeyComponent : Entity, IAwake
     {
         public readonly Dictionary<long, string> sessionKey = new();

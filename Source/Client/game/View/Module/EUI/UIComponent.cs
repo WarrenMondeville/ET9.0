@@ -16,12 +16,6 @@ namespace ET.Client
     }
     
     //[ChildType(typeof(UIBaseWindow))]
-    [EnableMethod]
-    [FriendOf(typeof(ShowWindowData))]
-    [FriendOf(typeof(UIBaseWindow))]
-    [FriendOf(typeof(UIPathComponent))]
-    [FriendOf(typeof(WindowCoreData))]
-    [ComponentOf(typeof(Scene))]
     public partial class UIComponent : Entity,IAwake,IDestroy
     {
         public HashSet<WindowID> LoadingWindows                = new HashSet<WindowID>();

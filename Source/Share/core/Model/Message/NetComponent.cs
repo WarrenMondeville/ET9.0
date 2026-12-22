@@ -10,8 +10,6 @@ namespace ET
         public object Message;
     }
     
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class NetComponent: Entity, IAwake<IKcpTransport>, IDestroy, IUpdate
     {
         public AService AService { get; set; }

@@ -7,7 +7,7 @@ namespace ET
     {
         public class OneTypeSystems
         {
-            public readonly UnOrderMultiMap<Type, SystemObject> Map = new();
+            public readonly UnOrderMultiMap<Type, ISystemType> Map = new();
             // 这里不用hash，数量比较少，直接for循环速度更快
             public readonly List<Type> ClassType = new();
         }
@@ -35,7 +35,7 @@ namespace ET
             return systems;
         }
 
-        public List<SystemObject> GetSystems(Type type, Type systemType)
+        public List<ISystemType> GetSystems(Type type, Type systemType)
         {
             OneTypeSystems oneTypeSystems = null;
             if (!this.typeSystemsMap.TryGetValue(type, out oneTypeSystems))
@@ -43,7 +43,7 @@ namespace ET
                 return null;
             }
 
-            if (!oneTypeSystems.Map.TryGetValue(systemType, out List<SystemObject> systems))
+            if (!oneTypeSystems.Map.TryGetValue(systemType, out List<ISystemType> systems))
             {
                 return null;
             }

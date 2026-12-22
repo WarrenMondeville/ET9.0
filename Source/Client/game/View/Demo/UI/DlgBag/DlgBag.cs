@@ -6,9 +6,6 @@ using UnityEngine.UI;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(BagComponent))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgBag :Entity,IAwake,IUILogic
 	{
 

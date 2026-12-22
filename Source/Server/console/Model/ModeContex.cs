@@ -1,7 +1,5 @@
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(ConsoleComponent))]
     public partial class ModeContex: Entity, IAwake, IDestroy
     {
         public string Mode = "";

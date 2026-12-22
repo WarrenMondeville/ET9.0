@@ -3,13 +3,11 @@
 namespace ET
 {
     [MemoryPackable]
-    [ComponentOf(typeof(Scene))]
     public partial class AA : Entity, IAwake
     {
     }
 
     [MemoryPackable]
-    [ComponentOf(typeof(AA))]
     public partial class BB : Entity, IAwake, ISerializeToEntity
     {
         [MemoryPackInclude]
@@ -17,7 +15,6 @@ namespace ET
     }
 
     [MemoryPackable]
-    [ComponentOf(typeof(AA))]
     public partial class CC : Entity, IAwake //, ISerializeToEntity
     {
         [MemoryPackInclude]

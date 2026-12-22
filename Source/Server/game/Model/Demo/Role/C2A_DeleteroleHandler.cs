@@ -2,7 +2,6 @@ using System;
 
 namespace ET.Server
 {
-    [FriendOf(typeof(RoleInfo))]
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_DeleteroleHandler : MessageSessionHandler<C2A_DeletRole, A2C_DeletRole>
     {

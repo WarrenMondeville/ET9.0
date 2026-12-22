@@ -37,13 +37,8 @@
         </Compile>
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\Tools\sourcegenerator\ET.SourceGenerator\ET.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
         <ProjectReference Include="..\..\Tools\loader\ET.Loader.csproj" />
         <ProjectReference Include="..\..\Tools\mathematics\ET.Mathematics.csproj" />
         <ProjectReference Include="..\..\Tools\recast\ET.Recast.csproj" />
-        <ProjectReference Include="..\..\Tools\sourcegenerator\ET.SourceGeneratorAttribute\ET.SourceGeneratorAttribute.csproj" />
-    </ItemGroup>
-    <ItemGroup>
-        <CompilerVisibleProperty Include="DotNetAssembly" />
     </ItemGroup>
 </Project>

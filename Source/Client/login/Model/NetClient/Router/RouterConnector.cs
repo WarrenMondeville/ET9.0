@@ -2,8 +2,6 @@ using System.Net;
 using System;
 namespace ET.Client
 {
-    [EnableMethod]
-    [ChildOf(typeof(NetComponent))]
     public partial class RouterConnector: Entity, IAwake, IDestroy
     {
         public byte Flag { get; set; }

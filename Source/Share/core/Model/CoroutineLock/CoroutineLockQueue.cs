@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    [EnableMethod]
-    [ChildOf(typeof(CoroutineLockQueueType))]
     public partial class CoroutineLockQueue: Entity, IAwake<long>, IDestroy
     {
         public long type;

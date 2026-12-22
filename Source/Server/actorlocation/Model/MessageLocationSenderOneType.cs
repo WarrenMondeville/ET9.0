@@ -4,9 +4,6 @@ using System;
 namespace ET.Server
 {
     
-    [EnableMethod]
-    [FriendOf(typeof(MessageLocationSender))]
-    [ChildOf(typeof(MessageLocationSenderComponent))]
     public partial class MessageLocationSenderOneType: Entity, IAwake, IDestroy
     {
         public const long TIMEOUT_TIME = 60 * 1000;
@@ -282,8 +279,6 @@ namespace ET.Server
     }
     
     
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class MessageLocationSenderComponent: Entity, IAwake
     {
         public long CheckTimer;

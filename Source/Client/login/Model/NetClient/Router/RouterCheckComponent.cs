@@ -2,8 +2,6 @@ using System.Net;
 using System;
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Session))]
     public partial class RouterCheckComponent: Entity, IAwake
     {
 

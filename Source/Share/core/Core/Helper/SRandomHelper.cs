@@ -12,7 +12,6 @@ namespace ET
     using System;
     public class SRandom
     {
-        [StaticField]
         public static int count = 0;
 
         ulong randSeed = 1;

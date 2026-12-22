@@ -8,8 +8,6 @@ namespace ET.Server
     /// <summary>
     /// 用来缓存数据
     /// </summary>
-    [EnableMethod]
-    [ChildOf(typeof(DBManagerComponent))]
     public partial class DBComponent: Entity, IAwake<string, string, int>, IDestroy
     {
         public const int TaskCount = 32;

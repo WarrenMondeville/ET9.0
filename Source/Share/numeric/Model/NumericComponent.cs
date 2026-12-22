@@ -13,8 +13,6 @@ namespace ET
         public long New;
     }
 
-    [EnableMethod]
-    [ComponentOf(typeof (Unit))]
     public partial class NumericComponent: Entity, IAwake, ITransfer
     {
         [BsonDictionaryOptions(DictionaryRepresentation.ArrayOfArrays)]

@@ -19,7 +19,7 @@ $env:DOTNET_CLI_UI_LANGUAGE = "en"
 
 $hotfixNames = @("ET.Model", "ET.View")
 $obsoleteNames = @("ET.Hotfix", "ET.ModelView", "ET.HotfixView")
-$aotNames = @("ET.Core", "ET.Loader", "ET.MemoryPack", "ET.Recast", "ET.SourceGeneratorAttribute", "ET.ReferenceCollector")
+$aotNames = @("ET.Core", "ET.Loader", "ET.MemoryPack", "ET.Recast", "ET.ReferenceCollector")
 
 New-Item -ItemType Directory -Path $codeDir -Force | Out-Null
 if (-not $HotfixOnly) {

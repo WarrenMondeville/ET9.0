@@ -6,10 +6,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(RoleInfo))]
-	[FriendOf(typeof(RoleInfosComponent))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgRoles :Entity,IAwake,IUILogic
 	{
 

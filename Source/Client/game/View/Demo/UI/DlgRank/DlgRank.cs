@@ -6,9 +6,6 @@ using UnityEngine.UI;
 
 namespace ET.Client
 {
-	[EnableMethod]
-	[FriendOf(typeof(RankInfo))]
-	[ComponentOf(typeof(UIBaseWindow))]
 	public  partial class DlgRank :Entity,IAwake,IUILogic
 	{
 

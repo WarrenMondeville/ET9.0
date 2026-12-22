@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class ServerInfosComponent:Entity,IAwake, IDestroy
     {
         public List<ServerInfo> ServerInfoList { get; set; }

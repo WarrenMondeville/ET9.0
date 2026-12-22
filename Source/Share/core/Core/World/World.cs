@@ -5,10 +5,8 @@ namespace ET
 {
     public class World: IDisposable
     {
-        [StaticField]
         private static World instance;
 
-        [StaticField]
         public static World Instance
         {
             get

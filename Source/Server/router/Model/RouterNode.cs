@@ -8,8 +8,6 @@ namespace ET.Server
         Msg,
     }
 
-    [EnableMethod]
-    [ChildOf(typeof(RouterComponent))]
     public partial class RouterNode: Entity, IDestroy, IAwake
     {
         public string InnerAddress;

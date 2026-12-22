@@ -6,8 +6,6 @@ using Unity.Mathematics;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class AdventureComponent:Entity,IAwake,IDestroy
     {
         public long Battletimer = 0;

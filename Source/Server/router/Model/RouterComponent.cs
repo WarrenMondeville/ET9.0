@@ -7,9 +7,6 @@ using System.Runtime.InteropServices;
 namespace ET.Server
 {
     
-    [EnableMethod]
-    [FriendOf(typeof(RouterNode))]
-    [ComponentOf(typeof(Scene))]
     public partial class RouterComponent: Entity, IAwake<IPEndPoint, string>, IDestroy, IUpdate
     {
         public IKcpTransport OuterUdp;

@@ -2,8 +2,6 @@ using System;
 namespace ET.Server
 {
     
-    [EnableMethod]
-    [ComponentOf(typeof(Player))]
     public partial class PlayerOfflineOutTimeComponent:Entity,IAwake,IDestroy
     {
         public long Timer;

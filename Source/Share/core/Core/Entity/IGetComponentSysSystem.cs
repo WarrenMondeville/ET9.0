@@ -15,7 +15,7 @@ namespace ET
 		void Run(Entity o, Type type);
 	}
 
-	public abstract class GetComponentSysSystem<T> : SystemObject, IGetComponentSysSystem where T: Entity, IGetComponentSys
+	public abstract class GetComponentSysSystem<T> : Object, IGetComponentSysSystem where T: Entity, IGetComponentSys
 	{
 		void IGetComponentSysSystem.Run(Entity o, Type type)
 		{

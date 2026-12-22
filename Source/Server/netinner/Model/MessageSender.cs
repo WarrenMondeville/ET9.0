@@ -3,8 +3,6 @@ using System.Collections.Generic;
 
 namespace ET.Server
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class MessageSender: Entity, IAwake, IDestroy
     {
         public const long TIMEOUT_TIME = 40 * 1000;

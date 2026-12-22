@@ -3,8 +3,6 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace ET
 {
-    [EnableMethod]
-    [ChildOf]
     public class Scene: Entity, IScene
     {
         [BsonIgnore]

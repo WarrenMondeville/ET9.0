@@ -6,7 +6,6 @@ using YooAsset;
 
 namespace ET.Client
 {
-    [FriendOf(typeof(GlobalComponent))]
     public static class IconHelper
     {
         private static string GetAtlasLocation(string atlasName)

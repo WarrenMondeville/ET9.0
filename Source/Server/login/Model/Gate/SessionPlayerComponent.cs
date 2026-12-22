@@ -1,7 +1,5 @@
 namespace ET.Server
 {
-	[EnableMethod]
-	[ComponentOf(typeof(Session))]
 	public partial class SessionPlayerComponent : Entity, IAwake, IDestroy
 	{
 		private EntityRef<Player> player;

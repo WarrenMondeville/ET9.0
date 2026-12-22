@@ -2,8 +2,6 @@ using System.Collections.Generic;
 
 namespace ET
 {
-    [EnableMethod]
-    [ChildOf(typeof(CoroutineLockComponent))]
     public partial class CoroutineLockQueueType: Entity, IAwake
     {
 

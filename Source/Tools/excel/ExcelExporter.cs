@@ -52,7 +52,6 @@ namespace ET
         public Dictionary<string, HeadInfo> HeadInfos = new();
     }
     
-    [EnableClass]
     public static class ExcelExporter
     {
         private static string template;
@@ -538,7 +537,7 @@ namespace ET
                         {
                             //数组类型,需要使用{}包裹
                             val = "{" + val + "}";
-                            listConst.Add($"        /// <summary>{desc}</summary>\n        [StaticField]\n        public static readonly {constType} {name} = {val}; \n");
+                            listConst.Add($"        /// <summary>{desc}</summary>\n        public static readonly {constType} {name} = {val}; \n");
                         }
                         else
                         {

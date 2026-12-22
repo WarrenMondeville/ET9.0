@@ -3,8 +3,6 @@ using UnityEngine;
 
 namespace ET.Client
 {
-    [EnableMethod]
-    [ComponentOf(typeof(Scene))]
     public partial class RedDotComponent: Entity,IAwake,IDestroy
     {
         public Dictionary<string,  ListComponent<string>  > RedDotNodeParentsDict = new Dictionary<string, ListComponent<string>>();
