@@ -8,6 +8,11 @@
     <Compile Include="*\Core\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="bin\**" />
+    <EmbeddedResource Remove="bin\**" />
+    <None Remove="bin\**" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="ET.MemoryPack.csproj" />
     <ProjectReference Include="ET.Recast.csproj" />
   </ItemGroup>

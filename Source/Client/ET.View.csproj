@@ -7,6 +7,11 @@
     <Compile Include="*\View\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Remove="bin\**" />
+    <EmbeddedResource Remove="bin\**" />
+    <None Remove="bin\**" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="ET.Core.csproj" />
     <ProjectReference Include="ET.Loader.csproj" />
     <ProjectReference Include="ET.MemoryPack.csproj" />
