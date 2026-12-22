@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgMainViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgMainViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Text E_lvText
      	{
@@ -374,5 +374,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_chatButton = null;
 		private UnityEngine.UI.Image m_E_chatImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgMainViewComponent_AwakeSystem: AwakeSystem<DlgMainViewComponent>
+		{
+		    protected override void Awake(DlgMainViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgMainViewComponent_DestroySystem: DestroySystem<DlgMainViewComponent>
+		{
+		    protected override void Destroy(DlgMainViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

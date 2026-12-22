@@ -1,9 +1,10 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using MongoDB.Bson.Serialization.Attributes;
 using Unity.Mathematics;
 
 namespace ET
 {
+    [EnableMethod]
     [ChildOf(typeof(UnitComponent))]
     [DebuggerDisplay("ViewName,nq")]
     public partial class Unit: Entity, IAwake<int>
@@ -53,5 +54,29 @@ namespace ET
                 return $"{this.GetType().FullName} ({this.Id})";
             }
         }
+
+        private void Awake(int configId)
+        {
+            this.ConfigId = configId;
+        }
+
+        public UnitConfig Config()
+        {
+            return UnitConfigCategory.Instance.Get(this.ConfigId);
+        }
+
+        public int Type()
+        {
+            return this.Config().Type;
+        }
+
+        public class Unit_int_AwakeSystem: AwakeSystem<Unit, int>
+        {
+            protected override void Awake(Unit self, int configId)
+            {
+                self.Awake(configId);
+            }
+        }
+
     }
 }

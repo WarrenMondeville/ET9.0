@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace ET
 {
@@ -10,7 +10,6 @@ namespace ET
 	{
 	}
 
-	[EntitySystem]
 	public abstract class LateUpdateSystem<T> : ClassEventSystem<T, LateUpdateEvent> where T: Entity, ILateUpdate
 	{
 		protected override void Handle(Entity e, LateUpdateEvent t)

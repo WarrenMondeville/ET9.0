@@ -10,7 +10,7 @@ namespace ET.Client
         {
             try
             {
-                Scene currentScene = root.CurrentScene();
+                Scene currentScene = CurrentScenesComponent.CurrentScene(root);
 
                 ResourcesLoaderComponent resourcesLoaderComponent = currentScene.GetComponent<ResourcesLoaderComponent>();
             

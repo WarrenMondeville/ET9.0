@@ -17,7 +17,7 @@ namespace ET.Client
             
             //判定生产材料数量是否满足
             var config = ForgeProductionConfigCategory.Instance.Get(productionId);
-            int materialCount = UnitHelper.GetMyUnitNumericComponent(scene.CurrentScene()).GetAsInt(config.ConsumId);
+            int materialCount = UnitHelper.GetMyUnitNumericComponent(CurrentScenesComponent.CurrentScene(scene)).GetAsInt(config.ConsumId);
             if (materialCount<config.ConsumeCount)
             {
                 return ErrorCode.ERR_ConsumNotEnough;

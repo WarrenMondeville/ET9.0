@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace ET
 {
@@ -15,7 +15,6 @@ namespace ET
 		void Run(Entity o, Type type);
 	}
 
-	[EntitySystem]
 	public abstract class GetComponentSysSystem<T> : SystemObject, IGetComponentSysSystem where T: Entity, IGetComponentSys
 	{
 		void IGetComponentSysSystem.Run(Entity o, Type type)

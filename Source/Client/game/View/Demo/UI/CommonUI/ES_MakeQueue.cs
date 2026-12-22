@@ -1,11 +1,13 @@
 
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 namespace ET.Client
 {
+	[FriendOf(typeof(Production))]
 	[EnableMethod]
 	[ChildOf(typeof(DlgForgeViewComponent))]
-	public  class ES_MakeQueue : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy 
+	public  partial class ES_MakeQueue : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
 		public ES_EquipItem ES_EquipItem
      	{
@@ -110,5 +112,78 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_ReciveButton = null;
 		private UnityEngine.UI.Image m_E_ReciveImage = null;
 		public Transform uiTransform = null;
+
+		public async ETTask Refresh(Production production)
+		{
+		    if (production == null || !production.IsMakingState())
+		    {
+		        this.uiTransform.SetVisible(false);
+		        return;
+		    }
+
+		    this.uiTransform.SetVisible(true);
+		    int itemConfigId = ForgeProductionConfigCategory.Instance.Get(production.ConfigId).ItemConfigId;
+		    await this.ES_EquipItem.RefreshShowItem(itemConfigId);
+		    if (this.IsDisposed)
+		    {
+		        return;
+		    }
+
+		    bool isCanRecive = production.IsMakingTimeOver() && production.IsMakingState();
+
+		    this.E_LeftTimeText.SetText(production.GetRemainTimeStr());
+		    this.E_MakeTimeSlider.value = production.GetRemainTimeValue();
+
+		    this.E_MakeTimeSlider.SetVisible(!isCanRecive);
+		    this.E_LeftTimeText.SetVisible(!isCanRecive);
+		    this.E_ReciveButton.SetVisible(isCanRecive);
+		    this.E_ReciveButton.AddListenerAsync(() => { return this.OnReciveButtonHandler(production.Id); });
+		}
+
+		public async ETTask OnReciveButtonHandler(long productionId)
+		{
+		    try
+		    {
+		        int errorCode = await ForgeHelper.RecievedProductionItem(this.Root(), productionId);
+		        if (errorCode!= ErrorCode.ERR_Success)
+		        {
+		            Log.Error(errorCode.ToString());
+		            return;
+		        }
+		        //self.Root().GetComponent<UIComponent>().GetDlgLogic<DlgForge>().RefreshMakeQueue();
+		    }
+		    catch (Exception e)
+		    {
+		        Log.Error(e.ToString());
+		    }
+
+		    await ETTask.CompletedTask;
+		}
+
+		private void Awake(Transform transform)
+		{
+			this.uiTransform = transform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class ES_MakeQueue_UnityEngine_Transform_AwakeSystem: AwakeSystem<ES_MakeQueue, UnityEngine.Transform>
+		{
+		    protected override void Awake(ES_MakeQueue self, UnityEngine.Transform transform)
+		    {
+		        self.Awake(transform);
+		    }
+		}
+
+		public class ES_MakeQueue_DestroySystem: DestroySystem<ES_MakeQueue>
+		{
+		    protected override void Destroy(ES_MakeQueue self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

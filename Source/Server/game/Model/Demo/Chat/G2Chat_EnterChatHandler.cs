@@ -16,7 +16,7 @@ namespace ET.Server
                 chatInfoUnit.GateSessionId = request.GateSessionActorId;
                 chatInfoUnit.Name = request.Name;
                 component.ChatInfoUnits[request.UnitId] = chatInfoUnit;
-                await chatInfoUnit.AddLocation(LocationType.Player);
+                await chatInfoUnit.Root().GetComponent<LocationProxyComponent>().AddLocation(chatInfoUnit, LocationType.Player);
             }
             response.ChatInfoUnitInstanceId = chatInfoUnit.Id;
         }

@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgRoleInfoViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgRoleInfoViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Text E_powerText
      	{
@@ -356,5 +356,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgRoleInfoViewComponent_AwakeSystem: AwakeSystem<DlgRoleInfoViewComponent>
+		{
+		    protected override void Awake(DlgRoleInfoViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgRoleInfoViewComponent_DestroySystem: DestroySystem<DlgRoleInfoViewComponent>
+		{
+		    protected override void Destroy(DlgRoleInfoViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

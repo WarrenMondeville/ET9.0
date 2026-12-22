@@ -3,8 +3,9 @@ using UnityEngine;
 namespace ET.Client
 {
     //[ChildType(typeof(WindowCoreData))]
+    [EnableMethod]
     [ChildOf(typeof(UIComponent))]
-    public class UIBaseWindow : Entity,IAwake
+    public partial class UIBaseWindow : Entity,IAwake
     {
         public bool IsPreLoad
         {
@@ -50,5 +51,34 @@ namespace ET.Client
         
         public GameObject UIPrefabGameObject = null;
         public WindowCoreData WindowData { get; set; }
+
+        private void Awake()
+        {
+            this.WindowData = this.AddChild<WindowCoreData>();
+        }
+
+        public void SetRoot(Transform rootTransform)
+        {
+            if(this.uiTransform == null)
+            {
+                Log.Error($"uibaseWindows {this.WindowID} uiTransform is null!!!");
+                return;
+            }
+            if(rootTransform == null)
+            {
+                Log.Error($"uibaseWindows {this.WindowID} rootTransform is null!!!");
+                return;
+            }
+            this.uiTransform.SetParent(rootTransform, false);
+            this.uiTransform.transform.localScale = Vector3.one;
+        }
+
+        public class UIBaseWindow_AwakeSystem: AwakeSystem<UIBaseWindow>
+        {
+            protected override void Awake(UIBaseWindow self)
+            {
+                self.Awake();
+            }
+        }
     }
 }

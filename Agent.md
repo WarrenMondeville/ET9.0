@@ -47,7 +47,7 @@
 - `Model/`：数据、组件、配置与业务逻辑（原 Model + Hotfix 已合并，客户端与服务端共用此布局）；
 - `View/`：需要引用 Unity / 视图层的模型数据与表现逻辑（原 ModelView + HotfixView 已合并，仅客户端）。
 
-**不要**把逻辑写进组件类本身。ET 使用 `[EntitySystemOf(typeof(Xxx))]` + `[EntitySystem]` 的静态部分类扩展组件，新增系统时遵循同文件的写法；数据用 `[ComponentOf]` / `[ChildOf]` 等特性声明归属。源码生成器 `Source/Tools/sourcegenerator/ET.SourceGenerator.dll` 通过 csproj 的 `<Analyzer>` 自动参与编译。
+实体逻辑直接写在对应的实体类中（组件、Child 与普通 Entity 一致）：实体类声明为 `partial` 并标记 `[EnableMethod]`，生命周期与业务方法均为实例方法；每个生命周期方法配套一个**手写**的嵌套适配器类（如 `class NetComponent_DestroySystem: DestroySystem<NetComponent>`），不再使用 `[EntitySystem]` 标记，也不再由源码生成器生成系统适配器。数据用 `[ComponentOf]` / `[ChildOf]` 等特性声明归属。源码生成器 `Source/Tools/sourcegenerator/ET.SourceGenerator.dll` 通过 csproj 的 `<Analyzer>` 自动参与编译，只负责消息/事件/协议序列化等其余生成。
 
 ### 3.2 程序集划分
 

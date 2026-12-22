@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgItemPropViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgItemPropViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Button E_CloseMaskButton
      	{
@@ -355,5 +355,31 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_SellImage = null;
 		private UnityEngine.UI.Text m_E_PriceText = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgItemPropViewComponent_AwakeSystem: AwakeSystem<DlgItemPropViewComponent>
+		{
+		    protected override void Awake(DlgItemPropViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgItemPropViewComponent_DestroySystem: DestroySystem<DlgItemPropViewComponent>
+		{
+		    protected override void Destroy(DlgItemPropViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

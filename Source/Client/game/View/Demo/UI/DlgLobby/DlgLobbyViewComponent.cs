@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgLobbyViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgLobbyViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.RectTransform EGBackGroundRectTransform
      	{
@@ -70,5 +70,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_EnterMapButton = null;
 		private UnityEngine.UI.Image m_E_EnterMapImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgLobbyViewComponent_AwakeSystem: AwakeSystem<DlgLobbyViewComponent>
+		{
+		    protected override void Awake(DlgLobbyViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgLobbyViewComponent_DestroySystem: DestroySystem<DlgLobbyViewComponent>
+		{
+		    protected override void Destroy(DlgLobbyViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

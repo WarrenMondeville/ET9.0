@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace ET.Client
 {
 	[EnableMethod]
-	public  class ESCommonUI : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy 
+	public  partial class ESCommonUI : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
 		public UnityEngine.UI.Image EImage_Test1Image
      	{
@@ -50,5 +50,36 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_EImage_Test1Image = null;
 		private UnityEngine.UI.Text m_ELabel_Test2Text = null;
 		public Transform uiTransform = null;
+
+		public void SetLabelContent(string message)
+		{
+		    this.ELabel_Test2Text.text = message;
+		}
+
+		private void Awake(Transform transform)
+		{
+			this.uiTransform = transform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class ESCommonUI_UnityEngine_Transform_AwakeSystem: AwakeSystem<ESCommonUI, UnityEngine.Transform>
+		{
+		    protected override void Awake(ESCommonUI self, UnityEngine.Transform transform)
+		    {
+		        self.Awake(transform);
+		    }
+		}
+
+		public class ESCommonUI_DestroySystem: DestroySystem<ESCommonUI>
+		{
+		    protected override void Destroy(ESCommonUI self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

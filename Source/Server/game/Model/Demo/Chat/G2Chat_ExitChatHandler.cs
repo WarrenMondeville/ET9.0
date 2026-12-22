@@ -5,7 +5,7 @@ namespace ET.Server
     {
         protected override async ETTask Run(ChatInfoUnit unit, G2Chat_ExitChat request, Chat2G_ExitChat response)
         {
-            await unit.RemoveLocation(LocationType.Player);
+            await unit.Root().GetComponent<LocationProxyComponent>().RemoveLocation(unit, LocationType.Player);
             unit.Dispose();
             await ETTask.CompletedTask;
         }

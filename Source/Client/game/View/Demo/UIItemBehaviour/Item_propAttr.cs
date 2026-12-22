@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace ET.Client
 {
 	[EnableMethod]
-	public  class Scroll_Item_propAttr : Entity,IAwake,IDestroy,IUIScrollItem 
+	public  partial class Scroll_Item_propAttr : Entity,IAwake,IDestroy,IUIScrollItem
 	{
 		private bool isCacheNode = false;
 		public void SetCacheMode(bool isCache)
@@ -50,5 +50,18 @@ namespace ET.Client
 
 		private UnityEngine.UI.Text m_E_DesText = null;
 		public Transform uiTransform = null;
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class Scroll_Item_propAttr_DestroySystem: DestroySystem<Scroll_Item_propAttr>
+		{
+		    protected override void Destroy(Scroll_Item_propAttr self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

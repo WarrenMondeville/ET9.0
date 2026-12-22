@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 
 namespace ET.Server
 {
@@ -8,8 +8,9 @@ namespace ET.Server
         Msg,
     }
 
+    [EnableMethod]
     [ChildOf(typeof(RouterComponent))]
-    public class RouterNode: Entity, IDestroy, IAwake
+    public partial class RouterNode: Entity, IDestroy, IAwake
     {
         public string InnerAddress;
         public IPEndPoint InnerIpEndPoint;
@@ -39,5 +40,66 @@ namespace ET.Server
 #endregion
 
         public RouterStatus Status;
+
+        private void Awake()
+        {
+            long timeNow = TimeInfo.Instance.ServerNow();
+            this.LastRecvInnerTime = timeNow;
+            this.LastRecvOuterTime = timeNow;
+            this.OuterIpEndPoint = null;
+            this.InnerIpEndPoint = null;
+            this.RouterSyncCount = 0;
+            this.InnerConn = 0;
+        }
+
+        private void Destroy()
+        {
+            this.InnerConn = 0;
+            this.LastRecvInnerTime = 0;
+            this.LastRecvOuterTime = 0;
+            this.OuterIpEndPoint = null;
+            this.InnerIpEndPoint = null;
+            this.InnerAddress = null;
+            this.RouterSyncCount = 0;
+            this.SyncCount = 0;
+        }
+
+        public bool CheckOuterCount(long timeNow)
+        {
+            if (this.LastCheckTime == 0)
+            {
+                this.LastCheckTime = timeNow;
+            }
+
+            if (timeNow - this.LastCheckTime > 1000)
+            {
+                //Log.Debug($"router recv packet per second: {self.LimitCountPerSecond}");
+                this.LimitCountPerSecond = 0;
+                this.LastCheckTime = timeNow;
+            }
+
+            if (++this.LimitCountPerSecond > 1000)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        public class RouterNode_AwakeSystem: AwakeSystem<RouterNode>
+        {
+            protected override void Awake(RouterNode self)
+            {
+                self.Awake();
+            }
+        }
+
+        public class RouterNode_DestroySystem: DestroySystem<RouterNode>
+        {
+            protected override void Destroy(RouterNode self)
+            {
+                self.Destroy();
+            }
+        }
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace ET
 {
@@ -15,7 +15,6 @@ namespace ET
 	/// 序列化前执行的System
 	/// </summary>
 	/// <typeparam name="T"></typeparam>
-	[EntitySystem]
 	public abstract class SerializeSystem<T> : SystemObject, ISerializeSystem where T: Entity, ISerialize
 	{
 		void ISerializeSystem.Run(Entity o)

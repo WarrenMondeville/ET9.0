@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgTaskViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgTaskViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Image E_BgImage
      	{
@@ -89,5 +89,31 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		private UnityEngine.UI.LoopVerticalScrollRect m_E_TasksLoopVerticalScrollRect = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgTaskViewComponent_AwakeSystem: AwakeSystem<DlgTaskViewComponent>
+		{
+		    protected override void Awake(DlgTaskViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgTaskViewComponent_DestroySystem: DestroySystem<DlgTaskViewComponent>
+		{
+		    protected override void Destroy(DlgTaskViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

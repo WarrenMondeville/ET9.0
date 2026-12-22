@@ -9,10 +9,23 @@ namespace ET
         Stop =1,
         
     }
+    [EnableMethod]
     [ChildOf]
-    public class ServerInfo:Entity,IAwake
+    public partial class ServerInfo:Entity,IAwake
     {
         public int Status { get; set; }
         public string ServerName { get; set; }
+
+        public void FromMessage(ServerInfoProto serverInfoProto)
+        {
+            //self.Id = serverInfoProto.Id;
+            this.Status = serverInfoProto.Status;
+            this.ServerName = serverInfoProto.ServerName;
+        }
+
+        public ServerInfoProto ToMessage()
+        {
+            return ServerInfoProto.Create().With(__m => { __m.Id = (int)this.Id; __m.Status = this.Status; __m.ServerName = this.ServerName; });
+        }
     }
 }

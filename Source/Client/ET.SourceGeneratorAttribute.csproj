@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <AssemblyName>ET.SourceGeneratorAttribute</AssemblyName>
-    <RootNamespace>ET</RootNamespace>
-  </PropertyGroup>
-  <ItemGroup>
-    <Compile Include="..\Share\sourcegenerator\Runtime\**\*.cs" />
-  </ItemGroup>
-</Project>

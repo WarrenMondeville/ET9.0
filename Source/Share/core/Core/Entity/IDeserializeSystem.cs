@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace ET
 {
@@ -15,7 +15,6 @@ namespace ET
 	/// 反序列化后执行的System
 	/// </summary>
 	/// <typeparam name="T"></typeparam>
-	[EntitySystem]
 	public abstract class DeserializeSystem<T> : SystemObject, IDeserializeSystem where T: Entity, IDeserialize
 	{
 		void IDeserializeSystem.Run(Entity o)

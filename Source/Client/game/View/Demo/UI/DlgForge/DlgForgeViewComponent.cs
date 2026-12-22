@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgForgeViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgForgeViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Image E_BgImage
      	{
@@ -169,5 +169,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgForgeViewComponent_AwakeSystem: AwakeSystem<DlgForgeViewComponent>
+		{
+		    protected override void Awake(DlgForgeViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgForgeViewComponent_DestroySystem: DestroySystem<DlgForgeViewComponent>
+		{
+		    protected override void Destroy(DlgForgeViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

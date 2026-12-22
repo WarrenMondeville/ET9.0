@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgLoginViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgLoginViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Button E_LoginButton
      	{
@@ -127,5 +127,31 @@ namespace ET.Client
 		private UnityEngine.UI.InputField m_E_PasswordInputField = null;
 		private UnityEngine.UI.Image m_E_PasswordImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgLoginViewComponent_AwakeSystem: AwakeSystem<DlgLoginViewComponent>
+		{
+		    protected override void Awake(DlgLoginViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgLoginViewComponent_DestroySystem: DestroySystem<DlgLoginViewComponent>
+		{
+		    protected override void Destroy(DlgLoginViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

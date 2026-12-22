@@ -5,7 +5,7 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene scene, M2C_NoticeUnitNumeric message)
         {
-            scene.Root()?.CurrentScene()?.GetComponent<UnitComponent>()?.Get(message.UnitId)?
+            CurrentScenesComponent.CurrentScene(scene.Root())?.GetComponent<UnitComponent>()?.Get(message.UnitId)?
                     .GetComponent<NumericComponent>()?.Set(message.NumericType,message.NewValue);
             await ETTask.CompletedTask;
         }

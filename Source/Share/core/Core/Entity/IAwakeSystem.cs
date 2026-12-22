@@ -56,7 +56,6 @@ namespace ET
         void Run(Entity o, A a, B b, C c, D d, E e);
     }
 
-    [EntitySystem]
     public abstract class AwakeSystem<T> : SystemObject, IAwakeSystem where T: Entity, IAwake
     {
         Type ISystemType.Type()
@@ -77,7 +76,6 @@ namespace ET
         protected abstract void Awake(T self);
     }
     
-    [EntitySystem]
     public abstract class AwakeSystem<T, A> : SystemObject, IAwakeSystem<A> where T: Entity, IAwake<A>
     {
         Type ISystemType.Type()
@@ -98,7 +96,6 @@ namespace ET
         protected abstract void Awake(T self, A a);
     }
 
-    [EntitySystem]
     public abstract class AwakeSystem<T, A, B> : SystemObject, IAwakeSystem<A, B> where T: Entity, IAwake<A, B>
     {
         Type ISystemType.Type()
@@ -119,7 +116,6 @@ namespace ET
         protected abstract void Awake(T self, A a, B b);
     }
 
-    [EntitySystem]
     public abstract class AwakeSystem<T, A, B, C> : SystemObject, IAwakeSystem<A, B, C> where T: Entity, IAwake<A, B, C>
     {
         Type ISystemType.Type()
@@ -140,7 +136,6 @@ namespace ET
         protected abstract void Awake(T self, A a, B b, C c);
     }
     
-    [EntitySystem]
     public abstract class AwakeSystem<T, A, B, C, D> : SystemObject, IAwakeSystem<A, B, C, D> where T: Entity, IAwake<A, B, C, D>
     {
         Type ISystemType.Type()
@@ -161,7 +156,6 @@ namespace ET
         protected abstract void Awake(T self, A a, B b, C c, D d);
     }
 
-    [EntitySystem]
     public abstract class AwakeSystem<T, A, B, C, D, E> : SystemObject, IAwakeSystem<A, B, C, D, E> where T: Entity, IAwake<A, B, C, D, E>
     {
         Type ISystemType.Type()

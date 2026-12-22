@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace ET
 {
@@ -11,7 +11,6 @@ namespace ET
 		void Run(Entity o);
 	}
 
-	[EntitySystem]
 	public abstract class DestroySystem<T> : SystemObject, IDestroySystem where T: Entity, IDestroy
 	{
 		void IDestroySystem.Run(Entity o)

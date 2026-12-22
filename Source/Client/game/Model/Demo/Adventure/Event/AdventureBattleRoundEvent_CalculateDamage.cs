@@ -13,7 +13,7 @@ namespace ET.Client
                 return;
             }
 
-            var random = a.ClientScene.CurrentScene().GetComponent<AdventureComponent>().Random;
+            var random = CurrentScenesComponent.CurrentScene(a.ClientScene).GetComponent<AdventureComponent>().Random;
             
 
             int damage = a.AttackUnit.GetComponent<NumericComponent>().GetAsInt(NumericType.DamageValue);

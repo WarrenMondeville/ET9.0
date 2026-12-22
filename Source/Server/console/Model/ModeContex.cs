@@ -1,26 +1,35 @@
-﻿namespace ET.Server
+namespace ET.Server
 {
-    [EntitySystemOf(typeof(ModeContex))]
-    public static partial class ModeContexSystem
-    {
-        [EntitySystem]
-        private static void Awake(this ModeContex self)
-        {
-            self.Mode = "";
-        }
-        
-        [EntitySystem]
-        private static void Destroy(this ModeContex self)
-        {
-            self.Mode = "";
-        }
-    }
-    
-
-
+    [EnableMethod]
     [ComponentOf(typeof(ConsoleComponent))]
-    public class ModeContex: Entity, IAwake, IDestroy
+    public partial class ModeContex: Entity, IAwake, IDestroy
     {
         public string Mode = "";
+
+        private void Awake()
+        {
+            this.Mode = "";
+        }
+
+        private void Destroy()
+        {
+            this.Mode = "";
+        }
+
+        public class ModeContex_AwakeSystem: AwakeSystem<ModeContex>
+        {
+            protected override void Awake(ModeContex self)
+            {
+                self.Awake();
+            }
+        }
+
+        public class ModeContex_DestroySystem: DestroySystem<ModeContex>
+        {
+            protected override void Destroy(ModeContex self)
+            {
+                self.Destroy();
+            }
+        }
     }
 }

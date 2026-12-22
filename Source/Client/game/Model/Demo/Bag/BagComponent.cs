@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 #if SERVER
 using MongoDB.Bson.Serialization.Attributes;
@@ -6,8 +7,9 @@ using MongoDB.Bson.Serialization.Attributes;
 namespace ET.Client
 {
     //[ChildType(typeof (Item))]
+    [EnableMethod]
     [ComponentOf(typeof(Scene))]
-    public class BagComponent: Entity, IAwake, IDestroy
+    public partial class BagComponent: Entity, IAwake, IDestroy
 #if SERVER
             , IDeserialize, ITransfer, IUnitCache
 #endif
@@ -24,5 +26,73 @@ namespace ET.Client
         [BsonIgnore]
         public M2C_ItemUpdateOpInfo message = M2C_ItemUpdateOpInfo.Create();
 #endif
+
+        public void Clear()
+        {
+    ForeachHelper.Foreach(this.ItemsDic, (id, item) => { item.Entity?.Dispose(); });
+    this.ItemsDic.Clear();
+    this.ItemsMap.Clear();
+        }
+
+        public Item GetItemById(long id)
+        {
+    if (this.ItemsDic.TryGetValue(id, out EntityRef<Item> itemRef))
+    {
+        return itemRef.Entity;
+    }
+
+    return null;
+        }
+
+        public int GetItemCountByType(ItemType type)
+        {
+    if (!this.ItemsMap.ContainsKey((int) type))
+    {
+        return 0;
+    }
+
+    return this.ItemsMap[(int) type].Count;
+        }
+
+        public List<Item> GetItemsByType(ItemType type)
+        {
+    List<Item> result = new List<Item>();
+    foreach (EntityRef<Item> itemRef in this.ItemsMap[(int) type])
+    {
+        if (itemRef.Entity != null)
+        {
+            result.Add(itemRef.Entity);
+        }
+    }
+    return result;
+        }
+
+        public void AddItem(Item item)
+        {
+    this.AddChild(item);
+    this.ItemsDic.Add(item.Id, item);
+    this.ItemsMap.Add(item.Config.Type, item);
+        }
+
+        public void RemoveItem(Item item)
+        {
+    if (item == null)
+    {
+        Log.Error("bag item is null");
+        return;
+    }
+
+    this.ItemsDic.Remove(item.Id);
+    this.ItemsMap.Remove(item.Config.Type, item);
+    item?.Dispose();
+        }
+
+        public bool IsMaxLoad()
+        {
+    Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesComponent.CurrentScene(this.Root()));
+
+    var max = unit.GetComponent<NumericComponent>().GetAsInt(NumericType.MaxBagCapcity);
+    return this.ItemsDic.Count >= max;
+        }
     }
 }

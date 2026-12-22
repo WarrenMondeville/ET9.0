@@ -22,7 +22,7 @@ namespace ET.Client
             }
 
             await a.ClientScene.Root().GetComponent<TimerComponent>().WaitAsync(3000);
-            a.ClientScene?.CurrentScene()?.GetComponent<AdventureComponent>()?.ResetAdventure();
+            CurrentScenesComponent.CurrentScene(a.ClientScene)?.GetComponent<AdventureComponent>()?.ResetAdventure();
         }
 
         protected override async ETTask Run(Scene scene, AdventureBattleReport a)

@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgServerViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgServerViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Button E_EnterGameButton
      	{
@@ -70,5 +70,31 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_EnterGameImage = null;
 		private UnityEngine.UI.LoopHorizontalScrollRect m_ELoopScrollList_serverLoopHorizontalScrollRect = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgServerViewComponent_AwakeSystem: AwakeSystem<DlgServerViewComponent>
+		{
+		    protected override void Awake(DlgServerViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgServerViewComponent_DestroySystem: DestroySystem<DlgServerViewComponent>
+		{
+		    protected override void Destroy(DlgServerViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

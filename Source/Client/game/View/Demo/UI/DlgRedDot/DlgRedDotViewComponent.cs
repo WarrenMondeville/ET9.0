@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgRedDotViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgRedDotViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.RectTransform EGBackGroundRectTransform
      	{
@@ -298,5 +298,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_EButton_MailNode2Button = null;
 		private UnityEngine.UI.Image m_EButton_MailNode2Image = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgRedDotViewComponent_AwakeSystem: AwakeSystem<DlgRedDotViewComponent>
+		{
+		    protected override void Awake(DlgRedDotViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgRedDotViewComponent_DestroySystem: DestroySystem<DlgRedDotViewComponent>
+		{
+		    protected override void Destroy(DlgRedDotViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

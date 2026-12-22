@@ -12,8 +12,13 @@ namespace ET
         {
             this.TypeSystems = new TypeSystems();
 
-            foreach (Type type in CodeTypes.Instance.GetTypes(typeof (EntitySystemAttribute)))
+            foreach (Type type in CodeTypes.Instance.GetTypes().Values)
             {
+                if (type.IsAbstract || !typeof (SystemObject).IsAssignableFrom(type))
+                {
+                    continue;
+                }
+
                 SystemObject obj = (SystemObject)Activator.CreateInstance(type);
 
                 if (obj is ISystemType iSystemType)

@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgAdventureViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgAdventureViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Image E_BgImage
      	{
@@ -89,5 +89,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgAdventureViewComponent_AwakeSystem: AwakeSystem<DlgAdventureViewComponent>
+		{
+		    protected override void Awake(DlgAdventureViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgAdventureViewComponent_DestroySystem: DestroySystem<DlgAdventureViewComponent>
+		{
+		    protected override void Destroy(DlgAdventureViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

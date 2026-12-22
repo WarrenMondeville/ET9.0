@@ -6,7 +6,8 @@ namespace ET
         Special = 2, //特殊词条
     }
     [ChildOf(typeof(EquipInfoComponent))]
-    public class AttributeEntry: Entity, IAwake, IDestroy
+    [EnableMethod]
+    public partial class AttributeEntry: Entity, IAwake, IDestroy
 #if SERVER
     ,ISerializeToEntity
 #endif
@@ -25,5 +26,30 @@ namespace ET
         /// 词条类型
         /// </summary>
         public EntryType Type;
+
+        private void Destroy()
+        {
+            this.Key = 0;
+            this.Value = 0;
+            this.Type = EntryType.Common;
+        }
+
+        public void FromMessage(AttributeEntryproto attributeEntryproto)
+        {
+            //this.Id = attributeEntryproto.Id;
+            this.Key = attributeEntryproto.Key;
+            this.Value = attributeEntryproto.Value;
+            this.Type = (EntryType)attributeEntryproto.EntryType;
+        }
+
+
+        public class AttributeEntry_DestroySystem: DestroySystem<AttributeEntry>
+        {
+            protected override void Destroy(AttributeEntry self)
+            {
+                self.Destroy();
+            }
+        }
+
     }
 }

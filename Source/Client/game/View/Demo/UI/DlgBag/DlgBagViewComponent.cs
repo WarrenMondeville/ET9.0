@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgBagViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgBagViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.Image E_BgImage
      	{
@@ -279,5 +279,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgBagViewComponent_AwakeSystem: AwakeSystem<DlgBagViewComponent>
+		{
+		    protected override void Awake(DlgBagViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgBagViewComponent_DestroySystem: DestroySystem<DlgBagViewComponent>
+		{
+		    protected override void Destroy(DlgBagViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

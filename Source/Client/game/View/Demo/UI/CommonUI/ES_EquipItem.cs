@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ChildOf]
-	public  class ES_EquipItem : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy 
+	public  partial class ES_EquipItem : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
 		public UnityEngine.UI.Image E_SelectImage
      	{
@@ -89,5 +89,84 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_QualityImage = null;
 		private UnityEngine.UI.Image m_E_IconImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake(Transform transform)
+		{
+			this.uiTransform = transform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public void RegisterEventHandler(EquipPosition pos)
+		{
+		    this.E_QualityButton.AddListenerAsync(() => { return this.OnSelectedHandler(pos); });
+		}
+
+		public async ETTask OnSelectedHandler(EquipPosition pos)
+		{
+		    Item item = this.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
+		    if (item == null)
+		    {
+		        return;
+		    }
+		    await this.Root().GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_ItemProp);
+		    DlgItemProp dlgItemProp = this.Root().GetComponent<UIComponent>().GetDlgLogic<DlgItemProp>();
+		    if (dlgItemProp == null)
+		    {
+		        Log.Error("DlgItemProp is null after ShowWindowAsync");
+		        return;
+		    }
+		    await dlgItemProp.RefreshInfo(item,ItemContainerType.Equip);
+		}
+
+		public async ETTask RefreshShowItem(EquipPosition pos)
+		{
+		    Item item = this.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
+		    if (item != null)
+		    {
+		        this.E_IconImage.overrideSprite = await IconHelper.LoadIconSpriteAsync("Icons", item.Config.Icon);
+		        this.E_QualityImage.color = item.ItemQulityColor();
+		    }
+		    else
+		    {
+		        this.E_IconImage.sprite = null;
+		        this.E_IconImage.overrideSprite = null;
+		        this.E_QualityImage.color = Color.gray;
+		    }
+		}
+
+		public async ETTask RefreshShowItem(int id)
+		{
+		    var item = ItemConfigCategory.Instance.Get(id);
+		    if (item != null)
+		    {
+		        this.E_IconImage.overrideSprite = await IconHelper.LoadIconSpriteAsync("Icons", item.Icon);
+		    }
+		    else
+		    {
+		        this.E_IconImage.sprite = null;
+		        this.E_IconImage.overrideSprite = null;
+		        this.E_QualityImage.color = Color.gray;
+		    }
+		}
+
+		public class ES_EquipItem_UnityEngine_Transform_AwakeSystem: AwakeSystem<ES_EquipItem, UnityEngine.Transform>
+		{
+		    protected override void Awake(ES_EquipItem self, UnityEngine.Transform transform)
+		    {
+		        self.Awake(transform);
+		    }
+		}
+
+		public class ES_EquipItem_DestroySystem: DestroySystem<ES_EquipItem>
+		{
+		    protected override void Destroy(ES_EquipItem self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }

@@ -8,12 +8,10 @@
     <Compile Include="*\Core\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="ET.SourceGeneratorAttribute.csproj" />
     <ProjectReference Include="ET.MemoryPack.csproj" />
     <ProjectReference Include="ET.Recast.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Analyzer Include="$(SourceRoot)Tools\sourcegenerator\ET.SourceGenerator.dll" />
     <Analyzer Include="$(MSBuildThisFileDirectory)memorypack\Runtime\MemoryPack.Generator\MemoryPack.Generator.Roslyn3.dll" />
   </ItemGroup>
 </Project>

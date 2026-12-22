@@ -83,7 +83,7 @@ namespace ET.Server
                     {
                         playerSessionComponent = player.AddComponent<PlayerSessionComponent>();
                         playerSessionComponent.AddComponent<MailBoxComponent, int>(MailBoxType.GateSession);
-                        await playerSessionComponent.AddLocation(LocationType.GateSession);
+                        await playerSessionComponent.Root().GetComponent<LocationProxyComponent>().AddLocation(playerSessionComponent, LocationType.GateSession);
                     }
                     playerSessionComponent.Session = session;
 

@@ -13,7 +13,7 @@ namespace ET.Server
 
             
             //正式释放unit
-            await unit.RemoveLocation(LocationType.Unit);
+            await unit.Root().GetComponent<LocationProxyComponent>().RemoveLocation(unit, LocationType.Unit);
             UnitComponent unitComponent = unit.Scene().GetComponent<UnitComponent>();
             unitComponent.Remove(unit.Id);
         }

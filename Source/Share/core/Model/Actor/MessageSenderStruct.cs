@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 
 namespace ET
@@ -37,6 +37,23 @@ namespace ET
         public async ETTask<IResponse> Wait()
         {
             return await this.tcs;
+        }
+
+        public void Run(IResponse response)
+        {
+            if (response.Error == ErrorCode.ERR_MessageTimeout)
+            {
+                this.SetException(new RpcException(response.Error, $"Rpc error: request, 注意Actor消息超时，请注意查看是否死锁或者没有reply: actorId: {this.ActorId} {this.RequestType.FullName}, response: {response}"));
+                return;
+            }
+
+            if (this.NeedException && ErrorCode.IsRpcNeedThrowException(response.Error))
+            {
+                this.SetException(new RpcException(response.Error, $"Rpc error: actorId: {this.ActorId} request: {this.RequestType.FullName}, response: {response}"));
+                return;
+            }
+
+            this.SetResult(response);
         }
     }
 }

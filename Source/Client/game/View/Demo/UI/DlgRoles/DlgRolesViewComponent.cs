@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	[EnableMethod]
 	[ComponentOf(typeof(UIBaseWindow))]
-	public  class DlgRolesViewComponent : Entity,IAwake,IDestroy 
+	public  partial class DlgRolesViewComponent : Entity,IAwake,IDestroy
 	{
 		public UnityEngine.UI.LoopHorizontalScrollRect E_RolesLoopHorizontalScrollRect
      	{
@@ -184,5 +184,31 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_StartGameButton = null;
 		private UnityEngine.UI.Image m_E_StartGameImage = null;
 		public Transform uiTransform = null;
+
+		private void Awake()
+		{
+			this.uiTransform = this.GetParent<UIBaseWindow>().uiTransform;
+		}
+
+		private void Destroy()
+		{
+			this.DestroyWidget();
+		}
+
+		public class DlgRolesViewComponent_AwakeSystem: AwakeSystem<DlgRolesViewComponent>
+		{
+		    protected override void Awake(DlgRolesViewComponent self)
+		    {
+		        self.Awake();
+		    }
+		}
+
+		public class DlgRolesViewComponent_DestroySystem: DestroySystem<DlgRolesViewComponent>
+		{
+		    protected override void Destroy(DlgRolesViewComponent self)
+		    {
+		        self.Destroy();
+		    }
+		}
 	}
 }
