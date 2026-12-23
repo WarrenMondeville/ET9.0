@@ -1,0 +1,48 @@
+root = true
+
+# 全仓库文本约定
+# - 编码：UTF-8 无 BOM（.ps1 例外，见下）
+# - 换行：CRLF（与 .gitattributes 的 * text=auto + core.autocrlf=true 一致）
+# - 缩进：C# 4 空格；配置文件/文档 2 空格
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = false
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+[*.{md,markdown,yml,yaml,json,asmdef,asmref}]
+indent_size = 2
+
+# Windows PowerShell 5.1 读取无 BOM 的 UTF-8 脚本会把中文注释解成乱码，
+# 因此 .ps1 必须保留 BOM。
+[*.ps1]
+charset = utf-8-bom
+indent_size = 4
+
+# 第三方源码/插件保持原样，不做格式约束
+[Source/Share/recast/**]
+[Source/Client/memorypack/**]
+[Assets/3rd/**]
+[Assets/Plugs/**]
+[Assets/Plugins/**]
+end_of_line = unset
+charset = unset
+
+# 生成代码与生成数据：由 Source/Tools 下的工具产出，不要手改
+[Source/Client/excel/Model/*.cs]
+[Source/Server/excel/Model/*.cs]
+[Source/Client/proto/Model/*.cs]
+[Source/Server/proto/Model/*.cs]
+generated_code = true
+
+# Unity / dotnet 产物目录
+[{Library,Temp,Logs,Bin,obj,Bundles,Release}/**]
+[**/obj/**]
+[**/bin/**]
+end_of_line = unset
+charset = unset
+trim_trailing_whitespace = false
+insert_final_newline = unset

@@ -21,14 +21,16 @@
 | 路径 | 说明 |
 | --- | --- |
 | `Source/Share/` | 前后端共享：ECS 核心（`core`）、模型、状态同步、寻路、网络、数学库、配置系统等 |
-| `Source/Client/` | 客户端各模块（`login`、`statesync`、`ui`、`yooassets`、`memorypack`、`excel`、`proto` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
+| `Source/Client/` | 客户端各模块（`game`、`login`、`statesync`、`yooassets`、`memorypack`、`excel`、`proto` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
 | `Source/Server/` | 服务端：`App`（入口）、`Model`（已合并原 Hotfix）、`Robot`（独立机器人/压测 `ET.Robot.csproj`，复用客户端 `login`/`statesync` 的 Model 源码），以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
-| `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`core`、`loader`、`recast`、`mathematics` |
+| `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`core`、`loader`、`recast`、`mathematics`；工具产物在 `Source/Tools/<tool>/Exe`，**不入库** |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
 | `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，加载器与游戏运行时 Loader）、`ReferenceCollector/`（`ET.ReferenceCollector`） |
 | `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
-| `Assets/Res/` | 运行期资源与打包配置（`loader/`、`excel/`、`statesync/`、`demores/`、`yooassets/`） |
+| `Assets/Res/` | 运行期资源（`loader/`、`excel/`、`game/`、`statesync/`、`demores/`、`yooassets/`）。其中 `Assets/Res/<模块>/Bundles` 是 YooAsset 的**源资源**（预制体/图集，需入库），只有 `Assets/Res/loader/Bundles` 是构建产物（不入库） |
+| `Assets/Resources/` | Unity 特殊目录（`Resources.Load`）：`GlobalConfig.asset`。注意与 `Assets/Res/` 是两个不同目录 |
+| `Assets/Settings/` | 项目级 ScriptableObject 设置：`AssetBundleCollectorSetting.asset`（YooAsset 收集器）、URP 资产 |
 | `Assets/Res/loader/Scenes/Init.unity` | 启动场景 |
 | `Assets/HybridCLR/` | HybridCLR 生成文件（`Generate/link.xml`、`Generate/AOTGenericReferences.cs`，不入库） |
 | `Book/` | 项目文档（`1.1运行指南.md` 已按当前工程更新，`8.x` 已改写为模块/依赖/升级说明，其余为 ET 框架概念文档） |
@@ -36,8 +38,10 @@
 | `Source/Publish-linux-x64.ps1` | 旧的 Linux x64 发布脚本（尚未适配当前结构，使用前需调整/验证） |
 | `Source/StartServer.ps1` | 服务端本地启服脚本（默认 StateSync 单进程，支持 `-Build` / `-StartConfig` / `-Process` / `-Console` 等） |
 | `Source/build-client.ps1` | 客户端程序集构建与部署脚本 |
+| `Source/build-tools.ps1` | 构建外部工具（`Source/Tools/{excel,proto}/Exe`）；Unity 菜单在产物缺失时也会自动构建 |
+| `Source/verify.ps1` | 一键自检：编译 + 部署 + 编码/换行检查，任何一项失败返回非 0 |
 
-注意：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、根目录 `*.csproj` 等都是本地产物或 Unity 生成物，不要手改或提交。
+注意：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、`Bundles/`（根目录）、`Source/Tools/*/Exe`、根目录 `*.csproj` 等都是本地产物或生成物，不要手改或提交。
 
 ## 3. 代码组织与架构约定
 
@@ -57,20 +61,25 @@
   - Editor Play：使用 `Assets/Plugins/ET/Editor/` 下的外部 DLL 与 Unity 编译的 `ET.Loader` / `ET.ReferenceCollector`；
   - Player：外部 AOT 程序集进 `Assets/Plugins/ET/Runtime/`，热更程序集以 `.dll.bytes` 进 `Assets/Res/loader/Bundles/Code/`；`ET.Loader` / `ET.ReferenceCollector` 随 Unity asmdef 编译进 Player。
 - **改完 `Source/` 下客户端 C# 代码后必须重新构建并部署 DLL**（见第 4 节），否则 Unity 中运行的是旧程序集；改 `Assets/Scripts/` 下 asmdef 代码由 Unity 自动重新编译。
+- **外部编译依赖 Unity 先编译一次**：`ET.Model` / `ET.View` 通过 `<Reference HintPath="Library\ScriptAssemblies\ET.Loader.dll">` 引用 asmdef 产物。改了 `Assets/Scripts/**` 或编辑器 asmdef 代码后，必须让 Unity 重新编译（切回 Unity 触发刷新 / `Assets > Refresh`）再跑 `dotnet build`，否则会拿着旧 DLL 报“未包含某某方法”。
 - 新增模块目录时确认对应 `.csproj` 的 `<Compile Include="..." />` 通配规则能匹配到，否则不会被编译。
 
 ### 3.3 UI
 
-- UI 框架在 `Source/Client/ui/`：`UI`、`UIComponent`、`UIGlobalComponent`、`UIEvent` 等；业务 UI 示例见 `Source/Client/statesync/View/UI/`（`UILogin`、`UILobby`、`UIHelp`）。
-- UI 通过层级路径/节点名取子界面（`UISystem.Get`），事件用 `[UIEvent]` 特性挂接。
-- 运行期全局配置：`Assets/Res/loader/Resources/GlobalConfig.asset`（当前 `CodeMode: 1`、`SceneName: StateSync`、`Address: 127.0.0.1:10101`）。切换客户端/服务端一体模式或场景时检查该文件。
+- UI 框架（EUI）在 `Source/Client/game/View/Module/EUI/`：`UIComponent`、`UIEventComponent`、`UIBaseWindow`、`EUIHelper`、`IconHelper`、`UIPathComponent`、`WindowId` 等。
+- 业务 UI 在 `Source/Client/game/View/Demo/UI/<界面名>/`（`DlgLogin`、`DlgMain`、`DlgBag` 等），对应的预制体在 `Assets/Res/game/Bundles/UI/`（`Dlg/`、`Common/`、`Item/`）。
+- UI 通过 `WindowID` 打开：`UIComponent.ShowWindowAsync(WindowID.WindowID_XXX)`；事件处理用 `[AUIEvent(WindowID.WindowID_XXX)]` 特性挂接。
+- 运行期全局配置：`Assets/Resources/GlobalConfig.asset`（`Resources.Load("GlobalConfig")`；当前 `CodeMode: 1`、`SceneName: StateSync`、`Address: 127.0.0.1:10101`）。切换客户端/服务端一体模式或场景时检查该文件。
 
 ### 3.4 配置与协议
 
-- xlsx 配置源表位于 `Source/Cfg/Excel/`（如 `statesync/UnitConfig.xlsx`、`ai/AIConfig.xlsx`）；生成产物在 `Source/Client/excel/` 等目录。
-- 协议源文件位于 `Source/Cfg/Proto/`（`.proto`）。
-- **不要手改生成的 C# 配置/协议代码**，应通过 `Source/Tools/` 下的工具或 Unity 编辑器 ET 菜单重新生成；不要直接改生成后的 bytes/二进制。
-- 编辑器工具菜单在 `Assets/Editor/ET/` 下按模块组织（`excel`、`proto`、`hybridclr`、`yooassets`、`loader` 等）。
+- xlsx 配置源表位于 `Source/Cfg/Excel/`（如 `statesync/UnitConfig.xlsx`、`ai/AIConfig.xlsx`）；生成产物：
+  - C#：`Source/Client/excel/Model/`（`@c`/`@cs` 表）、`Source/Server/excel/Model/`（`@s` 表）、`obj/Generated/excel/Model/`（`@cs` 表的客户端服务端共用副本）；
+  - 数据：`Assets/Res/excel/Config/{Bytes,Json}/{c,s,cs}/`。
+- 协议源文件位于 `Source/Cfg/Proto/`（`.proto`）；生成产物在 `Source/Client/proto/Model/`、`Source/Server/proto/Model/`、`obj/Generated/proto/Model/`。
+- **不要手改生成的 C# 配置/协议代码**：生成文件首行都带 `// <auto-generated>` 标记，目录里只放生成物。手写的配置扩展 partial 放在 `Source/Client/game/Model/Config/ConfigPartials.cs`（不在生成目录内，重新生成不会覆盖）。
+- 重新生成：Unity 菜单 `ET/Excel/ExcelExporter`、`ET/Proto/Proto2CS`（产物缺失时会先 `dotnet build` 对应工具），或命令行 `powershell -File Source/build-tools.ps1`。不要直接改生成后的 bytes/二进制。
+- 编辑器工具菜单在 `Assets/Editor/ET/` 下按模块组织（`core`、`excel`、`proto`、`loader`、`referencecollector`）。
 
 ### 3.5 资源加载（强制异步，禁止同步加载资源）
 
@@ -97,6 +106,7 @@ powershell -ExecutionPolicy Bypass -File Source/build-client.ps1 `
 ```
 
 - 默认 `UnityManagedDir` 即上面的路径；本机 Unity 安装位置不同时必须显式传参。
+- `UnityManagedDir` 现在可以不传：脚本按 `ProjectSettings/ProjectVersion.txt` + Hub 常见安装位置自动探测，也支持环境变量 `UNITY_MANAGED_DIR`。
 - 可选参数：`-CodeVariant Player|Editor`（默认 `Player`，决定写入 `Assets/Res/loader/Bundles/Code/*.dll.bytes` 的热更程序集变体）、`-SkipBuild`（跳过编译，只做部署）。
 - 脚本会先分别以 `Variant=Player` / `Variant=Editor` 构建 `Source/Client/ET.View.csproj`，再把外部 AOT 与热更 DLL 部署到 `Assets/Plugins/ET/{Editor,Runtime}` 与 `Assets/Res/loader/Bundles/Code/`；`ET.Loader` / `ET.ReferenceCollector` 由 Unity asmdef 编译到 `Library/ScriptAssemblies/`，客户端工程通过该目录引用。
 - 也可单独构建工程：`dotnet build Source/Client/ET.View.csproj -v m`。
@@ -116,22 +126,33 @@ dotnet build Source/Server/App/ET.App.csproj
 
 ### 4.4 变更后自检
 
+一键自检（推荐）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Source/verify.ps1                 # 编译 + 部署 + 编码检查
+powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Server   # 只编服务端
+powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Encoding # 只查编码/换行
+```
+
+手工清单：
+
 1. `dotnet build` 0 错误（注意 `TreatWarningsAsErrors`）；
-2. 如改了客户端代码，重新执行 `Source/build-client.ps1` 完成部署；
+2. 如改了 `Source/` 客户端代码，重新执行 `Source/build-client.ps1` 完成部署；如改了 `Assets/Scripts/**` 或编辑器 asmdef 代码，先让 Unity 编译一次；
 3. 如改了配置/协议，确认通过工具重新生成且生成物同步更新；
-4. 改动涉及资源加载时，确认 `Source/Client` 内不再出现 `LoadAssetSync` / `WaitForAsyncComplete` 等同步加载调用；
+4. 改动涉及资源加载时，确认 `Source/Client`、`Assets/Scripts` 内不再出现 `LoadAssetSync` / `WaitForAsyncComplete` 等同步加载调用；
 5. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
 6. 未实机验证的部分要明确说明，不要声称已验证。
 
 ## 5. 编码与仓库红线
 
-- 文本文件一律 **UTF-8 无 BOM**，保持文件原有换行风格；只做最小必要修改，不整文件重写、不顺手格式化无关代码。
-- 不提交本地/生成目录：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、根目录 `*.csproj` 等。
+- 文本文件一律 **UTF-8 无 BOM、CRLF 换行**（`.editorconfig` 已声明）；**唯一例外是 `.ps1`：必须保留 BOM**，否则 Windows PowerShell 5.1 会把中文注释/字符串解析成乱码甚至报语法错。只做最小必要修改，不整文件重写、不顺手格式化无关代码。
+- 不提交本地/生成目录：`Library/`、`Temp/`、`Logs/`、`obj/`、`Bin/`、`Bundles/`（根目录）、`Assets/StreamingAssets/`、`Assets/HybridCLR/`、`Source/Tools/*/Exe/`、根目录 `*.csproj` 等。
 - 不手改生成代码（配置 C#、协议 C#、生成器产物）与二进制部署产物（DLL、`.bytes`）；改源头后重新生成/构建。
 - 不擅自删除、覆盖、回滚文件；不执行 `git reset --hard`、`git checkout -- .` 等破坏性命令。
 - **阶段性提交**：完成一个阶段性修改后，用 git 做本地提交（`git add <本次改动的具体文件>` + `git commit`），小步提交、提交信息说明本阶段改动。只暂存本次相关文件，禁止 `git add -A` / `git add .`（工作区存在大量既有未提交改动）；只做本地提交，不擅自 `git push`。
 - 新增/升级依赖、修改 `Packages/manifest.json`（其中 `com.coplaydev.unity-mcp` 指向本机绝对路径 `E:/UGit/unity-mcp/MCPForUnity`）需先确认影响面。
-- 修改既有公共 API / 共享框架（`Source/Share`、`Source/Client/ui` 等）前说明影响面并取得确认。
+- 修改既有公共 API / 共享框架（`Source/Share`、`Source/Client/game/View/Module/EUI` 等）前说明影响面并取得确认。
+- 第三方源码（`Source/Share/recast`、`Source/Client/memorypack`、`Assets/3rd`、`Assets/Plugs`）不做格式化/编码统一，避免无关 diff。
 - 对外汇报保持「结论 → 改动 → 证据 → 未做/风险」，未验证项如实标明。
 
 ## 6. 当前工作区注意事项
@@ -140,3 +161,4 @@ dotnet build Source/Server/App/ET.App.csproj
 - 工作区可能带有尚未提交的重构/整理改动（如文档改写、旧文件删除、重建的 `Assets/Plugins/ET/*.dll` 等），**不要回滚或清理**，也不要把它当成自己的改动。
 - 改动前用定向 `git status` / `git diff -- <path>` 确认目标文件状态；不要用全量 `git status` 输出做判断。
 - Unity MCP 包通过 `Packages/manifest.json` 指向外部路径 `E:/UGit/unity-mcp/MCPForUnity`，换机器时该路径可能不存在，需要相应调整。
+- 多工程同时开 Unity 时，`mcpforunity://instances` 可能只列出别的工程实例；对 ET9.0 做编辑器操作前先确认实例，必要时在 Unity 的 `MCP for Unity` 窗口点 `End Session` 后重连，不要盲调工具。

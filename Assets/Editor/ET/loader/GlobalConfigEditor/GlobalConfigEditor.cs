@@ -1,5 +1,3 @@
-using System;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,7 +9,6 @@ namespace ET
         private void OnEnable()
         {
             GlobalConfig globalConfig = (GlobalConfig)this.target;
-            //globalConfig.BuildType = EditorUserBuildSettings.development ? BuildType.Debug : BuildType.Release;
             EditorResHelper.SaveAssets(globalConfig);
         }
 
@@ -22,15 +19,11 @@ namespace ET
             if (codeMode != globalConfig.CodeMode)
             {
                 globalConfig.CodeMode = codeMode;
-                
+
                 EditorResHelper.SaveAssets(globalConfig);
-                
-                CodeModeChangeHelper.ChangeToCodeMode(codeMode.ToString());
-                
                 AssetDatabase.Refresh();
-                ReGenerateProjectFilesHelper.Run();
             }
-            
+
             string sceneName = EditorGUILayout.TextField($"SceneName", globalConfig.SceneName);
             if (sceneName != globalConfig.SceneName)
             {
@@ -38,7 +31,7 @@ namespace ET
                 EditorResHelper.SaveAssets(globalConfig);
                 AssetDatabase.Refresh();
             }
-            
+
             string address = EditorGUILayout.TextField($"Address", globalConfig.Address);
             if (address != globalConfig.Address)
             {
@@ -46,7 +39,6 @@ namespace ET
                 EditorResHelper.SaveAssets(globalConfig);
                 AssetDatabase.Refresh();
             }
-            
         }
     }
 }

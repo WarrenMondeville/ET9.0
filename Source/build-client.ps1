@@ -1,5 +1,6 @@
-param(
-    [string]$UnityManagedDir = "D:\Program Files\Unity\Hub\Editor\2022.3.62f3c1\Editor\Data\Managed\UnityEngine",
+﻿param(
+    # 留空则按 ProjectSettings/ProjectVersion.txt + Unity Hub 常见安装位置自动探测
+    [string]$UnityManagedDir = "",
     [ValidateSet("Editor", "Player")]
     [string]$CodeVariant = "Player",
     [switch]$SkipBuild,
@@ -16,6 +17,29 @@ $editorDir = Join-Path $pluginRoot "Editor"
 $runtimeDir = Join-Path $pluginRoot "Runtime"
 $codeDir = Join-Path $repoRoot "Assets\Res\loader\Bundles\Code"
 $env:DOTNET_CLI_UI_LANGUAGE = "en"
+
+function Resolve-UnityManagedDir {
+    param([string]$Explicit)
+    if ($Explicit -ne "") { return $Explicit }
+    if ($env:UNITY_MANAGED_DIR) { return $env:UNITY_MANAGED_DIR }
+    $versionFile = Join-Path $repoRoot "ProjectSettings\ProjectVersion.txt"
+    if (-not (Test-Path $versionFile)) { return "" }
+    $version = ((Select-String -Path $versionFile -Pattern "m_EditorVersion: (.+)").Matches[0].Groups[1].Value).Trim()
+    $candidates = @(
+        (Join-Path $env:ProgramFiles "Unity\Hub\Editor\$version\Editor\Data\Managed\UnityEngine"),
+        (Join-Path ${env:ProgramFiles(x86)} "Unity\Hub\Editor\$version\Editor\Data\Managed\UnityEngine"),
+        "D:\Program Files\Unity\Hub\Editor\$version\Editor\Data\Managed\UnityEngine",
+        "E:\Program Files\Unity\Hub\Editor\$version\Editor\Data\Managed\UnityEngine"
+    )
+    foreach ($c in $candidates) { if ($c -and (Test-Path $c)) { return $c } }
+    return ""
+}
+
+$UnityManagedDir = Resolve-UnityManagedDir $UnityManagedDir
+if ($UnityManagedDir -eq "") {
+    throw "找不到 Unity Managed 目录：请用 -UnityManagedDir 显式指定，或设置环境变量 UNITY_MANAGED_DIR（例：D:\Program Files\Unity\Hub\Editor\2022.3.62f3c1\Editor\Data\Managed\UnityEngine）"
+}
+Write-Host "UnityManagedDir: $UnityManagedDir"
 
 $hotfixNames = @("ET.Model", "ET.View")
 $obsoleteNames = @("ET.Hotfix", "ET.ModelView", "ET.HotfixView")

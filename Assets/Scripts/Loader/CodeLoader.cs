@@ -88,22 +88,25 @@ namespace ET
             throw new Exception($"assembly not loaded: {name}, please run Source/build-client.ps1");
         }
 
+        /// <summary>
+        /// 仅 Player 有效：重新从 Code bundle 读取字节并 Assembly.Load。
+        /// Editor 下 ET.Model/ET.View 是已加载的插件程序集，无法替换；重复 CodeProcess 还会重复注册事件，
+        /// 因此这里只告警。Editor 下改代码请：停止 Play → Source/build-client.ps1 → 重新 Play。
+        /// </summary>
         public void Reload()
         {
-            if (!Define.IsEditor)
+            if (Define.IsEditor)
             {
-                byte[] modelAssBytes = this.dlls["ET.Model.dll"].bytes;
-                byte[] modelPdbBytes = this.dlls["ET.Model.pdb"].bytes;
-                byte[] viewAssBytes = this.dlls["ET.View.dll"].bytes;
-                byte[] viewPdbBytes = this.dlls["ET.View.pdb"].bytes;
-                this.modelAssembly = Assembly.Load(modelAssBytes, modelPdbBytes);
-                this.viewAssembly = Assembly.Load(viewAssBytes, viewPdbBytes);
+                Log.Warning("Editor 下不支持热重载：请停止 Play → 运行 Source/build-client.ps1 → 重新 Play");
+                return;
             }
-            else
-            {
-                this.modelAssembly = GetLoadedAssembly("ET.Model");
-                this.viewAssembly = GetLoadedAssembly("ET.View");
-            }
+
+            byte[] modelAssBytes = this.dlls["ET.Model.dll"].bytes;
+            byte[] modelPdbBytes = this.dlls["ET.Model.pdb"].bytes;
+            byte[] viewAssBytes = this.dlls["ET.View.dll"].bytes;
+            byte[] viewPdbBytes = this.dlls["ET.View.pdb"].bytes;
+            this.modelAssembly = Assembly.Load(modelAssBytes, modelPdbBytes);
+            this.viewAssembly = Assembly.Load(viewAssBytes, viewPdbBytes);
 
             CodeTypes codeTypes = World.Instance.AddSingleton<CodeTypes, Assembly[]>(new[]
             {

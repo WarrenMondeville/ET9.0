@@ -25,7 +25,8 @@
     </PropertyGroup>
     <ItemGroup>
         <!-- Robot runs as a simulated client inside the server process and reuses login/statesync Model sources (Model + Hotfix merged). -->
-        <Compile Include="..\..\Client\*\Model\**\*.cs" Exclude="..\..\Client\excel\Model\**\*.cs;..\..\Client\proto\Model\**\*.cs">
+        <!-- 客户端配置类的手写 partial（Client\game\Model\Config）依赖客户端生成的 Config 类，Robot 已通过 ET.Model 获得服务端 Config 类，重复编译会 CS0436，故排除 -->
+        <Compile Include="..\..\Client\*\Model\**\*.cs" Exclude="..\..\Client\excel\Model\**\*.cs;..\..\Client\proto\Model\**\*.cs;..\..\Client\game\Model\Config\**\*.cs">
             <Link>ClientModel\%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
     </ItemGroup>

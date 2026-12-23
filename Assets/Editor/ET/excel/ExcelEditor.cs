@@ -1,5 +1,4 @@
 using UnityEditor;
-using System.Diagnostics;
 
 namespace ET
 {
@@ -8,9 +7,17 @@ namespace ET
         [MenuItem("ET/Excel/ExcelExporter")]
         public static void Run()
         {
-            Process process = ProcessHelper.DotNet("./Source/Tools/excel/Exe/ET.ExcelExporter.dll", "./", true);
+            // 工具产物不入库：首次使用或工具源码改动后自动构建
+            if (!ToolBuildHelper.EnsureBuilt(ToolBuildHelper.ExcelTool))
+            {
+                UnityEngine.Debug.LogError("ET/Excel/ExcelExporter failed: tool build error, see console");
+                return;
+            }
 
+            System.Diagnostics.Process process = ProcessHelper.DotNet("./Source/Tools/excel/Exe/ET.ExcelExporter.dll", "./", true);
             UnityEngine.Debug.Log(process.StandardOutput.ReadToEnd());
+            UnityEngine.Debug.Log(process.StandardError.ReadToEnd());
+            AssetDatabase.Refresh();
         }
 
         public static void Init()
