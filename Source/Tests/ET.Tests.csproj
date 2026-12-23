@@ -1,9 +1,18 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!--
-        ET9.0 最小单元测试工程（net8.0 + xUnit）。
-        只测试不依赖 UnityEngine 的共享核心代码（Source/Share/*/Core），通过 Source/Tools/core/ET.Core.csproj 引用。
-        Unity/编辑器相关逻辑走 Unity 侧验证（Source/verify.ps1 + 手动 Play）。
+        ET9.0 单元测试工程（net8.0 + xUnit）。
+
+        覆盖范围：
+          1. 共享核心 Source/Share/*/Core —— 直接引用 Source/Tools/core/ET.Core.csproj；
+          2. 服务端 Model（Source/Share/*/Model + Source/Server/*/Model）—— 引用 Source/Server/ET.Model.csproj，
+             由 Infrastructure/EtTestHost.cs 拉起一个进程内 World（等价 Init.Start + Entry.StartAsync，不开网络），
+             跑配表加载、协议序列化、消息分发、AOI、数值、移动、实体生命周期等用例。
+
+        暂不覆盖：客户端 ET.Model / ET.View —— 它们 target netstandard2.1 且依赖 UnityEngine
+        （加载需要 Unity 安装目录下的参考程序集），并且与服务端程序集同名 ET.Model，无法在同一个测试工程里共存；
+        客户端要接进来需要单独开 ET.Tests.Client 工程。
+        Unity/编辑器相关逻辑仍走 Source/verify.ps1 + 手动 Play。
     -->
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
@@ -35,6 +44,8 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Tools\core\ET.Core.csproj" />
+        <!-- 服务端 Model：被测主体（配表、协议、AOI、数值、实体逻辑都在这里） -->
+        <ProjectReference Include="..\Server\ET.Model.csproj" />
     </ItemGroup>
 
 </Project>

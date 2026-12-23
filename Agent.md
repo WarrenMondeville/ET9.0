@@ -25,6 +25,7 @@
 | `Source/Client/` | 客户端各模块（`game`、`login`、`statesync`、`yooassets`、`memorypack`、`excel`、`proto` 等）及对应 `.csproj`；YooAsset / HybridCLR 本身为 Unity 官方包（见 `Packages/manifest.json`） |
 | `Source/Server/` | 服务端：`App`（入口）、`Model`（已合并原 Hotfix）、`Robot`（独立机器人/压测 `ET.Robot.csproj`，复用客户端 `login`/`statesync` 的 Model 源码），以及 `actorlocation`、`aoi`、`login`、`router`、`http`、`netinner`、`recast`、`statesync`、`startconfig`、`watcher` 等模块 |
 | `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`core`、`loader`、`recast`、`mathematics`；工具产物在 `Source/Tools/<tool>/Exe`，**不入库** |
+| `Source/Tests/` | 单元测试（net8.0 + xUnit）：`Infrastructure/` 是服务端 Model 的进程内测试宿主，其余按主题分文件；覆盖范围见 §4.5 |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
 | `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，启动/热更/资源加载）、`GameUI/`（`ET.GameUI`，对象池、LoopScrollRect、RedDog 红点视图）、`ReferenceCollector/`（`ET.ReferenceCollector`） |
@@ -145,6 +146,7 @@ dotnet build Source/Server/App/ET.App.csproj
 ```powershell
 powershell -ExecutionPolicy Bypass -File Source/verify.ps1                 # 编译 + 部署 + 编码检查
 powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Server   # 只编服务端
+powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Tests    # 只跑单元测试
 powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Encoding # 只查编码/换行
 ```
 
@@ -156,6 +158,22 @@ powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Encoding # 只
 4. 改动涉及资源加载时，确认 `Source/Client`、`Assets/Scripts` 内不再出现 `LoadAssetSync` / `WaitForAsyncComplete` 等同步加载调用；
 5. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
 6. 未实机验证的部分要明确说明，不要声称已验证。
+
+### 4.5 单元测试覆盖什么
+
+```powershell
+dotnet test Source/Tests/ET.Tests.csproj
+```
+
+- **覆盖**：`Source/Share/*/Core`（经 `Tools/core` 引用）+ **服务端 Model**（`Source/Share/*/Model` 与 `Source/Server/*/Model`，经 `Server/ET.Model.csproj` 引用）。当前 102 条，约 3 秒。
+  - 主题：配表加载/主键/BSON 往返、协议序列化与协议号/响应映射、实体与对象池生命周期、数值公式、AOI 视野对称性、移动插值、StartConfig 索引。
+  - `Source/Tests/Infrastructure/EtTestHost.cs` 在测试进程内拉起一个 World，等价 `Init.Start()` + `Entry.StartAsync()`（**不开网络、不拉进程拓扑、不写 NLog 文件**）。
+- **不覆盖**：客户端 `ET.Model` / `ET.View`。它们 target `netstandard2.1`、依赖 UnityEngine 参考程序集，且与服务端**程序集同名 `ET.Model`**，无法塞进同一个测试工程；要覆盖需另开 `ET.Tests.Client` 工程并指定 Unity 安装目录。Unity/编辑器行为仍靠 §4.4 + 手动 Play。
+
+写测试时注意两件事（都踩过）：
+
+1. `FiberManager` 会把当前线程的 `SynchronizationContext` 换成 ET 自己的，只有 `Update()` 时才泵。**任何 `await` 之后都不能直接阻塞等待**，要用 `EtTestHost.RunSync/WaitFor`（内部会泵）；初始化过程内部也不能再走 `EnsureInitialized`，否则递归卡死。
+2. ET 的 World/单例是进程级静态状态，测试程序集已用 `[assembly: CollectionBehavior(DisableTestParallelization = true)]` 串行化，不要再开并行或并发初始化第二个 World。
 
 ## 5. 编码与仓库红线
 
