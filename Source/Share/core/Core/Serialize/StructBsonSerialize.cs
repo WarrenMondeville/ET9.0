@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;

@@ -1,4 +1,4 @@
-﻿namespace ET.Client
+namespace ET.Client
 {
     public class PlayerComponent: Entity
     {

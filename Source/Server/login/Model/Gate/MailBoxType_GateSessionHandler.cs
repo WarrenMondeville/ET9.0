@@ -1,4 +1,4 @@
-﻿namespace ET.Server
+namespace ET.Server
 {
     [Invoke(MailBoxType.GateSession)]
     public class MailBoxType_GateSessionHandler: AInvokeHandler<MailBoxInvoker>

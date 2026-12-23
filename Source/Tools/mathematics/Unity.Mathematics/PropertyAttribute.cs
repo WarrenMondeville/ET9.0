@@ -1,4 +1,4 @@
-﻿namespace Unity.Mathematics.UnityEngine
+namespace Unity.Mathematics.UnityEngine
 {
     public class PropertyAttribute
     {

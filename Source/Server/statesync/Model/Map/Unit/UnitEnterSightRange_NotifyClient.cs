@@ -1,4 +1,4 @@
-﻿namespace ET.Server
+namespace ET.Server
 {
     // 进入视野通知
     [Event(SceneType.Map)]

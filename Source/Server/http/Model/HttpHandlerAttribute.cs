@@ -1,4 +1,4 @@
-﻿namespace ET.Server
+namespace ET.Server
 {
     public class HttpHandlerAttribute: BaseAttribute
     {

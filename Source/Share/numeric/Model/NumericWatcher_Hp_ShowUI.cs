@@ -1,4 +1,4 @@
-﻿namespace ET
+namespace ET
 {
 	/// <summary>
 	/// 客户端监视hp数值变化，改变血条值

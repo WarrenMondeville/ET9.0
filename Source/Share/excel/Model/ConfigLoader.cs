@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 #if DOTNET || UNITY_STANDALONE
 using System.Threading.Tasks;

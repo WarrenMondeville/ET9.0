@@ -1,4 +1,4 @@
-﻿namespace ET.Client
+namespace ET.Client
 {
 	[MessageHandler(SceneType.StateSync)]
 	public class M2C_StartSceneChangeHandler : MessageHandler<Scene, M2C_StartSceneChange>

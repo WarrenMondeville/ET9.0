@@ -1,4 +1,4 @@
-function PublishLinux {
+﻿function PublishLinux {
     dotnet publish ET.sln -r linux-x64 --no-self-contained --no-dependencies -c Release
 
     $path = "Publish\linux-x64"

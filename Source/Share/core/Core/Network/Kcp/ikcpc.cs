@@ -1,4 +1,4 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static ET.IQUEUEHEAD;
 using static ET.KCPBASIC;

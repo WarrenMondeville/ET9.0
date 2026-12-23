@@ -1,4 +1,4 @@
-﻿namespace ET
+namespace ET
 {
     public abstract class ATimer<T>: AInvokeHandler<TimerCallback> where T: class
     {

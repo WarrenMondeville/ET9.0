@@ -1,4 +1,4 @@
-﻿namespace ET
+namespace ET
 {
     [Invoke(MailBoxType.UnOrderedMessage)]
     public class MailBoxType_UnOrderedMessageHandler: AInvokeHandler<MailBoxInvoker>
