@@ -26,7 +26,7 @@
 | `Source/Tools/` | 工具与源码生成器：`excel`、`proto`、`core`、`loader`、`recast`、`mathematics`；工具产物在 `Source/Tools/<tool>/Exe`，**不入库** |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
-| `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，加载器与游戏运行时 Loader）、`ReferenceCollector/`（`ET.ReferenceCollector`） |
+| `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，启动/热更/资源加载）、`GameUI/`（`ET.GameUI`，对象池、LoopScrollRect、RedDog 红点视图）、`ReferenceCollector/`（`ET.ReferenceCollector`） |
 | `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
 | `Assets/Res/` | 运行期资源（`loader/`、`excel/`、`game/`、`statesync/`、`demores/`、`yooassets/`）。其中 `Assets/Res/<模块>/Bundles` 是 YooAsset 的**源资源**（预制体/图集，需入库），只有 `Assets/Res/loader/Bundles` 是构建产物（不入库） |
 | `Assets/Resources/` | Unity 特殊目录（`Resources.Load`）：`GlobalConfig.asset`。注意与 `Assets/Res/` 是两个不同目录 |
@@ -56,7 +56,7 @@
 
 ### 3.2 程序集划分
 
-- 客户端热更程序集为 `ET.Model` / `ET.View`，服务端热更程序集为合并后的 `ET.Model`；外部构建的 AOT 公共程序集为 `ET.Core` / `ET.MemoryPack` / `ET.Recast`；`ET.Loader` / `ET.ReferenceCollector` 为 `Assets/Scripts/` 下的 Unity asmdef 程序集；共享代码在 `Source/Share/`。
+- 客户端热更程序集为 `ET.Model` / `ET.View`，服务端热更程序集为合并后的 `ET.Model`；外部构建的 AOT 公共程序集为 `ET.Core` / `ET.MemoryPack` / `ET.Recast`；`ET.Loader` / `ET.GameUI` / `ET.ReferenceCollector` 为 `Assets/Scripts/` 下的 Unity asmdef 程序集（`ET.Loader` 只管启动与资源，`ET.GameUI` 管 UI 运行时组件）；共享代码在 `Source/Share/`。
 - 客户端 `ET.View.csproj` 会构建 `Player` 与 `Editor` 两个变体，并由 `Source/build-client.ps1` 部署：
   - Editor Play：使用 `Assets/Plugins/ET/Editor/` 下的外部 DLL 与 Unity 编译的 `ET.Loader` / `ET.ReferenceCollector`；
   - Player：外部 AOT 程序集进 `Assets/Plugins/ET/Runtime/`，热更程序集以 `.dll.bytes` 进 `Assets/Res/loader/Bundles/Code/`；`ET.Loader` / `ET.ReferenceCollector` 随 Unity asmdef 编译进 Player。

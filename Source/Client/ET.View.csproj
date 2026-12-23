@@ -17,6 +17,10 @@
     <ProjectReference Include="ET.Model.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Reference Include="ET.GameUI">
+      <HintPath>$(RepoRoot)Library\ScriptAssemblies\ET.GameUI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="ET.Loader">
       <HintPath>$(RepoRoot)Library\ScriptAssemblies\ET.Loader.dll</HintPath>
       <Private>false</Private>
