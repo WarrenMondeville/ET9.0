@@ -65,14 +65,12 @@ Assets/Plugins/ET/**/*.pdb.meta
 # 外部 dotnet 构建的工具产物（Source/Tools/<tool>/Exe）：由 Source/build-tools.ps1 或 Unity 菜单按需生成，不入库
 Source/Tools/*/Exe/
 
-# 以下是**需入库的源资源**：Assets/Res/<模块>/Bundles 是 YooAsset 的收集目录，
-# 存放预制体/图集本身（不是 YooAsset 构建产物）。上面 `Bundles` 规则只针对构建输出根目录。
-!Assets/Res/game/Bundles/
-!Assets/Res/game/Bundles.meta
-!Assets/Res/game/Bundles/**
-!Assets/Res/statesync/Bundles/
-!Assets/Res/statesync/Bundles.meta
-!Assets/Res/statesync/Bundles/**
-!Assets/Res/demores/Bundles/
-!Assets/Res/demores/Bundles.meta
-!Assets/Res/demores/Bundles/**
+# Assets/Res 下的 Atlas / UI / Unit / Scenes / excel 是源资源，需入库；
+# 上面的 `Bundles` 规则只针对 YooAsset 的构建产物根目录（仓库根 Bundles/、Assets/StreamingAssets/Bundles/）。
+#
+# Assets/Res/{Code,AotDlls} 是**构建产物**，与以前 Assets/Res/loader/Bundles/{Code,AotDlls} 同性质：
+#   Code    <- Source/build-client.ps1 生成（热更程序集 ET.Model/ET.View 的 dll/pdb .bytes）
+#   AotDlls <- Unity 菜单 ET/HybridCLR/CopyAotDlls 生成（补充元数据 AOT dll .bytes）
+# 新克隆 / 清理后为空，需要先跑脚本再打包，因此不入库。
+Assets/Res/Code/
+Assets/Res/AotDlls/

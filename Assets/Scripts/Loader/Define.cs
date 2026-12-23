@@ -5,7 +5,7 @@ namespace ET
         /// <summary>
         /// 编辑器下加载热更dll的目录
         /// </summary>
-        public const string CodeDir = "Assets/Res/loader/Bundles/Code";
+        public const string CodeDir = "Assets/Res/Code";
 
         /// <summary>
         /// VS或Rider工程生成dll的所在目录, 使用HybridCLR打包时需要使用

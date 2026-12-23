@@ -29,7 +29,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/Res/loader/Bundles/AotDlls
+      - CollectPath: Assets/Res/AotDlls
         CollectorGUID: 
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -42,7 +42,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/Res/loader/Bundles/Code
+      - CollectPath: Assets/Res/Code
         CollectorGUID: 
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -68,7 +68,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/Res/demores/Scenes
+      - CollectPath: Assets/Res/Scenes
         CollectorGUID: e528ff0fe84cd9a4587b007cc977279a
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -81,7 +81,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/Res/demores/Bundles/Unit
+      - CollectPath: Assets/Res/Unit
         CollectorGUID: 
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -94,7 +94,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/Res/game/Bundles/UI
+      - CollectPath: Assets/Res/UI
         CollectorGUID: 
         CollectorType: 0
         AddressRuleName: AddressByFileName
@@ -107,7 +107,7 @@ MonoBehaviour:
       AssetTags: 
       ActiveRuleName: EnableGroup
       Collectors:
-      - CollectPath: Assets/Res/game/Bundles/Atlas
+      - CollectPath: Assets/Res/Atlas
         CollectorGUID: 
         CollectorType: 0
         AddressRuleName: AddressByFileName

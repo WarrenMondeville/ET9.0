@@ -392,7 +392,7 @@ namespace ET.Client
                 return;
             }
             this.LoadingWindows.Add(baseWindow.WindowID);
-            string location = $"Assets/Res/game/Bundles/UI/Dlg/{value}.prefab";
+            string location = $"Assets/Res/UI/Dlg/{value}.prefab";
             if (!this.AssetHandles.TryGetValue(location, out HandleBase handle))
             {
                 handle = YooAssets.LoadAssetAsync<GameObject>(location);

@@ -200,14 +200,14 @@ namespace ET
             string[] itemDirs = { "Item", "Common", "Dlg" };
             foreach (string dir in itemDirs)
             {
-                string location = $"Assets/Res/game/Bundles/UI/{dir}/{assetName}.prefab";
+                string location = $"Assets/Res/UI/{dir}/{assetName}.prefab";
                 if (YooAssets.CheckLocationValid(location))
                 {
                     return location;
                 }
             }
 
-            return $"Assets/Res/game/Bundles/UI/Item/{assetName}.prefab";
+            return $"Assets/Res/UI/Item/{assetName}.prefab";
         }
     }
 }

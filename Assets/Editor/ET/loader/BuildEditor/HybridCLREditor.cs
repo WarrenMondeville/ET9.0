@@ -12,7 +12,7 @@ namespace ET
     {
         /// <summary>
         /// Copy stripped AOT dlls listed in the generated AOTGenericReferences.PatchedAOTAssemblyList
-        /// into the YooAsset AotDlls folder consumed by CodeLoader (Assets/Res/loader/Bundles/AotDlls).
+        /// into the YooAsset AotDlls folder consumed by CodeLoader (Assets/Res/AotDlls).
         /// </summary>
         [MenuItem("ET/HybridCLR/CopyAotDlls")]
         public static void CopyAotDll()
@@ -25,7 +25,7 @@ namespace ET
             }
 
             List<string> aotDlls = GetPatchedAOTAssemblyList();
-            const string toDir = "Assets/Res/loader/Bundles/AotDlls";
+            const string toDir = "Assets/Res/AotDlls";
             if (Directory.Exists(toDir))
             {
                 Directory.Delete(toDir, true);

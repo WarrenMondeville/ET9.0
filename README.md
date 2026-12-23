@@ -14,5 +14,5 @@
 其它入口：
 
 - 仓库根 [Agent.md](Agent.md)：面向 AI Agent / 协作者的工程指南（结构、构建、红线、提交约定）。
-- 游戏内配置资产：`Assets/Resources/GlobalConfig.asset`（运行期 `Resources.Load`）、`Assets/Res/yooassets/Resources/YooConfig.asset`、`Assets/Settings/AssetBundleCollectorSetting.asset`（YooAsset 收集器）、`ProjectSettings/HybridCLRSettings.asset`。
+- 游戏内配置资产（均在 `Assets/Resources/`，运行期 `Resources.Load`）：`GlobalConfig.asset`、`YooConfig.asset`、`YooAssetSettings.asset`；另有 `Assets/Settings/AssetBundleCollectorSetting.asset`（YooAsset 收集器）、`ProjectSettings/HybridCLRSettings.asset`。
 - 启服脚本：[Source/StartServer.ps1](Source/StartServer.ps1)；客户端构建部署脚本：[Source/build-client.ps1](Source/build-client.ps1)；工具构建：[Source/build-tools.ps1](Source/build-tools.ps1)；一键自检：[Source/verify.ps1](Source/verify.ps1)。

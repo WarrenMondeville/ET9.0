@@ -46,7 +46,7 @@ namespace ET
         private void OnEnable()
         {
             globalConfig = AssetDatabase.LoadAssetAtPath<GlobalConfig>("Assets/Resources/GlobalConfig.asset");
-            yooConfig = AssetDatabase.LoadAssetAtPath<YooConfig>("Assets/Res/yooassets/Resources/YooConfig.asset");
+            yooConfig = AssetDatabase.LoadAssetAtPath<YooConfig>("Assets/Resources/YooConfig.asset");
 
 #if UNITY_ANDROID
             activePlatform = PlatformType.Android;

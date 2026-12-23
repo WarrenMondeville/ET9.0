@@ -15,7 +15,7 @@ $clientDir = Join-Path $sourceRoot "Client"
 $pluginRoot = Join-Path $repoRoot "Assets\Plugins\ET"
 $editorDir = Join-Path $pluginRoot "Editor"
 $runtimeDir = Join-Path $pluginRoot "Runtime"
-$codeDir = Join-Path $repoRoot "Assets\Res\loader\Bundles\Code"
+$codeDir = Join-Path $repoRoot "Assets\Res\Code"
 $env:DOTNET_CLI_UI_LANGUAGE = "en"
 
 function Resolve-UnityManagedDir {

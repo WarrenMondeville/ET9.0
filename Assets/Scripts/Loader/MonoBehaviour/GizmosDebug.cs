@@ -5,7 +5,7 @@ namespace ET
 {
     /// <summary>
     /// 寻路调试可视化：把 Path 里的点连成线画在 Scene 视图。
-    /// demores/Scenes/Map1、Map2 里的 World 节点挂着它（guid 必须保持不变，否则场景会变成 Missing Script）。
+    /// Res/Scenes/Map1、Map2 里的 World 节点挂着它（guid 必须保持不变，否则场景会变成 Missing Script）。
     /// </summary>
     public class GizmosDebug: MonoBehaviour
     {

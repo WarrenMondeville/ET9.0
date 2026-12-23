@@ -13,7 +13,7 @@ namespace ET
     public static class BuildHelper
     {
         private const string relativeDirPrefix = "./Release";
-        private const string yooConfigPath = "Assets/Res/yooassets/Resources/YooConfig.asset";
+        private const string yooConfigPath = "Assets/Resources/YooConfig.asset";
         private const string yooPackageName = "DefaultPackage";
 
         public static string BuildFolder = "./Release/{0}/StreamingAssets/";
@@ -120,7 +120,7 @@ namespace ET
                 }
                 Debug.Log($"build player, yoo PlayMode: {yooConfig.EPlayMode}, development: {development}");
 
-                string[] levels = { "Assets/Res/loader/Scenes/Init.unity" };
+                string[] levels = { "Assets/Res/Scenes/Init.unity" };
                 UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(levels, $"{relativeDirPrefix}/{exeName}", buildTarget, buildOptions);
                 if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
                 {

@@ -22,10 +22,10 @@ namespace ET
         {
             if (!Define.IsEditor)
             {
-                this.dlls = await ResourcesComponent.Instance.LoadAllAssetsAsync<TextAsset>($"Assets/Res/loader/Bundles/Code/ET.Model.dll.bytes");
+                this.dlls = await ResourcesComponent.Instance.LoadAllAssetsAsync<TextAsset>($"Assets/Res/Code/ET.Model.dll.bytes");
                 if (Define.EnableIL2CPP)
                 {
-                    this.aotDlls = await ResourcesComponent.Instance.LoadAllAssetsAsync<TextAsset>($"Assets/Res/loader/Bundles/AotDlls/mscorlib.dll.bytes");
+                    this.aotDlls = await ResourcesComponent.Instance.LoadAllAssetsAsync<TextAsset>($"Assets/Res/AotDlls/mscorlib.dll.bytes");
                 }
             }
         }

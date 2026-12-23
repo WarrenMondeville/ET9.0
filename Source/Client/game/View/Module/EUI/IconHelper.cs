@@ -10,8 +10,17 @@ namespace ET.Client
     {
         private static string GetAtlasLocation(string atlasName)
         {
+            // 图集文件名的实际大小写和目录名不一定一致（Icons/Icons.spriteatlas、Common/common.spriteatlas，
+            // 文件名必须与图集内部 m_Name 一致否则 Unity 报警），所以按"原样 → 全小写"两种写法探测。
+            // 不能只写全小写：打包后 YooAsset 的 location 表是大小写敏感的（Dictionary 默认序数比较），
+            // 编辑器下 Windows 文件系统不敏感所以看不出问题，真机上会取不到图集。
+            string exact = $"Assets/Res/Atlas/{atlasName}/{atlasName}.spriteatlas";
+            if (YooAssets.CheckLocationValid(exact))
+            {
+                return exact;
+            }
             string lower = atlasName.ToLower();
-            return $"Assets/Res/game/Bundles/Atlas/{atlasName}/{lower}.spriteatlas";
+            return $"Assets/Res/Atlas/{atlasName}/{lower}.spriteatlas";
         }
 
         private static async ETTask<SpriteAtlas> GetAtlasAsync(string atlasName)

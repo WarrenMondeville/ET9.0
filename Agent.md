@@ -29,10 +29,10 @@
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
 | `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，启动/热更/资源加载）、`GameUI/`（`ET.GameUI`，对象池、LoopScrollRect、RedDog 红点视图）、`ReferenceCollector/`（`ET.ReferenceCollector`） |
 | `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
-| `Assets/Res/` | 运行期资源（`loader/`、`excel/`、`game/`、`statesync/`、`demores/`、`yooassets/`）。其中 `Assets/Res/<模块>/Bundles` 是 YooAsset 的**源资源**（预制体/图集，需入库），只有 `Assets/Res/loader/Bundles` 是构建产物（不入库） |
+| `Assets/Res/` | 运行期资源，按类型平铺：`UI/`（`Dlg/`、`Common/`、`Item/` 预制体）、`Atlas/`（图集）、`Unit/`（单位预制体与骨架）、`Scenes/`（`Init.unity` 及 `Map1/Map2`）、`excel/`（配置表）、`AotDlls/`、`Code/`。**其中 `AotDlls/` 与 `Code/` 是构建产物（不入库）**，其余均为 YooAsset 源资源（需入库） |
 | `Assets/Resources/` | Unity 特殊目录（`Resources.Load`）：`GlobalConfig.asset`。注意与 `Assets/Res/` 是两个不同目录 |
 | `Assets/Settings/` | 项目级 ScriptableObject 设置：`AssetBundleCollectorSetting.asset`（YooAsset 收集器）、URP 资产 |
-| `Assets/Res/loader/Scenes/Init.unity` | 启动场景 |
+| `Assets/Res/Scenes/Init.unity` | 启动场景 |
 | `Assets/HybridCLR/` | HybridCLR 生成文件（`Generate/link.xml`、`Generate/AOTGenericReferences.cs`，不入库） |
 | `Book/` | 项目文档（`1.1运行指南.md` 已按当前工程更新，`8.x` 已改写为模块/依赖/升级说明，其余为 ET 框架概念文档） |
 | `Bin/` | 服务端构建输出（不入库） |
@@ -60,7 +60,7 @@
 - 客户端热更程序集为 `ET.Model` / `ET.View`，服务端热更程序集为合并后的 `ET.Model`；外部构建的 AOT 公共程序集为 `ET.Core` / `ET.MemoryPack` / `ET.Recast`；`ET.Loader` / `ET.GameUI` / `ET.ReferenceCollector` 为 `Assets/Scripts/` 下的 Unity asmdef 程序集（`ET.Loader` 只管启动与资源，`ET.GameUI` 管 UI 运行时组件）；共享代码在 `Source/Share/`。
 - 客户端 `ET.View.csproj` 会构建 `Player` 与 `Editor` 两个变体，并由 `Source/build-client.ps1` 部署：
   - Editor Play：使用 `Assets/Plugins/ET/Editor/` 下的外部 DLL 与 Unity 编译的 `ET.Loader` / `ET.ReferenceCollector`；
-  - Player：外部 AOT 程序集进 `Assets/Plugins/ET/Runtime/`，热更程序集以 `.dll.bytes` 进 `Assets/Res/loader/Bundles/Code/`；`ET.Loader` / `ET.ReferenceCollector` 随 Unity asmdef 编译进 Player。
+  - Player：外部 AOT 程序集进 `Assets/Plugins/ET/Runtime/`，热更程序集以 `.dll.bytes` 进 `Assets/Res/Code/`；`ET.Loader` / `ET.GameUI` / `ET.ReferenceCollector` 随 Unity asmdef 编译进 Player。
 - **改完 `Source/` 下客户端 C# 代码后必须重新构建并部署 DLL**（见第 4 节），否则 Unity 中运行的是旧程序集；改 `Assets/Scripts/` 下 asmdef 代码由 Unity 自动重新编译。
 - **外部编译依赖 Unity 先编译一次**：`ET.Model` / `ET.View` 通过 `<Reference HintPath="Library\ScriptAssemblies\ET.Loader.dll">` 引用 asmdef 产物。改了 `Assets/Scripts/**` 或编辑器 asmdef 代码后，必须让 Unity 重新编译（切回 Unity 触发刷新 / `Assets > Refresh`）再跑 `dotnet build`，否则会拿着旧 DLL 报“未包含某某方法”。
 - 新增模块目录时确认对应 `.csproj` 的 `<Compile Include="..." />` 通配规则能匹配到，否则不会被编译。
@@ -68,7 +68,7 @@
 ### 3.3 UI
 
 - UI 框架（EUI）在 `Source/Client/game/View/Module/EUI/`：`UIComponent`、`UIEventComponent`、`UIBaseWindow`、`EUIHelper`、`IconHelper`、`UIPathComponent`、`WindowId` 等。
-- 业务 UI 在 `Source/Client/game/View/Demo/UI/<界面名>/`（`DlgLogin`、`DlgMain`、`DlgBag` 等），对应的预制体在 `Assets/Res/game/Bundles/UI/`（`Dlg/`、`Common/`、`Item/`）。
+- 业务 UI 在 `Source/Client/game/View/Demo/UI/<界面名>/`（`DlgLogin`、`DlgMain`、`DlgBag` 等），对应的预制体在 `Assets/Res/UI/`（`Dlg/`、`Common/`、`Item/`）。
 - UI 通过 `WindowID` 打开：`UIComponent.ShowWindowAsync(WindowID.WindowID_XXX)`；事件处理用 `[AUIEvent(WindowID.WindowID_XXX)]` 特性挂接。
 - 运行期全局配置：`Assets/Resources/GlobalConfig.asset`（`Resources.Load("GlobalConfig")`；当前 `CodeMode: 1`、`SceneName: StateSync`、`Address: 127.0.0.1:10101`）。切换客户端/服务端一体模式或场景时检查该文件。
 
@@ -108,8 +108,8 @@ powershell -ExecutionPolicy Bypass -File Source/build-client.ps1 `
 
 - 默认 `UnityManagedDir` 即上面的路径；本机 Unity 安装位置不同时必须显式传参。
 - `UnityManagedDir` 现在可以不传：脚本按 `ProjectSettings/ProjectVersion.txt` + Hub 常见安装位置自动探测，也支持环境变量 `UNITY_MANAGED_DIR`。
-- 可选参数：`-CodeVariant Player|Editor`（默认 `Player`，决定写入 `Assets/Res/loader/Bundles/Code/*.dll.bytes` 的热更程序集变体）、`-SkipBuild`（跳过编译，只做部署）。
-- 脚本会先分别以 `Variant=Player` / `Variant=Editor` 构建 `Source/Client/ET.View.csproj`，再把外部 AOT 与热更 DLL 部署到 `Assets/Plugins/ET/{Editor,Runtime}` 与 `Assets/Res/loader/Bundles/Code/`；`ET.Loader` / `ET.ReferenceCollector` 由 Unity asmdef 编译到 `Library/ScriptAssemblies/`，客户端工程通过该目录引用。
+- 可选参数：`-CodeVariant Player|Editor`（默认 `Player`，决定写入 `Assets/Res/Code/*.dll.bytes` 的热更程序集变体）、`-SkipBuild`（跳过编译，只做部署）。
+- 脚本会先分别以 `Variant=Player` / `Variant=Editor` 构建 `Source/Client/ET.View.csproj`，再把外部 AOT 与热更 DLL 部署到 `Assets/Plugins/ET/{Editor,Runtime}` 与 `Assets/Res/Code/`；`ET.Loader` / `ET.GameUI` / `ET.ReferenceCollector` 由 Unity asmdef 编译到 `Library/ScriptAssemblies/`，客户端工程通过该目录引用。
 - 也可单独构建工程：`dotnet build Source/Client/ET.View.csproj -v m`。
 - 编译成功的判据：输出 0 错误；并确认部署后的 DLL 时间戳晚于对应源文件。
 

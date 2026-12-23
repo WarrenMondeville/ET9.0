@@ -4,7 +4,7 @@ namespace ET.Client
     /// UI 窗口 ID。
     /// 约定（改动时必须三处同步，编译器不会检查）：
     ///   1) 枚举值 WindowID_Xxx
-    ///   2) 预制体 Assets/Res/game/Bundles/UI/Dlg/DlgXxx.prefab（由 UIPathComponent + UIComponent 拼路径）
+    ///   2) 预制体 Assets/Res/UI/Dlg/DlgXxx.prefab（由 UIPathComponent + UIComponent 拼路径）
     ///   3) 事件处理类 [AUIEvent(WindowID.WindowID_Xxx)]
     /// 缺预制体会在打开时 Log.Error("UI prefab load failed")；
     /// 缺事件处理类会退化到 NullAUIEventHandler（只打告警，不再抛 NRE）。
