@@ -2,7 +2,6 @@
 .vs/
 .idea/
 .vscode/
-_ReSharper.CSharp/
 
 #svn
 */.svn/

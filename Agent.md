@@ -112,6 +112,7 @@ dotnet build Source/Server/App/ET.App.csproj
 - 按运行指南，服务端进程的工作目录应是仓库根目录（不是 `Bin/`），示例：`dotnet Bin/ET.App.dll --Console=1`。
 - 启服脚本：`powershell -ExecutionPolicy Bypass -File Source/StartServer.ps1`（默认 `--SceneName=StateSync --Process=1 --StartConfig=StartConfig/Localhost --Console=1`；可选 `-Build`、`-StartConfig`、`-Process`、`-Develop`、`-LogLevel`、`-Console`、`-Watcher`、`-WithMongo`）。
 - 一键打包：Unity 菜单 `ET/Loader/Build Tool → BuildPackage`（`BuildHelper.Build` 会依次执行 HybridCLR `Generate/All`、`CopyAotDlls`、YooAsset SBP 打包、`BuildPlayer` 到 `Release/ET.exe`；详见 `Book/1.1运行指南.md` 第 6 节）。打包前先用 `Source/build-client.ps1` 部署最新热更/AOT DLL，且目标平台需与 Unity 当前 activeBuildTarget 一致。
+-   增加ai机器人，服务端独立启动，在控制台输入 CreateRobot --Num=10 创建10个机器
 
 ### 4.4 变更后自检
 
