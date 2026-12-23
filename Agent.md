@@ -15,6 +15,7 @@
   - UGUI（`com.unity.ugui 2.0.0`）、URP 17.0.3。
 - **语言**：客户端 C# 11（`Directory.Build.props`），服务端工程 C# 12。
 - **重要约定**：`Directory.Build.props` 中 `TreatWarningsAsErrors=true`，出现编译警告即视为失败。
+- **SDK 固定**：根 `global.json` 把 SDK 固定为 **8.0.x（`rollForward: latestFeature`）**。不要改成 `latestMajor`：那会解析到 .NET 10 SDK，而 .NET 10 要求 MSBuild 18，VS 2022（MSBuild 17.x）会报 `MSB4236 找不到指定的 SDK "Microsoft.NET.Sdk"`。`dotnet` CLI 不受影响，所以这个坑只在用 VS 打开 `Source/ET.sln` 时暴露。
 
 ## 2. 目录结构
 
