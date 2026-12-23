@@ -13,10 +13,18 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="ET.Core.csproj" />
-    <ProjectReference Include="ET.Loader.csproj" />
     <ProjectReference Include="ET.MemoryPack.csproj" />
     <ProjectReference Include="ET.Model.csproj" />
-    <ProjectReference Include="ET.ReferenceCollector.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="ET.Loader">
+      <HintPath>$(RepoRoot)Library\ScriptAssemblies\ET.Loader.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ET.ReferenceCollector">
+      <HintPath>$(RepoRoot)Library\ScriptAssemblies\ET.ReferenceCollector.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="DOTween">

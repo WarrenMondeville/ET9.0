@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 181008884, guid: a9f5f87a22099604482122cbb36570f8, type: 3}
+  m_Script: {fileID: 11500000, guid: 7181e112c9d645dfa7d0c87ee3088c7d, type: 3}
   m_Name: YooConfig
   m_EditorClassIdentifier: 
   EPlayMode: 2

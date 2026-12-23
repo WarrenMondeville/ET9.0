@@ -19,7 +19,8 @@ $env:DOTNET_CLI_UI_LANGUAGE = "en"
 
 $hotfixNames = @("ET.Model", "ET.View")
 $obsoleteNames = @("ET.Hotfix", "ET.ModelView", "ET.HotfixView")
-$aotNames = @("ET.Core", "ET.Loader", "ET.MemoryPack", "ET.Recast", "ET.ReferenceCollector")
+$aotNames = @("ET.Core", "ET.MemoryPack", "ET.Recast")
+$unityAssemblyNames = @("ET.Loader", "ET.ReferenceCollector")
 
 New-Item -ItemType Directory -Path $codeDir -Force | Out-Null
 if (-not $HotfixOnly) {
@@ -29,6 +30,15 @@ if (-not $HotfixOnly) {
         foreach ($file in @("$name.dll", "$name.pdb", "$name.dll.meta", "$name.pdb.meta")) {
             $path = Join-Path $editorDir $file
             if (Test-Path $path) { Remove-Item $path -Force }
+        }
+    }
+    # ET.Loader / ET.ReferenceCollector are now Unity asmdef assemblies; drop stale deployed DLLs.
+    foreach ($name in $unityAssemblyNames) {
+        foreach ($dir in @($editorDir, $runtimeDir)) {
+            foreach ($file in @("$name.dll", "$name.pdb", "$name.dll.meta", "$name.pdb.meta")) {
+                $path = Join-Path $dir $file
+                if (Test-Path $path) { Remove-Item $path -Force }
+            }
         }
     }
 }

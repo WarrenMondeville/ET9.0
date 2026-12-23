@@ -28,6 +28,9 @@
         <Compile Include="$(MSBuildThisFileDirectory)..\..\Share\*\Loader\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
+        <Compile Include="$(MSBuildThisFileDirectory)..\..\..\Assets\Scripts\Loader\HttpClientHelper.cs">
+            <Link>HttpClientHelper.cs</Link>
+        </Compile>
 
         <Compile Include="$(MSBuildThisFileDirectory)..\..\Server\*\Loader\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>

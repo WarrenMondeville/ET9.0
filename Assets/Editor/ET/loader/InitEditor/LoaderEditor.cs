@@ -1,4 +1,4 @@
-﻿using UnityEditor;
+using UnityEditor;
 
 namespace ET
 {
@@ -15,8 +15,7 @@ namespace ET
             
             LinkSlnHelper.Run();
             
-            // 刷新4个程序集的asmdef引用
-            ScriptsReferencesHelper.Run();
+            // 旧 Package 布局的 asmdef 引用刷新已移除（ScriptsReferencesHelper 已删除）
             
             CodeModeChangeHelper.ChangeToCodeMode("ClientServer");
             

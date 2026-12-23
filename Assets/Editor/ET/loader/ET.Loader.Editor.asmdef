@@ -7,7 +7,6 @@
         "YooAsset.Editor",
         "ET.Core.Editor",
         "ET.Loader",
-        "ET.Init.Editor",
         "HybridCLR.Editor"
     ],
     "includePlatforms": [
