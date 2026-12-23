@@ -20,4 +20,10 @@
 - 只做最小必要修改；不整文件重写、不顺手格式化无关代码、不回滚他人未提交改动。
 - 阶段性本地提交（`git add <具体文件>` + `git commit`），不擅自 `git push`。
 
+三个最容易踩的坑（细节见 Agent.md §3.2 / §3.4 / §4.1）：
+
+1. **新增 `.cs` 必须落在 `*/Model/` 或 `*/View/` 下**，否则不进任何程序集，也不报错。
+2. **`Assets/Plugins/ET/` 不入库**：首次克隆要先跑 `Source/build-client.ps1`，再开 Unity，否则满屏 `CS0246 找不到 ET.Core`。
+3. **同名文件在 Client / Server 各有一份**（生成的配置/协议代码 15 个完全一致；`game/Model/Demo/` 下 5 个是两端各自实现）。动之前先看清在哪一侧。
+
 > 本文件只做指路，避免不同 AI 工具默认找的 `AGENTS.md` / `CLAUDE.md` 找不到内容。
