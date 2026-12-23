@@ -31,7 +31,7 @@
         </Compile>
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\Model\ET.Model.csproj" />
+        <ProjectReference Include="..\ET.Model.csproj" />
     </ItemGroup>
     <ItemGroup>
         <CompilerVisibleProperty Include="DotNetAssembly" />

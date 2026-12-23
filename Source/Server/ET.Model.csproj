@@ -7,11 +7,13 @@
     </PropertyGroup>
     <PropertyGroup>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <!-- 本工程位于 Source/Server/ 下，必须关掉 SDK 的隐式 **/*.cs 收集，否则与下面的显式 Include 重复（NETSDK1022） -->
+        <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
         <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
         <DefineConstants>DOTNET</DefineConstants>
-        <OutputPath>$(MSBuildThisFileDirectory)..\..\..\Bin</OutputPath>
+        <OutputPath>$(MSBuildThisFileDirectory)..\..\Bin</OutputPath>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Optimize>false</Optimize>
@@ -19,7 +21,7 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
         <DefineConstants>DOTNET</DefineConstants>
-        <OutputPath>$(MSBuildThisFileDirectory)..\..\..\Bin</OutputPath>
+        <OutputPath>$(MSBuildThisFileDirectory)..\..\Bin</OutputPath>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Optimize>true</Optimize>
@@ -29,16 +31,16 @@
         <PreserveCompilationContext>true</PreserveCompilationContext>
     </PropertyGroup>
     <ItemGroup>
-        <Compile Include="..\..\Share\*\Model\**\*.cs">
+        <Compile Include="..\Share\*\Model\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
-        <Compile Include="..\..\Server\*\Model\**\*.cs" Exclude="..\..\Server\Robot\Model\**\*.cs">
+        <Compile Include="*\Model\**\*.cs" Exclude="Robot\Model\**\*.cs">
             <Link>%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
     </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\Tools\loader\ET.Loader.csproj" />
-        <ProjectReference Include="..\..\Tools\mathematics\ET.Mathematics.csproj" />
-        <ProjectReference Include="..\..\Tools\recast\ET.Recast.csproj" />
+        <ProjectReference Include="..\Tools\loader\ET.Loader.csproj" />
+        <ProjectReference Include="..\Tools\mathematics\ET.Mathematics.csproj" />
+        <ProjectReference Include="..\Tools\recast\ET.Recast.csproj" />
     </ItemGroup>
 </Project>

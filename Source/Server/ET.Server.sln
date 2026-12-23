@@ -1,4 +1,4 @@
-
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -9,7 +9,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ET.App", "App\ET.App.csproj
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Model", "Model", "{62B8A37E-7066-D91A-6443-87D4E6CE63FE}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ET.Model", "Model\ET.Model.csproj", "{2642FA12-657A-4FFE-9FFE-1E76F1A795A3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ET.Model", "ET.Model.csproj", "{2642FA12-657A-4FFE-9FFE-1E76F1A795A3}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ET.Loader", "..\Tools\loader\ET.Loader.csproj", "{3A13E27E-BB97-4793-9B4C-5B7778C34E9D}"
 EndProject
