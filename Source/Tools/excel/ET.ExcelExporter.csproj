@@ -49,6 +49,12 @@
     </ItemGroup>
     
     <ItemGroup>
+      <Compile Remove="Exe\**" />
+      <EmbeddedResource Remove="Exe\**" />
+      <None Remove="Exe\**" />
+    </ItemGroup>
+    
+    <ItemGroup>
       <ProjectReference Include="..\core\ET.Core.csproj" />
     </ItemGroup>
 

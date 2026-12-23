@@ -27,6 +27,12 @@
       <DefineConstants>DOTNET</DefineConstants>
       <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     </PropertyGroup>
+
+    <ItemGroup>
+      <Compile Remove="Exe\**" />
+      <EmbeddedResource Remove="Exe\**" />
+      <None Remove="Exe\**" />
+    </ItemGroup>
     
     <ItemGroup>
       <None Update="Template.txt">
