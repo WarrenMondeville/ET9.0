@@ -36,14 +36,18 @@ namespace ET.Client
             }
         }
 
+        /// <summary>
+        /// 取窗口的事件处理器。未注册时返回空实现并记录告警，调用方可以无条件解引用
+        /// （直接返回 null 会在 RealShowWindow 等 7 处调用点触发 NullReferenceException）。
+        /// </summary>
         public IAUIEventHandler GetUIEventHandler(WindowID windowID)
         {
             if (this.UIEventHandlers.TryGetValue(windowID, out IAUIEventHandler handler))
             {
                 return handler;
             }
-            Log.Error($"windowId : {windowID} is not have any uiEvent");
-            return null;
+            Log.Warning($"windowId : {windowID} is not have any uiEvent, use empty handler");
+            return NullAUIEventHandler.Instance;
         }
 
         public void SetUIClicked(bool isClicked)
