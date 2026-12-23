@@ -25,8 +25,8 @@ HybridCLRData
 #Unity/Assets
 Assets/Bundles/Code/*
 Assets/Bundles/AotDlls/*
-Assets/StreamingAssets/
-Assets/StreamingAssets.meta
+Assets/StreamingAssets/Bundles/
+Assets/StreamingAssets/Bundles.meta
 
 #其他
 .objs/

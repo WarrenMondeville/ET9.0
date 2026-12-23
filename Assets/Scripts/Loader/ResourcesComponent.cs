@@ -122,25 +122,24 @@ namespace ET
             List<string> urls = new List<string>();
             if (!string.IsNullOrWhiteSpace(url1))
             {
-                urls.Add(url1.Trim());
+                string versionUrl = $"{GetPackageRootURL(url1.Trim(), packageName)}/version.txt";
+                urls.Add(versionUrl);
             }
 
             if (!string.IsNullOrWhiteSpace(url2))
             {
-                string fallbackUrl = url2.Trim();
-                if (!urls.Contains(fallbackUrl))
-                {
-                    urls.Add(fallbackUrl);
-                }
+                string versionUrl = $"{GetPackageRootURL(url2.Trim(), packageName)}/version.txt";
+                urls.Add(versionUrl);
             }
+
+            urls.Add($"{Application.streamingAssetsPath}/version.txt" );
 
             List<string> errors = new List<string>();
             foreach (string url in urls)
             {
-                string versionUrl = $"{GetPackageRootURL(url, packageName)}/version.txt";
                 try
                 {
-                    using UnityWebRequest request = UnityWebRequest.Get(versionUrl);
+                    using UnityWebRequest request = UnityWebRequest.Get(url);
                     request.timeout = 10;
                     await request.SendWebRequest();
                     if (request.result != UnityWebRequest.Result.Success)
@@ -154,12 +153,12 @@ namespace ET
                         throw new Exception($"invalid version content: [{version}]");
                     }
 
-                    Log.Info($"GetVerion success: url={versionUrl}, version={version}");
+                    Log.Info($"GetVerion success: url={url}, version={version}");
                     return version;
                 }
                 catch (Exception e)
                 {
-                    string error = $"url={versionUrl}, error={e.Message}";
+                    string error = $"url={url}, error={e.Message}";
                     errors.Add(error);
                     Log.Warning($"GetVerion fail: {error}");
                 }
