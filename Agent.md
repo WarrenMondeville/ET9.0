@@ -28,7 +28,7 @@
 | `Source/Tests/` | 单元测试（net8.0 + xUnit）：`Infrastructure/` 是服务端 Model 的进程内测试宿主，其余按主题分文件；覆盖范围见 §4.5 |
 | `Source/Cfg/` | 配置源文件：`Excel/`（xlsx 源表）、`Proto/`（.proto）、`Config/`（Recast 等） |
 | `Assets/Editor/ET/` | Unity 编辑器扩展（ET 菜单、Excel/Proto/HybridCLR/YooAsset 等工具） |
-| `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，启动/热更/资源加载）、`GameUI/`（`ET.GameUI`，对象池、LoopScrollRect、RedDog 红点视图）、`ReferenceCollector/`（`ET.ReferenceCollector`） |
+| `Assets/Scripts/` | Unity 原生 asmdef 脚本程序集：`Loader/`（`ET.Loader`，启动/热更/资源加载）、`GameUI/`（`ET.GameUI`，对象池、LoopScrollRect、RedDog 红点视图）、`ReferenceCollector/`（`ET.ReferenceCollector`）、`Tests/`（`ET.Tests.Client.EditMode`，客户端 ET.Model/ET.View 的 Unity Test Framework 测试，见 §4.5） |
 | `Assets/Plugins/ET/` | 由构建脚本部署的运行时/编辑器程序集（`Editor/`、`Runtime/`） |
 | `Assets/Res/` | 运行期资源，按类型平铺：`UI/`（`Dlg/`、`Common/`、`Item/` 预制体）、`Atlas/`（图集）、`Unit/`（单位预制体与骨架）、`Scenes/`（`Init.unity` 及 `Map1/Map2`）、`excel/`（配置表）、`AotDlls/`、`Code/`。**其中 `AotDlls/` 与 `Code/` 是构建产物（不入库）**，其余均为 YooAsset 源资源（需入库） |
 | `Assets/Resources/` | Unity 特殊目录（`Resources.Load`）：`GlobalConfig.asset`。注意与 `Assets/Res/` 是两个不同目录 |
@@ -156,10 +156,15 @@ powershell -ExecutionPolicy Bypass -File Source/verify.ps1 -Scope Encoding # 只
 2. 如改了 `Source/` 客户端代码，重新执行 `Source/build-client.ps1` 完成部署；如改了 `Assets/Scripts/**` 或编辑器 asmdef 代码，先让 Unity 编译一次；
 3. 如改了配置/协议，确认通过工具重新生成且生成物同步更新；
 4. 改动涉及资源加载时，确认 `Source/Client`、`Assets/Scripts` 内不再出现 `LoadAssetSync` / `WaitForAsyncComplete` 等同步加载调用；
-5. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
-6. 未实机验证的部分要明确说明，不要声称已验证。
+5. 改了客户端 `Source/Client/**`（ET.Model / ET.View）时，先 `Source/build-client.ps1` 部署 DLL，再跑客户端单元测试：`Source/run-client-tests.ps1`（需先关闭 Unity 编辑器，见 §4.5）；
+6. 用 `git status --short -- <改动路径>` 核对改动范围，只包含本次变更、无乱码；
+7. 未实机验证的部分要明确说明，不要声称已验证。
 
 ### 4.5 单元测试覆盖什么
+
+两套互不重叠的测试：**A. 服务端 / 共享核心**（dotnet + xUnit，不需要 Unity）与 **B. 客户端 ET.Model + ET.View**（Unity Test Framework，EditMode）。
+
+#### A. 服务端 / 共享核心
 
 ```powershell
 dotnet test Source/Tests/ET.Tests.csproj
@@ -168,12 +173,31 @@ dotnet test Source/Tests/ET.Tests.csproj
 - **覆盖**：`Source/Share/*/Core`（经 `Tools/core` 引用）+ **服务端 Model**（`Source/Share/*/Model` 与 `Source/Server/*/Model`，经 `Server/ET.Model.csproj` 引用）。当前 102 条，约 3 秒。
   - 主题：配表加载/主键/BSON 往返、协议序列化与协议号/响应映射、实体与对象池生命周期、数值公式、AOI 视野对称性、移动插值、StartConfig 索引。
   - `Source/Tests/Infrastructure/EtTestHost.cs` 在测试进程内拉起一个 World，等价 `Init.Start()` + `Entry.StartAsync()`（**不开网络、不拉进程拓扑、不写 NLog 文件**）。
-- **不覆盖**：客户端 `ET.Model` / `ET.View`。它们 target `netstandard2.1`、依赖 UnityEngine 参考程序集，且与服务端**程序集同名 `ET.Model`**，无法塞进同一个测试工程；要覆盖需另开 `ET.Tests.Client` 工程并指定 Unity 安装目录。Unity/编辑器行为仍靠 §4.4 + 手动 Play。
+- 客户端 `ET.Model` / `ET.View` 不在这里：target `netstandard2.1`、依赖 UnityEngine，且与服务端**程序集同名 `ET.Model`**，塞不进同一个测试工程 —— 改由下面的 B 覆盖。
 
 写测试时注意两件事（都踩过）：
 
 1. `FiberManager` 会把当前线程的 `SynchronizationContext` 换成 ET 自己的，只有 `Update()` 时才泵。**任何 `await` 之后都不能直接阻塞等待**，要用 `EtTestHost.RunSync/WaitFor`（内部会泵）；初始化过程内部也不能再走 `EnsureInitialized`，否则递归卡死。
 2. ET 的 World/单例是进程级静态状态，测试程序集已用 `[assembly: CollectionBehavior(DisableTestParallelization = true)]` 串行化，不要再开并行或并发初始化第二个 World。
+
+#### B. 客户端 ET.Model + ET.View（Unity Test Framework）
+
+```powershell
+# Unity 同一工程只允许一个实例，跑之前先关闭编辑器
+powershell -ExecutionPolicy Bypass -File Source\run-client-tests.ps1
+powershell -ExecutionPolicy Bypass -File Source\run-client-tests.ps1 -Filter "ET.ClientTests.ViewRedDotTests"
+```
+
+- 程序集：`Assets/Scripts/Tests/`（asmdef `ET.Tests.Client.EditMode`，仅 Editor、`UNITY_INCLUDE_TESTS`，`overrideReferences` 显式引用 `Assets/Plugins/ET/Editor/*.dll`）。当前 131 条，测试本身约 1 秒（首次要导入 + 编译，整体 1~3 分钟）。结果 XML/日志落在 `Temp/ClientTests/`（不入库）。
+- **改完 `Source/Client/**` 必须先 `Source/build-client.ps1` 部署 DLL 再跑**，否则测的是旧 DLL（脚本会引用 `Assets/Plugins/ET/Editor/ET.Model.dll`）。
+- 覆盖：客户端配表（`Bytes/c` 那一份，不是 `Bytes/s`）、协议号注册与请求/响应配对、MemoryPack/Mongo 往返、ECS 与组件树、背包与装备容器、任务状态机、打造队列、请求前置校验分支（不联网）、伤害公式、红点逻辑层、`WindowID` ↔ 预制体 ↔ `DlgXxx` 契约、`Scroll_Item_*` 绑定契约、`UIFindHelper`、`AddUIScrollItems`。
+- **不覆盖**：依赖 YooAsset 与真实 UI 的部分（打开窗口、预制体实例化、图标加载、`UnitFactory.Create` 的 `AfterUnitCreate` 订阅者）。这些仍靠 PlayMode / §4.4 手动 Play。
+- `Infrastructure/ClientTestHost.cs` 复刻客户端 `Init` 的模型层初始化（World 单例 + 真实配表 + 反射建 Fiber + 发 `EntryEvent1`），**刻意不开 YooAsset、不发 EntryEvent2/3、不挂 `GlobalComponent`**。四条硬约束：
+  1. 客户端 Editor 版 DLL 带 `ENABLE_VIEW`：每个 Entity 注册时会建 GameObject 并挂到 `Global/Scenes`，宿主自己建这棵层级，否则 NRE；
+  2. Entity 销毁在非 PlayMode 下走 `DestroyImmediate`（见 `Source/Share/core/Core/Entity/Entity.cs`），否则 Unity Test Framework 会把每条 "Destroy may not be called from edit mode" 当用例失败；
+  3. `EntryEvent1` 只能发一次：`EntryEvent1_InitShare` 会注册 `float2/float3/float4/quaternion` 的 BSON 序列化器，重复发会抛 "There is already a serializer registered"；
+  4. `ET.Loader` 故意不进 `CodeTypes`（否则 `LogInvoker_Unity` 与测试的 `ClientTestLogInvoker` 撞同一个 Invoke key），日志改由 `ClientTestLog` 收集，用例可断言"没有 Error 日志"。
+- 已知缺陷在用例里钉住了（带 `_KnownIssue` / `_KnownBehavior` 后缀，修了会红并提示改注释）：装备同部位重复下发会在 `Children` 里留下被拒绝的那件；`ForgeComponent.AddOrUpdateProductionQueue` 因 `Production.Id` 没回填而"更新"退化成"追加"；`Production.GetRemainTimeValue` 不夹下界；`AddUIScrollItems` 建 `count + 1` 个 cell。
 
 ## 5. 编码与仓库红线
 

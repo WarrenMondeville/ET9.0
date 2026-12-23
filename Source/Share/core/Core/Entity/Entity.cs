@@ -108,7 +108,17 @@ namespace ET
                 }
                 else
                 {
-                    UnityEngine.Object.Destroy(this.ViewGO);
+                    // 编辑器未进 Play（EditMode 工具/单元测试）时 Unity 不允许 Object.Destroy：
+                    // 它会打一条 Error「Destroy may not be called from edit mode!」且不会立即销毁。
+                    // 这里按 Unity 的建议在该场景下改用 DestroyImmediate；PlayMode 与打包行为不变。
+                    if (UnityEngine.Application.isPlaying)
+                    {
+                        UnityEngine.Object.Destroy(this.ViewGO);
+                    }
+                    else
+                    {
+                        UnityEngine.Object.DestroyImmediate(this.ViewGO);
+                    }
                 }
 #endif
             }

@@ -74,3 +74,4 @@ Source/Tools/*/Exe/
 # 新克隆 / 清理后为空，需要先跑脚本再打包，因此不入库。
 Assets/Res/Code/
 Assets/Res/AotDlls/
+/Packages/packages-lock.json
