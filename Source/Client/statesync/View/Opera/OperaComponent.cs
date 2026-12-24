@@ -1,6 +1,7 @@
 using System;
 
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ET.Client
 {
@@ -17,9 +18,10 @@ namespace ET.Client
 
         public void Update()
         {
-            if (Input.GetMouseButtonDown(1))
+            if (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame)
             {
-                Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+                Vector2 screenPosition = Mouse.current.position.ReadValue();
+                Ray ray = Camera.main.ScreenPointToRay(new Vector3(screenPosition.x, screenPosition.y, 0));
                 RaycastHit hit;
                 if (Physics.Raycast(ray, out hit, 1000, this.mapMask))
                 {
@@ -29,27 +31,33 @@ namespace ET.Client
                 }
             }
 
-            if (Input.GetKeyDown(KeyCode.R))
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard == null)
+            {
+                return;
+            }
+
+            if (keyboard.rKey.wasPressedThisFrame)
             {
                 CodeLoader.Instance.Reload();
             }
 
-            if (Input.GetKeyDown(KeyCode.Q))
+            if (keyboard.qKey.wasPressedThisFrame)
             {
                 this.Test1().NoContext();
             }
 
-            if (Input.GetKeyDown(KeyCode.W))
+            if (keyboard.wKey.wasPressedThisFrame)
             {
                 this.Test2().NoContext();
             }
 
-            if (Input.GetKeyDown(KeyCode.A))
+            if (keyboard.aKey.wasPressedThisFrame)
             {
                 this.TestCancelAfter().WithContext(new ETCancellationToken());
             }
 
-            if (Input.GetKeyDown(KeyCode.T))
+            if (keyboard.tKey.wasPressedThisFrame)
             {
                 C2M_TransferMap c2MTransferMap = C2M_TransferMap.Create();
                 this.Root().GetComponent<ClientSenderComponent>().Call(c2MTransferMap).NoContext();

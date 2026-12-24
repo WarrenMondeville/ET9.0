@@ -17,7 +17,7 @@ namespace ET.Client
 			return this;
 		}
 
-		public UnityEngine.UI.Text E_RankOrderText
+		public TMPro.TextMeshProUGUI E_RankOrderText
      	{
      		get
      		{
@@ -30,18 +30,18 @@ namespace ET.Client
      			{
      				if( this.m_E_RankOrderText == null )
      				{
-		    			this.m_E_RankOrderText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_RankOrder");
+		    			this.m_E_RankOrderText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_RankOrder");
      				}
      				return this.m_E_RankOrderText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_RankOrder");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_RankOrder");
      			}
      		}
      	}
 
-		public UnityEngine.UI.Text E_NameText
+		public TMPro.TextMeshProUGUI E_NameText
      	{
      		get
      		{
@@ -54,18 +54,18 @@ namespace ET.Client
      			{
      				if( this.m_E_NameText == null )
      				{
-		    			this.m_E_NameText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Name");
+		    			this.m_E_NameText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Name");
      				}
      				return this.m_E_NameText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Name");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Name");
      			}
      		}
      	}
 
-		public UnityEngine.UI.Text E_LevelText
+		public TMPro.TextMeshProUGUI E_LevelText
      	{
      		get
      		{
@@ -78,13 +78,13 @@ namespace ET.Client
      			{
      				if( this.m_E_LevelText == null )
      				{
-		    			this.m_E_LevelText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Level");
+		    			this.m_E_LevelText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Level");
      				}
      				return this.m_E_LevelText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Level");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Level");
      			}
      		}
      	}
@@ -97,9 +97,9 @@ namespace ET.Client
 			this.uiTransform = null;
 		}
 
-		private UnityEngine.UI.Text m_E_RankOrderText = null;
-		private UnityEngine.UI.Text m_E_NameText = null;
-		private UnityEngine.UI.Text m_E_LevelText = null;
+		private TMPro.TextMeshProUGUI m_E_RankOrderText = null;
+		private TMPro.TextMeshProUGUI m_E_NameText = null;
+		private TMPro.TextMeshProUGUI m_E_LevelText = null;
 		public Transform uiTransform = null;
 
 		public void Destroy()

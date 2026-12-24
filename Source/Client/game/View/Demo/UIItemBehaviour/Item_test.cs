@@ -65,7 +65,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text ELabel_ContentText
+		public TMPro.TextMeshProUGUI ELabel_ContentText
      	{
      		get
      		{
@@ -78,13 +78,13 @@ namespace ET.Client
      			{
      				if( this.m_ELabel_ContentText == null )
      				{
-		    			this.m_ELabel_ContentText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"ELabel_Content");
+		    			this.m_ELabel_ContentText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"ELabel_Content");
      				}
      				return this.m_ELabel_ContentText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"ELabel_Content");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"ELabel_Content");
      			}
      		}
      	}
@@ -99,7 +99,7 @@ namespace ET.Client
 
 		private UnityEngine.UI.Button m_EButton_SelectButton = null;
 		private UnityEngine.UI.Image m_EButton_SelectImage = null;
-		private UnityEngine.UI.Text m_ELabel_ContentText = null;
+		private TMPro.TextMeshProUGUI m_ELabel_ContentText = null;
 		public Transform uiTransform = null;
 
 		public void Destroy()

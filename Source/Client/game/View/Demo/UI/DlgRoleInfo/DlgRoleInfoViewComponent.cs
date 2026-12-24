@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	public  partial class DlgRoleInfoViewComponent : Entity,IAwake,IDestroy
 	{
-		public UnityEngine.UI.Text E_powerText
+		public TMPro.TextMeshProUGUI E_powerText
      	{
      		get
      		{
@@ -16,7 +16,7 @@ namespace ET.Client
      			}
      			if( this.m_E_powerText == null )
      			{
-		    		this.m_E_powerText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"Sprite_BackGround/GameObject/Image/E_power");
+		    		this.m_E_powerText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"Sprite_BackGround/GameObject/Image/E_power");
      			}
      			return this.m_E_powerText;
      		}
@@ -164,7 +164,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_attributePointText
+		public TMPro.TextMeshProUGUI E_attributePointText
      	{
      		get
      		{
@@ -175,7 +175,7 @@ namespace ET.Client
      			}
      			if( this.m_E_attributePointText == null )
      			{
-		    		this.m_E_attributePointText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"Sprite_BackGround/GameObject/Image (1)/E_attributePoint");
+		    		this.m_E_attributePointText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"Sprite_BackGround/GameObject/Image (1)/E_attributePoint");
      			}
      			return this.m_E_attributePointText;
      		}
@@ -336,7 +336,7 @@ namespace ET.Client
 			this.uiTransform = null;
 		}
 
-		private UnityEngine.UI.Text m_E_powerText = null;
+		private TMPro.TextMeshProUGUI m_E_powerText = null;
 		private UnityEngine.UI.Button m_E_UpLevelButton = null;
 		private UnityEngine.UI.Image m_E_UpLevelImage = null;
 		private ES_EquipItem m_es_equipitem_head { get; set; }
@@ -345,7 +345,7 @@ namespace ET.Client
 		private ES_EquipItem m_es_equipitem_ring { get; set; }
 		private ES_EquipItem m_es_equipitem_weapon { get; set; }
 		private ES_EquipItem m_es_equipitem_shield  { get; set; }
-		private UnityEngine.UI.Text m_E_attributePointText = null;
+		private TMPro.TextMeshProUGUI m_E_attributePointText = null;
 		private ES_AttributeItem m_es_attributeitem  { get; set; }
 		private ES_AttributeItem m_es_attributeitem1  { get; set; }
 		private ES_AttributeItem m_es_attributeitem2  { get; set; }

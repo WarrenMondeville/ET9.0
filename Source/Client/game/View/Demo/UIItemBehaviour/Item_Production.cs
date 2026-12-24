@@ -35,7 +35,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_NameText
+		public TMPro.TextMeshProUGUI E_NameText
      	{
      		get
      		{
@@ -48,18 +48,18 @@ namespace ET.Client
      			{
      				if( this.m_E_NameText == null )
      				{
-		    			this.m_E_NameText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Name");
+		    			this.m_E_NameText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Name");
      				}
      				return this.m_E_NameText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Name");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Name");
      			}
      		}
      	}
 
-		public UnityEngine.UI.Text E_Mat1Text
+		public TMPro.TextMeshProUGUI E_Mat1Text
      	{
      		get
      		{
@@ -72,18 +72,18 @@ namespace ET.Client
      			{
      				if( this.m_E_Mat1Text == null )
      				{
-		    			this.m_E_Mat1Text = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Mat1");
+		    			this.m_E_Mat1Text = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Mat1");
      				}
      				return this.m_E_Mat1Text;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Mat1");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Mat1");
      			}
      		}
      	}
 
-		public UnityEngine.UI.Text E_Mat2Text
+		public TMPro.TextMeshProUGUI E_Mat2Text
      	{
      		get
      		{
@@ -96,13 +96,13 @@ namespace ET.Client
      			{
      				if( this.m_E_Mat2Text == null )
      				{
-		    			this.m_E_Mat2Text = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Mat2");
+		    			this.m_E_Mat2Text = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Mat2");
      				}
      				return this.m_E_Mat2Text;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Mat2");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Mat2");
      			}
      		}
      	}
@@ -168,9 +168,9 @@ namespace ET.Client
 		}
 
 		private ES_EquipItem m_es_equipitem { get; set; }
-		private UnityEngine.UI.Text m_E_NameText = null;
-		private UnityEngine.UI.Text m_E_Mat1Text = null;
-		private UnityEngine.UI.Text m_E_Mat2Text = null;
+		private TMPro.TextMeshProUGUI m_E_NameText = null;
+		private TMPro.TextMeshProUGUI m_E_Mat1Text = null;
+		private TMPro.TextMeshProUGUI m_E_Mat2Text = null;
 		private UnityEngine.UI.Button m_E_MakeButton = null;
 		private UnityEngine.UI.Image m_E_MakeImage = null;
 		public Transform uiTransform = null;

@@ -22,7 +22,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.InputField E_InputRoleNameInputField
+		public TMPro.TMP_InputField E_InputRoleNameInputField
      	{
      		get
      		{
@@ -33,7 +33,7 @@ namespace ET.Client
      			}
      			if( this.m_E_InputRoleNameInputField == null )
      			{
-		    		this.m_E_InputRoleNameInputField = UIFindHelper.FindDeepChild<UnityEngine.UI.InputField>(this.uiTransform.gameObject,"Sprite_BackGround/E_InputRoleName");
+		    		this.m_E_InputRoleNameInputField = UIFindHelper.FindDeepChild<TMPro.TMP_InputField>(this.uiTransform.gameObject,"Sprite_BackGround/E_InputRoleName");
      			}
      			return this.m_E_InputRoleNameInputField;
      		}
@@ -173,7 +173,7 @@ namespace ET.Client
 		}
 
 		private UnityEngine.UI.LoopHorizontalScrollRect m_E_RolesLoopHorizontalScrollRect = null;
-		private UnityEngine.UI.InputField m_E_InputRoleNameInputField = null;
+		private TMPro.TMP_InputField m_E_InputRoleNameInputField = null;
 		private UnityEngine.UI.Image m_E_InputRoleNameImage = null;
 		private UnityEngine.UI.Button m_E_CreateRoleButton = null;
 		private UnityEngine.UI.Image m_E_CreateRoleImage = null;

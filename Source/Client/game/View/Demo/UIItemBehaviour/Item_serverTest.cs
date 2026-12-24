@@ -89,7 +89,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_serverTestTipText
+		public TMPro.TextMeshProUGUI E_serverTestTipText
      	{
      		get
      		{
@@ -102,13 +102,13 @@ namespace ET.Client
      			{
      				if( this.m_E_serverTestTipText == null )
      				{
-		    			this.m_E_serverTestTipText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"EButton_select/E_serverTestTip");
+		    			this.m_E_serverTestTipText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"EButton_select/E_serverTestTip");
      				}
      				return this.m_E_serverTestTipText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"EButton_select/E_serverTestTip");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"EButton_select/E_serverTestTip");
      			}
      		}
      	}
@@ -125,7 +125,7 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_EI_serverTestImage = null;
 		private UnityEngine.UI.Button m_EButton_selectButton = null;
 		private UnityEngine.UI.Image m_EButton_selectImage = null;
-		private UnityEngine.UI.Text m_E_serverTestTipText = null;
+		private TMPro.TextMeshProUGUI m_E_serverTestTipText = null;
 		public Transform uiTransform = null;
 
 		public void Destroy()

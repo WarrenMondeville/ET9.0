@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ET.Client
 {
@@ -53,7 +54,7 @@ namespace ET.Client
             Room room = this.GetParent<Room>();
             if (room.IsReplay)
             {
-                if (Input.GetKeyDown(KeyCode.Tab))
+                if (Keyboard.current != null && Keyboard.current.tabKey.wasPressedThisFrame)
                 {
                     ++this.index;
                     this.unitView = default;

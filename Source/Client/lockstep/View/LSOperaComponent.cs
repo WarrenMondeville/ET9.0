@@ -1,5 +1,6 @@
 using TrueSync;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ET.Client
 {
@@ -15,22 +16,23 @@ namespace ET.Client
         public void Update()
         {
             TSVector2 v = new();
-            if (Input.GetKey(KeyCode.W))
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.wKey.isPressed)
             {
                 v.y += 1;
             }
 
-            if (Input.GetKey(KeyCode.A))
+            if (keyboard != null && keyboard.aKey.isPressed)
             {
                 v.x -= 1;
             }
 
-            if (Input.GetKey(KeyCode.S))
+            if (keyboard != null && keyboard.sKey.isPressed)
             {
                 v.y -= 1;
             }
 
-            if (Input.GetKey(KeyCode.D))
+            if (keyboard != null && keyboard.dKey.isPressed)
             {
                 v.x += 1;
             }

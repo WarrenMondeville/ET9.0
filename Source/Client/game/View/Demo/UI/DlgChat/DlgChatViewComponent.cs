@@ -73,7 +73,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.InputField E_MsgInputField
+		public TMPro.TMP_InputField E_MsgInputField
      	{
      		get
      		{
@@ -84,7 +84,7 @@ namespace ET.Client
      			}
      			if( this.m_E_MsgInputField == null )
      			{
-		    		this.m_E_MsgInputField = UIFindHelper.FindDeepChild<UnityEngine.UI.InputField>(this.uiTransform.gameObject,"E_Bg/GameObject/E_Msg");
+		    		this.m_E_MsgInputField = UIFindHelper.FindDeepChild<TMPro.TMP_InputField>(this.uiTransform.gameObject,"E_Bg/GameObject/E_Msg");
      			}
      			return this.m_E_MsgInputField;
      		}
@@ -158,7 +158,7 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		private UnityEngine.UI.LoopVerticalScrollRect m_E_ChatLoopVerticalScrollRect = null;
-		private UnityEngine.UI.InputField m_E_MsgInputField = null;
+		private TMPro.TMP_InputField m_E_MsgInputField = null;
 		private UnityEngine.UI.Image m_E_MsgImage = null;
 		private UnityEngine.UI.Button m_E_SendButton = null;
 		private UnityEngine.UI.Image m_E_SendImage = null;

@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	public  partial class DlgHelperViewComponent : Entity,IAwake,IDestroy
 	{
-		public UnityEngine.UI.Text E_TipText
+		public TMPro.TextMeshProUGUI E_TipText
      	{
      		get
      		{
@@ -16,7 +16,7 @@ namespace ET.Client
      			}
      			if( this.m_E_TipText == null )
      			{
-		    		this.m_E_TipText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Tip");
+		    		this.m_E_TipText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Tip");
      			}
      			return this.m_E_TipText;
      		}
@@ -28,7 +28,7 @@ namespace ET.Client
 			this.uiTransform = null;
 		}
 
-		private UnityEngine.UI.Text m_E_TipText = null;
+		private TMPro.TextMeshProUGUI m_E_TipText = null;
 		public Transform uiTransform = null;
 
 		public void Awake()

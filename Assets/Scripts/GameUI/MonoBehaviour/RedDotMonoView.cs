@@ -7,7 +7,7 @@ public class RedDotMonoView: MonoBehaviour
     [HideInInspector]
     public bool isRedDotActive = false;
     private GameObject redDotGameObject = null;
-    private Text redDotCountLabel = null;
+    private TMPro.TMP_Text redDotCountLabel = null;
     
     public Vector3 RedDotScale    = Vector3.one;
     public Vector2 PositionOffset = Vector2.zero;
@@ -31,7 +31,7 @@ public class RedDotMonoView: MonoBehaviour
         redDotGameObject.transform.SetParent(this.transform,false);
         redDotGameObject.transform.localScale = RedDotScale;
         redDotGameObject.transform.GetComponent<RectTransform>().anchoredPosition = this.PositionOffset;
-        this.redDotCountLabel = redDotGameObject.GetComponentInChildren<Text>();
+        this.redDotCountLabel = redDotGameObject.GetComponentInChildren<TMPro.TMP_Text>();
         redDotGameObject.SetActive(true);
     }
     

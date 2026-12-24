@@ -75,7 +75,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_Mat1Text
+		public TMPro.TextMeshProUGUI E_Mat1Text
      	{
      		get
      		{
@@ -86,13 +86,13 @@ namespace ET.Client
      			}
      			if( this.m_E_Mat1Text == null )
      			{
-		    		this.m_E_Mat1Text = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Mat1");
+		    		this.m_E_Mat1Text = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Mat1");
      			}
      			return this.m_E_Mat1Text;
      		}
      	}
 
-		public UnityEngine.UI.Text E_Mat2Text
+		public TMPro.TextMeshProUGUI E_Mat2Text
      	{
      		get
      		{
@@ -103,7 +103,7 @@ namespace ET.Client
      			}
      			if( this.m_E_Mat2Text == null )
      			{
-		    		this.m_E_Mat2Text = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Mat2");
+		    		this.m_E_Mat2Text = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Mat2");
      			}
      			return this.m_E_Mat2Text;
      		}
@@ -162,8 +162,8 @@ namespace ET.Client
 		private ES_MakeQueue m_es_makequeue1 { get; set; }
 		private ES_MakeQueue m_es_makequeue2 { get; set; }
 		private UnityEngine.UI.LoopVerticalScrollRect m_E_ProductionLoopVerticalScrollRect = null;
-		private UnityEngine.UI.Text m_E_Mat1Text = null;
-		private UnityEngine.UI.Text m_E_Mat2Text = null;
+		private TMPro.TextMeshProUGUI m_E_Mat1Text = null;
+		private TMPro.TextMeshProUGUI m_E_Mat2Text = null;
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;

@@ -22,7 +22,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text ELabel_Test2Text
+		public TMPro.TextMeshProUGUI ELabel_Test2Text
      	{
      		get
      		{
@@ -33,7 +33,7 @@ namespace ET.Client
      			}
      			if( this.m_ELabel_Test2Text == null )
      			{
-		    		this.m_ELabel_Test2Text = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"ELabel_Test2");
+		    		this.m_ELabel_Test2Text = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"ELabel_Test2");
      			}
      			return this.m_ELabel_Test2Text;
      		}
@@ -47,7 +47,7 @@ namespace ET.Client
 		}
 
 		private UnityEngine.UI.Image m_EImage_Test1Image = null;
-		private UnityEngine.UI.Text m_ELabel_Test2Text = null;
+		private TMPro.TextMeshProUGUI m_ELabel_Test2Text = null;
 		public Transform uiTransform = null;
 
 		public void SetLabelContent(string message)

@@ -192,7 +192,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_PageText
+		public TMPro.TextMeshProUGUI E_PageText
      	{
      		get
      		{
@@ -203,7 +203,7 @@ namespace ET.Client
      			}
      			if( this.m_E_PageText == null )
      			{
-		    		this.m_E_PageText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Page");
+		    		this.m_E_PageText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Page");
      			}
      			return this.m_E_PageText;
      		}
@@ -273,7 +273,7 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_PreviiousImage = null;
 		private UnityEngine.UI.Button m_E_NextButton = null;
 		private UnityEngine.UI.Image m_E_NextImage = null;
-		private UnityEngine.UI.Text m_E_PageText = null;
+		private TMPro.TextMeshProUGUI m_E_PageText = null;
 		private UnityEngine.UI.Button m_E_closeButton = null;
 		private UnityEngine.UI.Image m_E_closeImage = null;
 		public Transform uiTransform = null;

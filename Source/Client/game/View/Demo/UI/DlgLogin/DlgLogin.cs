@@ -28,8 +28,8 @@ namespace ET.Client
 				int errorCode = await LoginHelper.Login(
 					this.Root(),
 					ConstValue.LoginAddress,
-					this.View.E_AccountInputField.GetComponent<InputField>().text,
-					this.View.E_PasswordInputField.GetComponent<InputField>().text);
+					this.View.E_AccountInputField.text,
+					this.View.E_PasswordInputField.text);
 				if (errorCode!= ErrorCode.ERR_Success)
 				{
 					Log.Error(errorCode.ToString());

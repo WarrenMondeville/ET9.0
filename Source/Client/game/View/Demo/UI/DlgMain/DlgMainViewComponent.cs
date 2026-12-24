@@ -5,7 +5,7 @@ namespace ET.Client
 {
 	public  partial class DlgMainViewComponent : Entity,IAwake,IDestroy
 	{
-		public UnityEngine.UI.Text E_lvText
+		public TMPro.TextMeshProUGUI E_lvText
      	{
      		get
      		{
@@ -16,13 +16,13 @@ namespace ET.Client
      			}
      			if( this.m_E_lvText == null )
      			{
-		    		this.m_E_lvText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"Sprite_BackGround/E_lv");
+		    		this.m_E_lvText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"Sprite_BackGround/E_lv");
      			}
      			return this.m_E_lvText;
      		}
      	}
 
-		public UnityEngine.UI.Text E_goldText
+		public TMPro.TextMeshProUGUI E_goldText
      	{
      		get
      		{
@@ -33,13 +33,13 @@ namespace ET.Client
      			}
      			if( this.m_E_goldText == null )
      			{
-		    		this.m_E_goldText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"Sprite_BackGround/E_gold");
+		    		this.m_E_goldText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"Sprite_BackGround/E_gold");
      			}
      			return this.m_E_goldText;
      		}
      	}
 
-		public UnityEngine.UI.Text E_expText
+		public TMPro.TextMeshProUGUI E_expText
      	{
      		get
      		{
@@ -50,7 +50,7 @@ namespace ET.Client
      			}
      			if( this.m_E_expText == null )
      			{
-		    		this.m_E_expText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"Sprite_BackGround/E_exp");
+		    		this.m_E_expText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"Sprite_BackGround/E_exp");
      			}
      			return this.m_E_expText;
      		}
@@ -352,9 +352,9 @@ namespace ET.Client
 			this.uiTransform = null;
 		}
 
-		private UnityEngine.UI.Text m_E_lvText = null;
-		private UnityEngine.UI.Text m_E_goldText = null;
-		private UnityEngine.UI.Text m_E_expText = null;
+		private TMPro.TextMeshProUGUI m_E_lvText = null;
+		private TMPro.TextMeshProUGUI m_E_goldText = null;
+		private TMPro.TextMeshProUGUI m_E_expText = null;
 		private UnityEngine.UI.Button m_E_roleButton = null;
 		private UnityEngine.UI.Image m_E_roleImage = null;
 		private UnityEngine.UI.Button m_E_forgeButton = null;

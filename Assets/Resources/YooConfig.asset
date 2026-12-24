@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7181e112c9d645dfa7d0c87ee3088c7d, type: 3}
   m_Name: YooConfig
   m_EditorClassIdentifier: 
-  EPlayMode: 2
+  EPlayMode: 0
   Url1: http://10.12.20.76:8080
   Url2: http://10.12.20.76:8080

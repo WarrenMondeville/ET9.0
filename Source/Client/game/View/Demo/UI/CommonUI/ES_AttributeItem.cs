@@ -6,7 +6,7 @@ namespace ET.Client
 {
 	public  partial class ES_AttributeItem : Entity,ET.IAwake<UnityEngine.Transform>,IDestroy
 	{
-		public UnityEngine.UI.Text E_AttributeValueText
+		public TMPro.TextMeshProUGUI E_AttributeValueText
      	{
      		get
      		{
@@ -17,7 +17,7 @@ namespace ET.Client
      			}
      			if( this.m_E_AttributeValueText == null )
      			{
-		    		this.m_E_AttributeValueText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_AttributeValue");
+		    		this.m_E_AttributeValueText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_AttributeValue");
      			}
      			return this.m_E_AttributeValueText;
      		}
@@ -65,7 +65,7 @@ namespace ET.Client
 			this.uiTransform = null;
 		}
 
-		private UnityEngine.UI.Text m_E_AttributeValueText = null;
+		private TMPro.TextMeshProUGUI m_E_AttributeValueText = null;
 		private UnityEngine.UI.Button m_E_AddButton = null;
 		private UnityEngine.UI.Image m_E_AddImage = null;
 		public Transform uiTransform = null;

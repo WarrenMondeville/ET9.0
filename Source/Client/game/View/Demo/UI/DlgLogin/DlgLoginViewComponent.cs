@@ -39,7 +39,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.InputField E_AccountInputField
+		public TMPro.TMP_InputField E_AccountInputField
      	{
      		get
      		{
@@ -50,7 +50,7 @@ namespace ET.Client
      			}
      			if( this.m_E_AccountInputField == null )
      			{
-		    		this.m_E_AccountInputField = UIFindHelper.FindDeepChild<UnityEngine.UI.InputField>(this.uiTransform.gameObject,"Sprite_BackGround/E_Account");
+		    		this.m_E_AccountInputField = UIFindHelper.FindDeepChild<TMPro.TMP_InputField>(this.uiTransform.gameObject,"Sprite_BackGround/E_Account");
      			}
      			return this.m_E_AccountInputField;
      		}
@@ -73,7 +73,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.InputField E_PasswordInputField
+		public TMPro.TMP_InputField E_PasswordInputField
      	{
      		get
      		{
@@ -84,7 +84,7 @@ namespace ET.Client
      			}
      			if( this.m_E_PasswordInputField == null )
      			{
-		    		this.m_E_PasswordInputField = UIFindHelper.FindDeepChild<UnityEngine.UI.InputField>(this.uiTransform.gameObject,"Sprite_BackGround/E_Password");
+		    		this.m_E_PasswordInputField = UIFindHelper.FindDeepChild<TMPro.TMP_InputField>(this.uiTransform.gameObject,"Sprite_BackGround/E_Password");
      			}
      			return this.m_E_PasswordInputField;
      		}
@@ -120,9 +120,9 @@ namespace ET.Client
 
 		private UnityEngine.UI.Button m_E_LoginButton = null;
 		private UnityEngine.UI.Image m_E_LoginImage = null;
-		private UnityEngine.UI.InputField m_E_AccountInputField = null;
+		private TMPro.TMP_InputField m_E_AccountInputField = null;
 		private UnityEngine.UI.Image m_E_AccountImage = null;
-		private UnityEngine.UI.InputField m_E_PasswordInputField = null;
+		private TMPro.TMP_InputField m_E_PasswordInputField = null;
 		private UnityEngine.UI.Image m_E_PasswordImage = null;
 		public Transform uiTransform = null;
 

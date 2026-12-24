@@ -124,7 +124,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_NameText
+		public TMPro.TextMeshProUGUI E_NameText
      	{
      		get
      		{
@@ -135,13 +135,13 @@ namespace ET.Client
      			}
      			if( this.m_E_NameText == null )
      			{
-		    		this.m_E_NameText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/GameObject/E_Name");
+		    		this.m_E_NameText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/GameObject/E_Name");
      			}
      			return this.m_E_NameText;
      		}
      	}
 
-		public UnityEngine.UI.Text E_DesText
+		public TMPro.TextMeshProUGUI E_DesText
      	{
      		get
      		{
@@ -152,7 +152,7 @@ namespace ET.Client
      			}
      			if( this.m_E_DesText == null )
      			{
-		    		this.m_E_DesText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/GameObject/E_Des");
+		    		this.m_E_DesText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/GameObject/E_Des");
      			}
      			return this.m_E_DesText;
      		}
@@ -175,7 +175,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_ScoreText
+		public TMPro.TextMeshProUGUI E_ScoreText
      	{
      		get
      		{
@@ -186,7 +186,7 @@ namespace ET.Client
      			}
      			if( this.m_E_ScoreText == null )
      			{
-		    		this.m_E_ScoreText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Score");
+		    		this.m_E_ScoreText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Score");
      			}
      			return this.m_E_ScoreText;
      		}
@@ -294,7 +294,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_PriceText
+		public TMPro.TextMeshProUGUI E_PriceText
      	{
      		get
      		{
@@ -305,7 +305,7 @@ namespace ET.Client
      			}
      			if( this.m_E_PriceText == null )
      			{
-		    		this.m_E_PriceText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Price");
+		    		this.m_E_PriceText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_Bg/GameObject/Image/E_Price");
      			}
      			return this.m_E_PriceText;
      		}
@@ -341,17 +341,17 @@ namespace ET.Client
 		private UnityEngine.UI.Button m_E_QualityButton = null;
 		private UnityEngine.UI.Image m_E_QualityImage = null;
 		private UnityEngine.UI.Image m_E_IconImage = null;
-		private UnityEngine.UI.Text m_E_NameText = null;
-		private UnityEngine.UI.Text m_E_DesText = null;
+		private TMPro.TextMeshProUGUI m_E_NameText = null;
+		private TMPro.TextMeshProUGUI m_E_DesText = null;
 		private UnityEngine.UI.LoopVerticalScrollRect m_E_AttrsLoopVerticalScrollRect = null;
-		private UnityEngine.UI.Text m_E_ScoreText = null;
+		private TMPro.TextMeshProUGUI m_E_ScoreText = null;
 		private UnityEngine.UI.Button m_E_EquipButton = null;
 		private UnityEngine.UI.Image m_E_EquipImage = null;
 		private UnityEngine.UI.Button m_E_UnEquipButton = null;
 		private UnityEngine.UI.Image m_E_UnEquipImage = null;
 		private UnityEngine.UI.Button m_E_SellButton = null;
 		private UnityEngine.UI.Image m_E_SellImage = null;
-		private UnityEngine.UI.Text m_E_PriceText = null;
+		private TMPro.TextMeshProUGUI m_E_PriceText = null;
 		public Transform uiTransform = null;
 
 		public void Awake()

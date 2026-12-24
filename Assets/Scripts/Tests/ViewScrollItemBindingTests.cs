@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using ET.Client;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -51,15 +52,15 @@ namespace ET.ClientTests
         [Test]
         public void Scroll_Item_rank_ResolvesAllWidgetsByNodeName()
         {
-            GameObject rankOrder = this.AddNode("E_RankOrder", typeof (Text));
-            GameObject name = this.AddNode("E_Name", typeof (Text));
-            GameObject level = this.AddNode("E_Level", typeof (Text));
+            GameObject rankOrder = this.AddNode("E_RankOrder", typeof (TextMeshProUGUI));
+            GameObject name = this.AddNode("E_Name", typeof (TextMeshProUGUI));
+            GameObject level = this.AddNode("E_Level", typeof (TextMeshProUGUI));
 
             Scroll_Item_rank item = ObjectPool.Fetch<Scroll_Item_rank>(false).BindTrans(this.container.transform);
 
-            Assert.AreSame(rankOrder.GetComponent<Text>(), item.E_RankOrderText);
-            Assert.AreSame(name.GetComponent<Text>(), item.E_NameText);
-            Assert.AreSame(level.GetComponent<Text>(), item.E_LevelText);
+            Assert.AreSame(rankOrder.GetComponent<TextMeshProUGUI>(), item.E_RankOrderText);
+            Assert.AreSame(name.GetComponent<TextMeshProUGUI>(), item.E_NameText);
+            Assert.AreSame(level.GetComponent<TextMeshProUGUI>(), item.E_LevelText);
             AssertNoErrorLog("正常绑定");
         }
 
@@ -70,17 +71,17 @@ namespace ET.ClientTests
             GameObject wrapper = this.AddNode("Content", null);
             GameObject level = new("E_Level");
             level.transform.SetParent(wrapper.transform, false);
-            level.AddComponent<Text>();
+            level.AddComponent<TextMeshProUGUI>();
 
             Scroll_Item_rank item = ObjectPool.Fetch<Scroll_Item_rank>(false).BindTrans(this.container.transform);
 
-            Assert.AreSame(level.GetComponent<Text>(), item.E_LevelText);
+            Assert.AreSame(level.GetComponent<TextMeshProUGUI>(), item.E_LevelText);
         }
 
         [Test]
         public void Scroll_Item_rank_MissingNode_ReturnsNullWithoutThrowing()
         {
-            this.AddNode("E_Name", typeof (Text));
+            this.AddNode("E_Name", typeof (TextMeshProUGUI));
             // E_RankOrder / E_Level 故意不建
 
             Scroll_Item_rank item = ObjectPool.Fetch<Scroll_Item_rank>(false).BindTrans(this.container.transform);
@@ -103,8 +104,8 @@ namespace ET.ClientTests
         [Test]
         public void Scroll_Item_rank_CacheMode_KeepsFirstResolvedReference()
         {
-            GameObject level = this.AddNode("E_Level", typeof (Text));
-            Text levelText = level.GetComponent<Text>();
+            GameObject level = this.AddNode("E_Level", typeof (TextMeshProUGUI));
+            TextMeshProUGUI levelText = level.GetComponent<TextMeshProUGUI>();
 
             // 缓存模式：解析一次后记住引用，节点改名也还是同一个组件（走的是缓存，不是重新 Find）
             Scroll_Item_rank cached = ObjectPool.Fetch<Scroll_Item_rank>(false).BindTrans(this.container.transform);
@@ -118,7 +119,7 @@ namespace ET.ClientTests
             otherRoot.transform.SetParent(this.container.transform, false);
             GameObject otherLevel = new("E_Level");
             otherLevel.transform.SetParent(otherRoot.transform, false);
-            Text otherText = otherLevel.AddComponent<Text>();
+            TextMeshProUGUI otherText = otherLevel.AddComponent<TextMeshProUGUI>();
 
             Scroll_Item_rank noCache = ObjectPool.Fetch<Scroll_Item_rank>(false).BindTrans(otherRoot.transform);
             Assert.AreSame(otherText, noCache.E_LevelText);
@@ -146,7 +147,7 @@ namespace ET.ClientTests
         [Test]
         public void DestroyWidget_ClearsReferences_AndSubsequentGetterLogsError()
         {
-            this.AddNode("E_Name", typeof (Text));
+            this.AddNode("E_Name", typeof (TextMeshProUGUI));
             Scroll_Item_rank item = ObjectPool.Fetch<Scroll_Item_rank>(false).BindTrans(this.container.transform);
             Assert.IsNotNull(item.E_NameText);
 

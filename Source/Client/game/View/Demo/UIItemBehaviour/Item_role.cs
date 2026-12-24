@@ -89,7 +89,7 @@ namespace ET.Client
      		}
      	}
 
-		public UnityEngine.UI.Text E_rolenameText
+		public TMPro.TextMeshProUGUI E_rolenameText
      	{
      		get
      		{
@@ -102,13 +102,13 @@ namespace ET.Client
      			{
      				if( this.m_E_rolenameText == null )
      				{
-		    			this.m_E_rolenameText = UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_select/E_rolename");
+		    			this.m_E_rolenameText = UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_select/E_rolename");
      				}
      				return this.m_E_rolenameText;
      			}
      			else
      			{
-		    		return UIFindHelper.FindDeepChild<UnityEngine.UI.Text>(this.uiTransform.gameObject,"E_select/E_rolename");
+		    		return UIFindHelper.FindDeepChild<TMPro.TextMeshProUGUI>(this.uiTransform.gameObject,"E_select/E_rolename");
      			}
      		}
      	}
@@ -125,7 +125,7 @@ namespace ET.Client
 		private UnityEngine.UI.Image m_E_roleBgImage = null;
 		private UnityEngine.UI.Button m_E_selectButton = null;
 		private UnityEngine.UI.Image m_E_selectImage = null;
-		private UnityEngine.UI.Text m_E_rolenameText = null;
+		private TMPro.TextMeshProUGUI m_E_rolenameText = null;
 		public Transform uiTransform = null;
 
 		public void Destroy()

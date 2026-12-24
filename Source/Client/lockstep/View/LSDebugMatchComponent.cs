@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace ET.Client
 {
@@ -26,7 +27,7 @@ namespace ET.Client
                 return;
             }
 
-            if (!Input.GetKeyDown(KeyCode.M))
+            if (Keyboard.current == null || !Keyboard.current.mKey.wasPressedThisFrame)
             {
                 return;
             }

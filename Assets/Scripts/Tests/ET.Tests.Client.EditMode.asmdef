@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "UnityEngine.UI",
+        "Unity.TextMeshPro",
         "Unity.Mathematics",
         "ET.Loader",
         "ET.GameUI",
