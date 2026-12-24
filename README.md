@@ -9,6 +9,7 @@
 | [Book/8.1ET Package制作指南.md](Book/8.1ET%20Package制作指南.md) | 原 ET Package 制作指南，已改写为当前工程的「工程结构与模块规范」 |
 | [Book/8.2ET Package目录.md](Book/8.2ET%20Package目录.md) | 原 ET Package 目录，已改写为当前「模块与依赖目录」（Source/Assets 各目录职责 + 外部 Unity 包） |
 | [Book/8.3ET9项目怎么进行包更新.md](Book/8.3ET9项目怎么进行包更新.md) | 原包更新说明，已改写为当前「依赖包升级指南」（YooAsset / HybridCLR / 其它包升级与验证清单） |
+| [Book/9.1帧同步移植说明.md](Book/9.1帧同步移植说明.md) | 帧同步（LockStep）移植：模块落位、与 ET10 源包的适配点、协议号段、启服配置、运行与验证、已知限制 |
 | `1.2` ~ `6.2` | ET 框架原理与用法（协程、ETTask、MongoBson、实体/组件、EventSystem、Actor/ActorLocation、数值、AI 等），保留自 ET 上游文档，偏框架概念，未随工程结构调整 |
 
 其它入口：
