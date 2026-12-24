@@ -23,6 +23,36 @@ namespace ET.Server
                     MessageSessionDispatcher.Instance.Handle(session, message);
                     break;
                 }
+                // 帧同步：客户端每帧输入直接转发给所在房间。
+                case FrameMessage frameMessage:
+                {
+                    Player player = session.GetComponent<SessionPlayerComponent>().Player;
+                    PlayerRoomComponent playerRoomComponent = player.GetComponent<PlayerRoomComponent>();
+                    if (playerRoomComponent == null)
+                    {
+                        Log.Error($"FrameMessage player not in room: {player.Id}");
+                        break;
+                    }
+
+                    frameMessage.PlayerId = player.Id;
+                    root.GetComponent<MessageSender>().Send(playerRoomComponent.RoomActorId, frameMessage);
+                    break;
+                }
+                // 帧同步：房间消息（切场景完成、hash 校验）填上 PlayerId 后转发给所在房间。
+                case IRoomMessage roomMessage:
+                {
+                    Player player = session.GetComponent<SessionPlayerComponent>().Player;
+                    PlayerRoomComponent playerRoomComponent = player.GetComponent<PlayerRoomComponent>();
+                    if (playerRoomComponent == null)
+                    {
+                        Log.Error($"IRoomMessage player not in room: {player.Id}");
+                        break;
+                    }
+
+                    roomMessage.PlayerId = player.Id;
+                    root.GetComponent<MessageSender>().Send(playerRoomComponent.RoomActorId, roomMessage);
+                    break;
+                }
                 case ILocationMessage actorLocationMessage:
                 {
                     long unitId = session.GetComponent<SessionPlayerComponent>().Player.Id;

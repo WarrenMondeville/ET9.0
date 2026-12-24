@@ -15,4 +15,6 @@
 [308, {"_t":"StartSceneConfig","_id":308,"Process":1,"Zone":1,"SceneType":"UnitCache","Name":"UnitCache","Port":0}],
 [309, {"_t":"StartSceneConfig","_id":309,"Process":1,"Zone":1,"SceneType":"Chat","Name":"Chat","Port":0}],
 [310, {"_t":"StartSceneConfig","_id":310,"Process":1,"Zone":1,"SceneType":"Map","Name":"Game","Port":0}],
+[401, {"_t":"StartSceneConfig","_id":401,"Process":1,"Zone":1,"SceneType":"LSMatch","Name":"LSMatch","Port":0}],
+[402, {"_t":"StartSceneConfig","_id":402,"Process":1,"Zone":1,"SceneType":"LSMap","Name":"LSMap","Port":0}],
 ]}
