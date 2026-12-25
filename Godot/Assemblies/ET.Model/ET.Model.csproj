@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ET.Model</AssemblyName>
+    <RootNamespace>ET</RootNamespace>
+    <DefineConstants>$(DefineConstants);GODOT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(RepoRoot)Source\Share\*\Model\**\*.cs" Link="Share\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(RepoRoot)Source\Client\*\Model\**\*.cs" Link="Client\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(RepoRoot)Assets\Scripts\Loader\HttpClientHelper.cs" Link="Client\HttpClientHelper.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ET.Core\ET.Core.csproj" />
+    <ProjectReference Include="..\ET.MemoryPack\ET.MemoryPack.csproj" />
+    <ProjectReference Include="..\ET.Recast\ET.Recast.csproj" />
+    <ProjectReference Include="..\Unity.Mathematics\ET.Mathematics.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="CommandLine">
+      <HintPath>$(RepoRoot)Assets\Plugins\CommandLine.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="MongoDB.Bson">
+      <HintPath>$(RepoRoot)Assets\Plugins\MongoDB\MongoDB.Bson.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Analyzer Include="$(RepoRoot)Source\Client\memorypack\Runtime\MemoryPack.Generator\MemoryPack.Generator.Roslyn3.dll" />
+  </ItemGroup>
+</Project>

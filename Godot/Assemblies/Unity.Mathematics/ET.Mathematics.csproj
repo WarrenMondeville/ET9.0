@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ET.Mathematics</AssemblyName>
+    <RootNamespace>ET</RootNamespace>
+    <DefineConstants>$(DefineConstants);DOTNET;UNITY_DOTSPLAYER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Source\**\*.cs" />
+  </ItemGroup>
+</Project>

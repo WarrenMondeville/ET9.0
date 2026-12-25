@@ -1,0 +1,7 @@
+{
+  "codeMode": "c",
+  "sceneName": "StateSync",
+  "loginAddress": "127.0.0.1:10106",
+  "logLevel": 0,
+  "smoke": ""
+}

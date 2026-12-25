@@ -74,3 +74,11 @@ Source/Tools/*/Exe/
 Assets/Res/Code/
 Assets/Res/AotDlls/
 /Packages/packages-lock.json
+
+# Godot 客户端（本地构建/导入产物与同步来的生成配表不入库）
+Godot/.godot/
+Godot/Assemblies/**/bin/
+Godot/Assets/Config/Bytes/
+/ET-Godot.sln
+/ET-Godot.sln.*
+
