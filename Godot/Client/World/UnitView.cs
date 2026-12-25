@@ -240,4 +240,32 @@ namespace ET.Client
             await ETTask.CompletedTask;
         }
     }
+
+    [Event(SceneType.Current)]
+    public class MoveStart_PlayGodotRun : AEvent<Scene, MoveStart>
+    {
+        protected override async ETTask Run(Scene scene, MoveStart args)
+        {
+            Node3D node = args.Unit.GetComponent<GodotUnitComponent>()?.Node;
+            if (node != null && GodotObject.IsInstanceValid(node))
+            {
+                GodotUnitAnimation.Play(node, "Run", 1f, true);
+            }
+            await ETTask.CompletedTask;
+        }
+    }
+
+    [Event(SceneType.Current)]
+    public class MoveStop_PlayGodotIdle : AEvent<Scene, MoveStop>
+    {
+        protected override async ETTask Run(Scene scene, MoveStop args)
+        {
+            Node3D node = args.Unit.GetComponent<GodotUnitComponent>()?.Node;
+            if (node != null && GodotObject.IsInstanceValid(node))
+            {
+                GodotUnitAnimation.Play(node, "Idle", 1f, false);
+            }
+            await ETTask.CompletedTask;
+        }
+    }
 }
