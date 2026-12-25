@@ -1,0 +1,242 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Client/UI/Components/UIList.cs" id="1_list"]
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.09, 0.13, 0.94)
+mouse_filter = 0
+layout_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -340.0
+offset_right = 460.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+separation = 10
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+text = "DlgRoleInfo"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+layout_mode = 2
+
+[node name="Header" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="E_power" type="Label" parent="Panel/VBox/Header"]
+text = "战力值: 0"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_attributePoint" type="Label" parent="Panel/VBox/Header"]
+text = "0"
+layout_mode = 2
+
+[node name="E_UpLevel" type="Button" parent="Panel/VBox/Header"]
+text = "升级"
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="Content" type="HBoxContainer" parent="Panel/VBox"]
+size_flags_vertical = 3
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="Grid" type="GridContainer" parent="Panel/VBox/Content"]
+columns = 2
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="ES_EquipItem_Head" type="HBoxContainer" parent="Panel/VBox/Content/Grid"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_Icon" type="Label" parent="Panel/VBox/Content/Grid/ES_EquipItem_Head"]
+text = "空"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Quality" type="Button" parent="Panel/VBox/Content/Grid/ES_EquipItem_Head"]
+text = "查看"
+custom_minimum_size = Vector2(64, 36)
+layout_mode = 2
+
+[node name="ES_EquipItem_Clothes" type="HBoxContainer" parent="Panel/VBox/Content/Grid"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_Icon" type="Label" parent="Panel/VBox/Content/Grid/ES_EquipItem_Clothes"]
+text = "空"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Quality" type="Button" parent="Panel/VBox/Content/Grid/ES_EquipItem_Clothes"]
+text = "查看"
+custom_minimum_size = Vector2(64, 36)
+layout_mode = 2
+
+[node name="ES_EquipItem_Shoes" type="HBoxContainer" parent="Panel/VBox/Content/Grid"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_Icon" type="Label" parent="Panel/VBox/Content/Grid/ES_EquipItem_Shoes"]
+text = "空"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Quality" type="Button" parent="Panel/VBox/Content/Grid/ES_EquipItem_Shoes"]
+text = "查看"
+custom_minimum_size = Vector2(64, 36)
+layout_mode = 2
+
+[node name="ES_EquipItem_Ring" type="HBoxContainer" parent="Panel/VBox/Content/Grid"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_Icon" type="Label" parent="Panel/VBox/Content/Grid/ES_EquipItem_Ring"]
+text = "空"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Quality" type="Button" parent="Panel/VBox/Content/Grid/ES_EquipItem_Ring"]
+text = "查看"
+custom_minimum_size = Vector2(64, 36)
+layout_mode = 2
+
+[node name="ES_EquipItem_Weapon" type="HBoxContainer" parent="Panel/VBox/Content/Grid"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_Icon" type="Label" parent="Panel/VBox/Content/Grid/ES_EquipItem_Weapon"]
+text = "空"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Quality" type="Button" parent="Panel/VBox/Content/Grid/ES_EquipItem_Weapon"]
+text = "查看"
+custom_minimum_size = Vector2(64, 36)
+layout_mode = 2
+
+[node name="ES_EquipItem_Shield" type="HBoxContainer" parent="Panel/VBox/Content/Grid"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_Icon" type="Label" parent="Panel/VBox/Content/Grid/ES_EquipItem_Shield"]
+text = "空"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Quality" type="Button" parent="Panel/VBox/Content/Grid/ES_EquipItem_Shield"]
+text = "查看"
+custom_minimum_size = Vector2(64, 36)
+layout_mode = 2
+
+[node name="AttrBox" type="VBoxContainer" parent="Panel/VBox/Content"]
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="ES_AttributeItem" type="HBoxContainer" parent="Panel/VBox/Content/AttrBox"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_AttributeValue" type="Label" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem"]
+text = "属性: 0"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Add" type="Button" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem"]
+text = "+"
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="ES_AttributeItem1" type="HBoxContainer" parent="Panel/VBox/Content/AttrBox"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_AttributeValue" type="Label" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem1"]
+text = "属性: 0"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Add" type="Button" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem1"]
+text = "+"
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="ES_AttributeItem2" type="HBoxContainer" parent="Panel/VBox/Content/AttrBox"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_AttributeValue" type="Label" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem2"]
+text = "属性: 0"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Add" type="Button" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem2"]
+text = "+"
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="ES_AttributeItem3" type="HBoxContainer" parent="Panel/VBox/Content/AttrBox"]
+size_flags_horizontal = 3
+separation = 6
+layout_mode = 2
+
+[node name="E_AttributeValue" type="Label" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem3"]
+text = "属性: 0"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Add" type="Button" parent="Panel/VBox/Content/AttrBox/ES_AttributeItem3"]
+text = "+"
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+
+[node name="AttrTitle" type="Label" parent="Panel/VBox"]
+text = "详细属性"
+layout_mode = 2
+
+[node name="E_attrs" type="ScrollContainer" parent="Panel/VBox"]
+script = ExtResource("1_list")
+custom_minimum_size = Vector2(0, 150)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+layout_mode = 2
+
+[node name="E_close" type="Button" parent="Panel/VBox"]
+text = "关闭"
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2

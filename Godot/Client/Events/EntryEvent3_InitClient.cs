@@ -4,10 +4,11 @@ using ET.GodotClient;
 namespace ET.Client
 {
     [Event(SceneType.StateSync)]
-    public class EntryEvent3_InitClient: AEvent<Scene, EntryEvent3>
+    public class EntryEvent3_InitClient : AEvent<Scene, EntryEvent3>
     {
         protected override async ETTask Run(Scene root, EntryEvent3 args)
         {
+            root.AddComponent<GlobalComponent>();
             root.AddComponent<PlayerComponent>();
             root.AddComponent<CurrentScenesComponent>();
             root.AddComponent<AccountInfoComponent>();
@@ -21,14 +22,17 @@ namespace ET.Client
             root.AddComponent<RankComponent>();
             root.AddComponent<TaskComponent>();
 
-            if (!string.IsNullOrEmpty(GodotBootConfig.Smoke))
+            EventSystem.Instance.Publish(root, new ET.EventType.AfterCreateClientScene() { ClientScene = root });
+            await EventSystem.Instance.PublishAsync(root, new ET.EventType.AppStartInitFinish() { ClientScene = root });
+
+            if (GodotBootConfig.Smoke == "ui")
+            {
+                await GodotUiSmokeRunner.RunAsync(root);
+            }
+            else if (!string.IsNullOrEmpty(GodotBootConfig.Smoke))
             {
                 await GodotSmokeRunner.RunAsync(root);
-                return;
             }
-
-            Log.Info("[Godot] client model initialized; UI bootstrap is not attached yet");
-            await ETTask.CompletedTask;
         }
     }
 }

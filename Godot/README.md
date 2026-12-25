@@ -1,0 +1,57 @@
+# ET Godot 客户端（4.8 / .NET 10）
+
+本目录是 Unity 客户端的 Godot 4.8 并行迁移工程。服务端、协议、配表生成器和共享逻辑仍以 `Source/` 下源码为唯一来源，Godot 侧工程只在构建时链接编译，不复制逻辑代码。
+
+## 目录
+
+| 路径 | 说明 |
+| --- | --- |
+| `project.godot` | Godot 4.8 工程，入口 `Main.tscn` |
+| `global.json` | 固定 Godot 侧 .NET SDK 10.0.x；根目录 `global.json` 仍固定 8.0.x 给服务端/VS2022 |
+| `ETGodot.csproj` | Godot 主程序集（Bootstrap、Godot EUI、Node 脚本与已迁移 View） |
+| `Assemblies/` | .NET 10 类库：`ET.Core` / `ET.Model` / `ET.Recast`，以及从 Unity 包复制的 `Unity.Mathematics` 源码；与 Godot 编辑器脚本扫描隔离（`.gdignore`） |
+| `Client/` | Bootstrap、日志、资源配置读取、异步资源加载、EUI、窗口逻辑、场景/单位/帧同步视图 |
+| `Assets/UI` | `.tscn` 窗口与列表单元格场景（由 `Tools/generate_ui_scenes.py` 生成初版，可继续美术化） |
+| `Assets/Scenes` | `Map1.tscn` / `Map2.tscn`（当前是基础地形/相机/灯光，待替换为正式美术场景） |
+| `Assets/Unit` | `Unit.tscn`（当前是胶囊体占位，待替换为 Skeleton 模型与动画） |
+| `Assets/Fonts` | 复用的中文字体 `SweiB2LegCJKsc-Medium.ttf` |
+| `Tools/` | 场景生成脚本（非运行时代码） |
+
+## 运行与构建
+
+```powershell
+# 1. 同步客户端配表字节到 Godot/Assets/Config/Bytes（生成物，不入库）
+powershell -ExecutionPolicy Bypass -File Source/sync-godot-assets.ps1
+
+# 2. 构建 Godot 客户端程序集（第一次换机器可加 -Restore 从本机 Godot 的 nupkgs 还原 SDK）
+powershell -ExecutionPolicy Bypass -File Source/build-godot.ps1
+powershell -ExecutionPolicy Bypass -File Source/build-godot.ps1 -Restore
+
+# 3. 用编辑器打开 Godot/（本机 D:\AI\Godot4.8\Godot_v4.8-stable_mono_win64.exe）
+```
+
+> Godot 4.8 的 `Godot.NET.Sdk` 目标框架为 `net10.0`，因此必须在 `Godot/` 目录下执行 `dotnet` 命令以命中嵌套的 `global.json`；不要在仓库根构建 Godot 工程。
+
+### Headless 自动化验证
+
+先确保本地 ET 服务端已在默认端口运行，再执行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode ui
+powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
+```
+
+`-Mode ui` 会用全新账号走完整界面链路：登录 → 选服 → 创建角色 → 进地图 → 主界面 → 依次打开并关闭背包/角色/打造/任务/排行/聊天/冒险窗口，并验证单位模型位置变更能同步到 Godot 节点。测试账号按时间戳生成，不依赖预先存在于数据库的角色。
+
+`GodotConsole` 默认的 `--headless --import` 在本机 4.8 上会死循环，需要导入新资源时使用带窗口的编辑器导入：
+
+```powershell
+& "D:\AI\Godot4.8\Godot_v4.8-stable_mono_win64_console.exe" --path Godot --import
+```
+
+## 当前实现范围与已知差距
+
+- 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、单位创建与位置同步、地图切换、基础右键点击移动、帧同步视图（占位单位/相机/输入）。
+- 已放弃：YooAsset、HybridCLR、DOTween、Unity InputSystem/UGUI/TextMeshPro。资源改由 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）异步加载，配表用 `FileAccess` 读取。
+- 待完成：把 Unity 预制体/地图/骨架的正式美术与动画导入 Godot 替换当前占位场景；补全图标图集、音效、特效；Windows 导出模板安装与 PCK 导出验收；把 Unity 版剩余 UI 视觉细节对齐后，再移除 Unity 专属目录。
+- 修改了共享层 `ObjectWait.Wait` 与 `LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`：先登记等待再发请求，修复“场景切换完成通知先于 EnterGame 响应到达”的丢唤醒竞态；服务端 157 条测试已回归通过。

@@ -1,0 +1,53 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.09, 0.13, 0.94)
+mouse_filter = 0
+layout_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -190.0
+offset_top = -90.0
+offset_right = 190.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+separation = 10
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+text = "DlgLoading"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+layout_mode = 2
+
+[node name="Tip" type="Label" parent="Panel/VBox"]
+text = "加载中…"
+horizontal_alignment = 1
+layout_mode = 2
+
+[node name="E_Progress" type="ProgressBar" parent="Panel/VBox"]
+value = 0.0
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2

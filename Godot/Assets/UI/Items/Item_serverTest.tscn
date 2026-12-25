@@ -1,0 +1,52 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.16, 0.22, 0.95)
+mouse_filter = 0
+layout_mode = 1
+
+[node name="EI_serverTest" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.2, 0.5, 0.5, 0.5)
+layout_mode = 1
+
+[node name="EButton_select" type="Button" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = ""
+layout_mode = 1
+
+[node name="Toggle" type="Label" parent="EButton_select"]
+text = "选择区服"
+horizontal_alignment = 1
+vertical_alignment = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+layout_mode = 1
+
+[node name="E_serverTestTip" type="Label" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+text = "区服"
+horizontal_alignment = 1
+vertical_alignment = 0
+mouse_filter = 2
+layout_mode = 1

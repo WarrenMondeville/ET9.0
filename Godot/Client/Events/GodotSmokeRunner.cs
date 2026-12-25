@@ -45,7 +45,7 @@ namespace ET.Client
                 RoleInfosComponent roleInfos = root.GetComponent<RoleInfosComponent>();
                 if (roleInfos.RoleInfos.Count == 0)
                 {
-                    string roleName = "GodotSmoke";
+                    string roleName = "GodotSmokeFi";
                     error = await LoginHelper.CreateRole(root, roleName);
                     GD.Print($"[GodotSmoke] CreateRole({roleName})={error}");
                     if (error != ErrorCode.ERR_Success)

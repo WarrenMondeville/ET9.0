@@ -1,0 +1,36 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.16, 0.22, 0.95)
+mouse_filter = 0
+layout_mode = 1
+
+[node name="Row" type="HBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+separation = 6
+layout_mode = 1
+
+[node name="E_Name" type="Label" parent="Row"]
+text = "玩家:"
+layout_mode = 2
+
+[node name="E_Content" type="Label" parent="Row"]
+text = "消息"
+size_flags_horizontal = 3
+autowrap_mode = 3
+layout_mode = 2

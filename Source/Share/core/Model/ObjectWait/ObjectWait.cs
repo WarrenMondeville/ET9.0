@@ -82,9 +82,10 @@ namespace ET
         public async ETTask<T> Wait<T>() where T : struct, IWaitType
         {
             ResultCallback<T> tcs = new ResultCallback<T>();
-            ETCancellationToken cancellationToken = await ETTaskHelper.GetContextAsync<ETCancellationToken>();
-            this.tcss.Add(typeof (T), tcs);
-
+            ETTask<T> waitTask = tcs.Task;
+            // 先登记再等待上下文，避免 Notify 先到导致通知丢失（例如 EnterGame 的响应晚于场景切换完成）。
+            this.tcss.Add(typeof(T), tcs);
+            ETCancellationToken cancellationToken = null;
             void CancelAction()
             {
                 this.Notify(new T() { Error = WaitTypeError.Cancel });
@@ -93,12 +94,17 @@ namespace ET
             T ret;
             try
             {
+                cancellationToken = await ETTaskHelper.GetContextAsync<ETCancellationToken>();
                 cancellationToken?.Add(CancelAction);
-                ret = await tcs.Task;
+                ret = await waitTask;
             }
             finally
             {
                 cancellationToken?.Remove(CancelAction);
+                if (this.tcss.TryGetValue(typeof(T), out object current) && ReferenceEquals(current, tcs))
+                {
+                    this.tcss.Remove(typeof(T));
+                }
             }
             return ret;
         }

@@ -1,0 +1,102 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Root" type="Control"]
+mouse_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Top" type="PanelContainer" parent="."]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 64.0
+grow_horizontal = 2
+layout_mode = 1
+
+[node name="HBox" type="HBoxContainer" parent="Top"]
+separation = 18
+layout_mode = 2
+
+[node name="E_lv" type="Label" parent="Top/HBox"]
+text = "LV.1"
+layout_mode = 2
+
+[node name="E_gold" type="Label" parent="Top/HBox"]
+text = "0"
+layout_mode = 2
+
+[node name="E_exp" type="Label" parent="Top/HBox"]
+text = "0"
+layout_mode = 2
+
+[node name="Brand" type="Label" parent="Top/HBox"]
+text = "ET Godot 4.8"
+horizontal_alignment = 2
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="Bottom" type="PanelContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -96.0
+grow_horizontal = 2
+grow_vertical = 0
+layout_mode = 1
+
+[node name="HBox" type="HBoxContainer" parent="Bottom"]
+alignment = 1
+separation = 10
+layout_mode = 2
+
+[node name="E_role" type="Button" parent="Bottom/HBox"]
+text = "角色"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="E_bag" type="Button" parent="Bottom/HBox"]
+text = "背包"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="E_forge" type="Button" parent="Bottom/HBox"]
+text = "打造"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="E_task" type="Button" parent="Bottom/HBox"]
+text = "任务"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="E_adventure" type="Button" parent="Bottom/HBox"]
+text = "冒险"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="E_rank" type="Button" parent="Bottom/HBox"]
+text = "排行"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="E_chat" type="Button" parent="Bottom/HBox"]
+text = "聊天"
+custom_minimum_size = Vector2(110, 48)
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="."]
+text = "右键点击地面移动，T 键切换地图"
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -128.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+horizontal_alignment = 1
+layout_mode = 1

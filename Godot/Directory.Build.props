@@ -7,6 +7,6 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
-    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0108;CS0114;CS1591;CS0618;MSB3277;MSB3243</NoWarn>
+    <NoWarn>$(NoWarn);CS0168;CS0169;CS0219;CS0649;CS0414;CS0108;CS0114;CS1591;CS0618;CS3021;CS8981;CS9192;CS9193;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8619;CA2022;CA2265;MSB3277;MSB3243</NoWarn>
   </PropertyGroup>
 </Project>

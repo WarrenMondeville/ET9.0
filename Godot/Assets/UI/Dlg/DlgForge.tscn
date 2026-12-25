@@ -1,0 +1,137 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Client/UI/Components/UIList.cs" id="1_list"]
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.09, 0.13, 0.94)
+mouse_filter = 0
+layout_mode = 1
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -460.0
+offset_top = -340.0
+offset_right = 460.0
+offset_bottom = 340.0
+grow_horizontal = 2
+grow_vertical = 2
+layout_mode = 1
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+separation = 10
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+text = "DlgForge"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 24
+layout_mode = 2
+
+[node name="MaterialRow" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="Mat1Label" type="Label" parent="Panel/VBox/MaterialRow"]
+text = "铁:"
+layout_mode = 2
+
+[node name="E_Mat1" type="Label" parent="Panel/VBox/MaterialRow"]
+text = "0"
+layout_mode = 2
+
+[node name="Mat2Label" type="Label" parent="Panel/VBox/MaterialRow"]
+text = "皮毛:"
+layout_mode = 2
+
+[node name="E_Mat2" type="Label" parent="Panel/VBox/MaterialRow"]
+text = "0"
+layout_mode = 2
+
+[node name="Queues" type="HBoxContainer" parent="Panel/VBox"]
+layout_mode = 2
+
+[node name="ES_MakeQueue1" type="PanelContainer" parent="Panel/VBox/Queues"]
+custom_minimum_size = Vector2(0, 96)
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBox/Queues/ES_MakeQueue1"]
+separation = 4
+layout_mode = 2
+
+[node name="E_EquipItem" type="Label" parent="Panel/VBox/Queues/ES_MakeQueue1/VBox"]
+text = "空"
+layout_mode = 2
+
+[node name="E_MakeTime" type="ProgressBar" parent="Panel/VBox/Queues/ES_MakeQueue1/VBox"]
+min_value = 0.0
+max_value = 1.0
+step = 0.001
+value = 0.0
+layout_mode = 2
+
+[node name="E_LeftTime" type="Label" parent="Panel/VBox/Queues/ES_MakeQueue1/VBox"]
+text = ""
+layout_mode = 2
+
+[node name="E_Recive" type="Button" parent="Panel/VBox/Queues/ES_MakeQueue1/VBox"]
+text = "领取"
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="ES_MakeQueue2" type="PanelContainer" parent="Panel/VBox/Queues"]
+custom_minimum_size = Vector2(0, 96)
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBox/Queues/ES_MakeQueue2"]
+separation = 4
+layout_mode = 2
+
+[node name="E_EquipItem" type="Label" parent="Panel/VBox/Queues/ES_MakeQueue2/VBox"]
+text = "空"
+layout_mode = 2
+
+[node name="E_MakeTime" type="ProgressBar" parent="Panel/VBox/Queues/ES_MakeQueue2/VBox"]
+min_value = 0.0
+max_value = 1.0
+step = 0.001
+value = 0.0
+layout_mode = 2
+
+[node name="E_LeftTime" type="Label" parent="Panel/VBox/Queues/ES_MakeQueue2/VBox"]
+text = ""
+layout_mode = 2
+
+[node name="E_Recive" type="Button" parent="Panel/VBox/Queues/ES_MakeQueue2/VBox"]
+text = "领取"
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+
+[node name="E_Production" type="ScrollContainer" parent="Panel/VBox"]
+script = ExtResource("1_list")
+custom_minimum_size = Vector2(0, 260)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+layout_mode = 2
+
+[node name="E_close" type="Button" parent="Panel/VBox"]
+text = "关闭"
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2

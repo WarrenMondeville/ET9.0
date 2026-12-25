@@ -1,5 +1,7 @@
 # 文档目录（Book）
 
+> 当前分支同时包含 Godot 4.8 并行迁移工程：见 [Godot/README.md](Godot/README.md)。Unity 客户端在 Godot 版完成正式美术/导出验收前保留，服务端与共享源码不变。
+
 当前工程（Unity `2022.3.62f3c1`，源码在 `Source/`，YooAsset 2.3.6 / HybridCLR v10.0.0 官方包）相关文档：
 
 | 文档 | 说明 |

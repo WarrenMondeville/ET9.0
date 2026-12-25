@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
+size = Vector2(60, 60)
+
+[sub_resource type="StandardMaterial3D" id="Mat_1"]
+albedo_color = Color(0.28, 0.42, 0.3, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_2"]
+albedo_color = Color(0.18, 0.2, 0.26, 1)
+
+[node name="Map1" type="Node3D"]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_1")
+surface_material_override/0 = SubResource("Mat_1")
+
+[node name="Block1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.5, 8)
+mesh = SubResource("PlaneMesh_1")
+surface_material_override/0 = SubResource("Mat_2")
+
+[node name="MainCamera" type="Camera3D" parent="."]
+position = Vector3(0, 16, 16)
+rotation = Vector3(-0.7853982, 0, 0)
+current = true
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -35, 0)
+shadow_enabled = true

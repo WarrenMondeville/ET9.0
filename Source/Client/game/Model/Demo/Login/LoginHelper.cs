@@ -203,6 +203,9 @@ namespace ET.Client
             AccountInfoComponent accountInfoComponent = zoneScene.GetComponent<AccountInfoComponent>();
             long currentRoleId = zoneScene.GetComponent<RoleInfosComponent>().CurrentRoleId;
             zoneScene.GetComponent<PlayerComponent>().MyId = currentRoleId;
+            ObjectWait objectWait = zoneScene.GetComponent<ObjectWait>();
+            // 先登记等待：服务器可能在 EnterGame 响应之前就把场景切换完成的通知送到主线程。
+            ETTask<Wait_SceneChangeFinish> sceneChangeFinishTask = objectWait.Wait<Wait_SceneChangeFinish>();
             NetClient2Main_EnterGame g2CEnterGame;
             try
             {
@@ -211,24 +214,27 @@ namespace ET.Client
             }
             catch (Exception e)
             {
+                objectWait.Notify(new Wait_SceneChangeFinish() { Error = WaitTypeError.Cancel });
                 Log.Error(e);
                 return ErrorCode.ERR_NetWorkError;
             }
 
             if (g2CEnterGame == null)
             {
+                objectWait.Notify(new Wait_SceneChangeFinish() { Error = WaitTypeError.Cancel });
                 return ErrorCode.ERR_NetWorkError;
             }
 
             if (g2CEnterGame.Error != ErrorCode.ERR_Success)
             {
+                objectWait.Notify(new Wait_SceneChangeFinish() { Error = WaitTypeError.Cancel });
                 Log.Error(g2CEnterGame.Error.ToString());
                 return g2CEnterGame.Error;
             }
 
             Log.Debug("enter game success!");
             zoneScene.GetComponent<PlayerComponent>().MyId = g2CEnterGame.MyId;
-            await zoneScene.GetComponent<ObjectWait>().Wait<Wait_SceneChangeFinish>();
+            await sceneChangeFinishTask;
             return ErrorCode.ERR_Success;
         }
     }

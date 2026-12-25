@@ -1,0 +1,54 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="Root" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.16, 0.22, 0.95)
+mouse_filter = 0
+layout_mode = 1
+
+[node name="VBox" type="VBoxContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+separation = 4
+layout_mode = 1
+
+[node name="HBox" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+
+[node name="E_TaskName" type="Label" parent="VBox/HBox"]
+text = "任务"
+size_flags_horizontal = 3
+layout_mode = 2
+
+[node name="E_Progress" type="Label" parent="VBox/HBox"]
+text = "0/1"
+layout_mode = 2
+
+[node name="E_Reward" type="Label" parent="VBox/HBox"]
+text = "0"
+size_flags_horizontal = 3
+horizontal_alignment = 2
+layout_mode = 2
+
+[node name="E_Des" type="Label" parent="VBox"]
+text = "描述"
+autowrap_mode = 3
+layout_mode = 2
+
+[node name="E_Recive" type="Button" parent="VBox"]
+text = "领取奖励"
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
