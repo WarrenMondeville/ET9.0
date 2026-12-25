@@ -7,9 +7,9 @@
 | 路径 | 说明 |
 | --- | --- |
 | `project.godot` | Godot 4.8 工程，入口 `Main.tscn` |
-| `global.json` | 固定 Godot 侧 .NET SDK 10.0.x；根目录 `global.json` 仍固定 8.0.x 给服务端/VS2022 |
+| `global.json` | 固定 Godot 侧 SDK 10.0.x；根 `global.json` 同为 10.0.x（服务端与客户端统一 .NET 10） |
 | `ETGodot.csproj` | Godot 主程序集（Bootstrap、Godot EUI、Node 脚本与已迁移 View） |
-| `Assemblies/` | .NET 10 类库：`ET.Core` / `ET.Model` / `ET.Recast` / `ET.MemoryPack` / `ET.Mathematics`；数学源码统一放在 `Source/ThirdParty/Unity.Mathematics`，与服务端共用 |
+| `Assemblies/` | .NET 10 类库：`ET.Core` / `ET.Model` / `ET.Recast` / `ET.Mathematics`；数学源码在 `Source/ThirdParty/Unity.Mathematics`，MemoryPack 使用 NuGet `1.22.0` |
 | `Client/` | Bootstrap、日志、资源配置读取、异步资源加载、EUI、窗口逻辑、场景/单位/帧同步视图 |
 | `Assets/UI` | `.tscn` 窗口与列表单元格场景（由 `Tools/generate_ui_scenes.py` 生成初版，可继续美术化） |
 | `Assets/Scenes` | `Map1.tscn` / `Map2.tscn`：由 Unity 场景的 77/22 个内置 Cube 与 Ground 经坐标转换生成（含相机、方向光与地面碰撞） |

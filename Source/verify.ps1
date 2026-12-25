@@ -49,8 +49,7 @@ function Invoke-DotnetTest([string]$project, [string]$workingDir) {
 function Test-Encoding {
     Step "encoding / line endings"
     $skipPrefix = @("Logs/", "Bin/", "Godot/.godot/", "Godot/Build/", "Source/ThirdParty/Unity.Mathematics/",
-        "Source/Share/recast/", "Source/Client/memorypack/Runtime/MemoryPack.Core/",
-        "Source/Client/memorypack/Runtime/MemoryPack.Generator/", "Source/Tools/")
+        "Source/Share/recast/", "Source/ThirdParty/Unity.Mathematics/", "Source/Tools/")
     $files = git ls-files "*.cs" "*.md" "*.csproj" "*.props" "*.json" "*.ps1" "*.py" "*.tscn" "*.godot" "*.cfg"
     $badBom = @()
     $badEol = @()

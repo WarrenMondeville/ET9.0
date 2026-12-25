@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFramework>net8.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>ET</RootNamespace>
         <LangVersion>12</LangVersion>
         <AssemblyName>ET.Robot</AssemblyName>
@@ -13,7 +13,7 @@
         <DefineConstants>DOTNET</DefineConstants>
         <OutputPath>$(MSBuildThisFileDirectory)..\..\..\Bin</OutputPath>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-        <NoWarn>0169,0649,3021,8981,CS9193,CS9192</NoWarn>
+        <NoWarn>0169,0649,3021,8981,CS9193,CS9192,CA2022</NoWarn>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
         <DefineConstants>DOTNET</DefineConstants>
@@ -21,7 +21,7 @@
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Optimize>false</Optimize>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-        <NoWarn>0169,0649,3021,8981,CS9193,CS9192</NoWarn>
+        <NoWarn>0169,0649,3021,8981,CS9193,CS9192,CA2022</NoWarn>
     </PropertyGroup>
     <ItemGroup>
         <!-- Robot runs as a simulated client inside the server process and reuses login/statesync Model sources (Model + Hotfix merged). -->

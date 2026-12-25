@@ -14,11 +14,7 @@ namespace ET
     public sealed class MemoryPackComponentsCollectionFormatter : MemoryPackFormatter<ComponentsCollection>
     {
         [Preserve]
-#if UNITY || GODOT
-        public override void Serialize(ref MemoryPackWriter writer, ref ComponentsCollection? value)
-#else
         public override void Serialize<TBufferWriter>(ref MemoryPackWriter<TBufferWriter> writer, scoped ref ComponentsCollection? value)
-#endif
         {
             if (value == null)
             {
@@ -44,11 +40,7 @@ namespace ET
         }
 
         [Preserve]
-#if UNITY || GODOT
-        public override void Deserialize(ref MemoryPackReader reader, ref ComponentsCollection? value)
-#else
         public override void Deserialize(ref MemoryPackReader reader, scoped ref ComponentsCollection? value)
-#endif
         {
             if (!reader.TryReadCollectionHeader(out int length))
             {

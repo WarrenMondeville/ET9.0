@@ -3,7 +3,7 @@
     构建 Godot 4.8 客户端 C# 程序集。
 
 .DESCRIPTION
-    Godot 4.8 的 C# 程序集目标框架是 net10.0，而仓库根 global.json 固定 8.0.x 供服务端和 VS2022 使用；
+    Godot 4.8 的 C# 程序集目标框架是 net10.0，根 global.json 与 Godot/global.json 均固定 10.0.x；
     因此所有构建命令都在 Godot/ 目录下执行，以命中 Godot/global.json（10.0.x）。
 #>
 param(

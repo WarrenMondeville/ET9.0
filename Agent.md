@@ -5,14 +5,14 @@
 - 服务端：.NET 8，入口 `Source/Server/App/ET.App.csproj`，输出到根目录 `Bin/`。
 - 客户端：Godot 4.8（C# / .NET 10），工程在 `Godot/`，入口 `Godot/Main.tscn`。Unity、YooAsset、HybridCLR 已移除。
 - 共享逻辑：ECS / Actor / Fiber / 网络 / MemoryPack / Protobuf / MongoDB BSON / Recast / 帧同步，位于 `Source/Share` 与 `Source/Client/*/Model`。
-- SDK：根 `global.json` 固定 8.0.x（服务端）；`Godot/global.json` 固定 10.0.x（Godot 4.8 的 `Godot.NET.Sdk` 目标为 net10.0）。Godot 相关 dotnet 命令必须在 `Godot/` 目录执行。
+- SDK：客户端与服务端统一使用 .NET 10（根 `global.json` 与 `Godot/global.json` 均固定 10.0.x）。Godot 相关 dotnet 命令在 `Godot/` 目录执行。
 
 ## 2. 目录
 
 | 路径 | 职责 |
 | --- | --- |
 | `Godot/` | Godot 工程：`project.godot`、`Main.tscn`、`ETGodot.csproj`、`export_presets.cfg`、`ETGodot.sln` |
-| `Godot/Assemblies/` | net10.0 类库：`ET.Core`、`ET.Model`、`ET.Recast`、`ET.MemoryPack`、`Unity.Mathematics`，链接编译 `Source/` 共享源码（数学源码位于 `Source/ThirdParty/Unity.Mathematics`） |
+| `Godot/Assemblies/` | net10.0 类库：`ET.Core`、`ET.Model`、`ET.Recast`、`ET.Mathematics`，链接编译 `Source/` 共享源码（数学源码位于 `Source/ThirdParty/Unity.Mathematics`） |
 | `Godot/Client/` | 启动泵、日志、资源加载、EUI 窗口栈、窗口逻辑、场景/单位/帧同步视图 |
 | `Godot/Assets/` | `UI/Dlg`、`UI/Items`、`Scenes/Map1|Map2.tscn`、`Unit/Unit.tscn` 与 Skeleton FBX/动画/贴图、`Fonts`、`Atlas/Icons`；`Config/Bytes` 为同步生成物（不入库） |
 | `Godot/Tests/ET.ClientModel.Tests/` | 客户端 Model/协议/配表测试（NUnit，66 条） |
@@ -66,7 +66,7 @@ powershell -ExecutionPolicy Bypass -File Source/verify.ps1
 - 文本 UTF-8 无 BOM + CRLF；`.ps1` 必须带 BOM。不整文件重写、不格式化无关代码。
 - 不入库：`Bin/`、`**/bin/`、`**/obj/`、`Logs/`、`Godot/.godot/`、`Godot/Build/`、`Godot/Assets/Config/Bytes/`、`Source/Tools/*/Exe/`、根 `ET-Godot.sln`。
 - 不手改生成文件与二进制产物；不执行 `git reset --hard`、`git checkout -- .`；阶段提交只 `git add <具体文件>`，不擅自 `git push`。
-- 第三方源码（`Source/Share/recast`、`Source/Client/memorypack/Runtime`、`Source/ThirdParty/Unity.Mathematics`）不做格式化/编码统一。
+- 第三方源码（`Source/Share/recast`、`Source/ThirdParty/Unity.Mathematics`）不做格式化；MemoryPack 客户端与服务端统一使用 NuGet `1.22.0`。
 - 未实机验证的部分要明确说明。
 
 ## 6. 当前已知差距

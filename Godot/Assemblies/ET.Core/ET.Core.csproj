@@ -9,7 +9,7 @@
     <Compile Include="$(RepoRoot)Source\Client\*\Core\**\*.cs" Link="Client\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ET.MemoryPack\ET.MemoryPack.csproj" />
+    <PackageReference Include="MemoryPack" Version="1.22.0" />
     <ProjectReference Include="..\ET.Recast\ET.Recast.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -21,6 +21,5 @@
       <HintPath>$(RepoRoot)Source\Libs\MongoDB.Bson.dll</HintPath>
       <Private>true</Private>
     </Reference>
-    <Analyzer Include="$(RepoRoot)Source\Client\memorypack\Runtime\MemoryPack.Generator\MemoryPack.Generator.Roslyn3.dll" />
   </ItemGroup>
 </Project>
