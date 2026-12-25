@@ -17,6 +17,7 @@
 | `Assets/Fonts` | 复用的中文字体 `SweiB2LegCJKsc-Medium.ttf` |
 | `Assets/Atlas/Icons` | 由 Unity 图集导出的 6 个物品图标 PNG（GIF 已转首帧 PNG） |
 | `Tools/` | UI 场景生成脚本（非运行时代码；不再覆盖 Map/Unit） |
+| `Tests/ET.ClientModel.Tests` | Godot 侧客户端模型单元测试（net10.0 + NUnit，66 条，覆盖配表/协议/背包装备/实体/伤害/请求校验） |
 | `export_presets.cfg` / `ETGodot.sln` | Windows 导出预设与 .NET 解决方案（导出时 Godot 需要） |
 
 ## 运行与构建
@@ -28,6 +29,9 @@ powershell -ExecutionPolicy Bypass -File Source/sync-godot-assets.ps1
 # 2. 构建 Godot 客户端程序集（第一次换机器可加 -Restore 从本机 Godot 的 nupkgs 还原 SDK）
 powershell -ExecutionPolicy Bypass -File Source/build-godot.ps1
 powershell -ExecutionPolicy Bypass -File Source/build-godot.ps1 -Restore
+
+# 2.1 运行客户端模型/协议/配表单元测试（66 条，不启动 Godot、不需要服务端）
+powershell -ExecutionPolicy Bypass -File Source/test-godot.ps1
 
 # 3. 用编辑器打开 Godot/（本机 D:\AI\Godot4.8\Godot_v4.8-stable_mono_win64.exe）
 ```
@@ -56,4 +60,5 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
 - 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、物品/装备图标、单位创建与位置/朝向初始化、位置同步、地图切换（Map1/Map2 已按 Unity 内置 Cube/Plane 数据转换）、Skeleton 皮肤与 9 个动画加载（移动时播放 Run、停下回到 Idle）、基础右键点击移动、帧同步视图（相机/输入/单位视图）。
 - 已放弃：YooAsset、HybridCLR、DOTween、Unity InputSystem/UGUI/TextMeshPro。资源改由 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）异步加载，配表用 `FileAccess` 读取。
 - 待完成：UI 仍为可操作的 Godot 原生控件布局，未逐像素还原 Unity 预制体风格；单位动画已接入 Idle/Run 切换，攻击/技能/受击等动作尚未接入业务事件；Unity 客户端专属目录（Assets/Packages/ProjectSettings/Unity View）暂保留，需先处理 Server 与生成工具仍依赖的 Assets/Res/excel 路径并完成 UI 视觉对照后再清理。
+- 测试缺口：原 Unity 版 131 条客户端用例中，66 条不依赖 Unity 的模型/协议/配表用例已迁入 `Godot/Tests/ET.ClientModel.Tests` 并通过；其余红点事件、窗口/列表绑定等 View 层用例仍留在 Unity 工程，待迁为 Godot headless 测试。
 - 修改了共享层 `ObjectWait.Wait`、`LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`（先登记等待再发请求，修复丢唤醒竞态）以及客户端 `UnitFactory.Create`（从 `UnitInfo` 回填初始位置/朝向）；服务端 157 条测试已回归通过。
