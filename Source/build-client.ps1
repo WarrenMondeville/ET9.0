@@ -75,17 +75,6 @@ foreach ($name in $obsoleteNames) {
     }
 }
 
-if (-not $SkipBuild) {
-    $variants = @("Player", "Editor")
-    if ($HotfixOnly) {
-        $variants = @("Player")
-    }
-    foreach ($variant in $variants) {
-        & dotnet build (Join-Path $clientDir "ET.View.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
-        if ($LASTEXITCODE -ne 0) { throw "Client build failed: $variant" }
-    }
-}
-
 function New-PlayerPluginMeta([string]$dllPath) {
     $metaPath = "$dllPath.meta"
     if (Test-Path $metaPath) { return }
@@ -174,9 +163,9 @@ PluginImporter:
 $editorOut = Join-Path $clientDir "bin\Editor"
 $playerOut = Join-Path $clientDir "bin\Player"
 
-if (-not $HotfixOnly) {
-    # AOT + hot-update assemblies for Unity Editor (project/MonoBehaviours, Editor API branches).
-    foreach ($name in ($aotNames + $hotfixNames)) {
+function Deploy-AotAssemblies {
+    # AOT assemblies for Unity Editor (project/MonoBehaviours, Editor API branches).
+    foreach ($name in $aotNames) {
         $dll = Join-Path $editorOut "$name.dll"
         $pdb = Join-Path $editorOut "$name.pdb"
         if (-not (Test-Path $dll)) { throw "Missing Editor build output: $dll" }
@@ -192,6 +181,43 @@ if (-not $HotfixOnly) {
         Copy-Item $dll $runtimeDir -Force
         if (Test-Path $pdb) { Copy-Item $pdb $runtimeDir -Force }
         New-PlayerPluginMeta (Join-Path $runtimeDir "$name.dll")
+    }
+}
+
+$loaderDll = Join-Path $repoRoot "Library\ScriptAssemblies\ET.Loader.dll"
+if (-not $SkipBuild -and -not $HotfixOnly -and -not (Test-Path $loaderDll)) {
+    # Fresh clone / freshly rebuilt Library: Unity's ET.Loader asmdef needs ET.Core etc. present first,
+    # while ET.Model/ET.View need Library\ScriptAssemblies\ET.Loader.dll to compile.
+    Write-Host "ET.Loader.dll missing, bootstrapping AOT assemblies for Unity asmdef compilation..." -ForegroundColor Yellow
+    foreach ($variant in @("Player", "Editor")) {
+        & dotnet build (Join-Path $clientDir "ET.Core.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
+        if ($LASTEXITCODE -ne 0) { throw "AOT bootstrap build failed: $variant" }
+    }
+    Deploy-AotAssemblies
+    throw "AOT assemblies deployed to Assets\Plugins\ET. 请切回 Unity 等待编译完成（生成 Library\ScriptAssemblies\ET.Loader.dll）后，重新运行 build-client.ps1。"
+}
+
+if (-not $SkipBuild) {
+    $variants = @("Player", "Editor")
+    if ($HotfixOnly) {
+        $variants = @("Player")
+    }
+    foreach ($variant in $variants) {
+        & dotnet build (Join-Path $clientDir "ET.View.csproj") -v m -nologo "-p:Variant=$variant" "-p:UnityManagedDir=$UnityManagedDir"
+        if ($LASTEXITCODE -ne 0) { throw "Client build failed: $variant" }
+    }
+}
+
+if (-not $HotfixOnly) {
+    Deploy-AotAssemblies
+
+    # Hot-update assemblies for Unity Editor (project/MonoBehaviours, Editor API branches).
+    foreach ($name in $hotfixNames) {
+        $dll = Join-Path $editorOut "$name.dll"
+        $pdb = Join-Path $editorOut "$name.pdb"
+        if (-not (Test-Path $dll)) { throw "Missing Editor build output: $dll" }
+        Copy-Item $dll $editorDir -Force
+        if (Test-Path $pdb) { Copy-Item $pdb $editorDir -Force }
     }
 }
 
