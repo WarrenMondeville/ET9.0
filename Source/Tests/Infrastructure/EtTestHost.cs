@@ -23,7 +23,7 @@ namespace ET.Tests.Infrastructure
     ///     （内部会 Pump），否则 <c>await Task.Delay</c>、<c>await Task.WhenAll</c> 永远不会恢复。
     ///   * ET 的 World / 单例是进程级静态状态，因此 <c>ET.Tests</c> 已关闭 xUnit 并行
     ///     （见 Infrastructure/EtTestAssembly.cs），不要在本宿主之外再初始化一次 World。
-    ///   * 服务端配置加载用相对路径 <c>Assets/Res/excel/...</c>（ConstValue.ExcelPackagePath），
+    ///   * 服务端配置加载用相对路径 <c>Config/...</c>（ConstValue.ExcelPackagePath），
     ///     所以初始化时把当前目录切到仓库根。
     /// </summary>
     public static class EtTestHost
@@ -40,7 +40,7 @@ namespace ET.Tests.Infrastructure
 
         private static int sceneSeq;
 
-        /// <summary>仓库根目录（含 Assets/Res/excel 的那一层）</summary>
+        /// <summary>仓库根目录（含 Config/Bytes 的那一层）</summary>
         public static string RepoRoot { get; private set; }
 
         /// <summary>测试日志（可以断言没有 Error）</summary>
@@ -84,7 +84,7 @@ namespace ET.Tests.Infrastructure
         private static void Initialize()
         {
             RepoRoot = FindRepoRoot();
-            // 服务端 ConfigLoaderInvoker 用的是相对路径 Assets/Res/excel/Config/Bytes/s/...
+            // 服务端 ConfigLoaderInvoker 用的是相对路径 Config/Bytes/s/...
             Directory.SetCurrentDirectory(RepoRoot);
 
             // FiberManager 的 MainThreadScheduler 构造时会把当前线程的 SynchronizationContext 换成 ET 的。
@@ -146,7 +146,7 @@ namespace ET.Tests.Infrastructure
             DirectoryInfo dir = new(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (Directory.Exists(Path.Combine(dir.FullName, "Assets", "Res", "excel", "Config", "Bytes"))
+                if (Directory.Exists(Path.Combine(dir.FullName, "Config", "Bytes"))
                     && Directory.Exists(Path.Combine(dir.FullName, "Source", "Server")))
                 {
                     return dir.FullName;
@@ -156,7 +156,7 @@ namespace ET.Tests.Infrastructure
             }
 
             throw new InvalidOperationException(
-                $"找不到仓库根目录（从 {AppContext.BaseDirectory} 向上没有 Assets/Res/excel 与 Source/Server）");
+                $"找不到仓库根目录（从 {AppContext.BaseDirectory} 向上没有 Config/Bytes 与 Source/Server）");
         }
 
         /// <summary>

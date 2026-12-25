@@ -61,9 +61,9 @@ namespace ET
         private static string ServerClassDir;
         private static string CSClassDir;
 
-        private const string jsonDir = "./Assets/Res/excel/Config/Json";
+        private const string jsonDir = "./Config/Json";
 
-        private const string serverProtoDir = "./Assets/Res/excel/Config/Bytes";
+        private const string serverProtoDir = "./Config/Bytes";
         private static Assembly[] configAssemblies = new Assembly[3];
 
         private static Dictionary<string, Table> tables = new();

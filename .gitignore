@@ -1,87 +1,37 @@
-#IDE文件
+# IDE
 .vs/
 .idea/
 .vscode/
+*.user
 
-#svn
-*/.svn/
-.svn/
-
-#Excel的临时文件
-~$*.xlsx
-~$*.xlsx.meta
-
-#Unity相关目录
-.gradle
-Bundles
-Library
-Logs
-UserSettings
-/*.csproj
-*.vsconfig
-ProjectSettings/RiderScriptEditorPersistedState.asset
-HybridCLRData
-
-#Unity/Assets
-Assets/Bundles/Code/*
-Assets/Bundles/AotDlls/*
-Assets/StreamingAssets/Bundles/
-Assets/StreamingAssets/Bundles.meta
-
-#其他
-.objs/
-.DS_Store
-/*.user
+# build / local output
 bin/
 Bin/
-/Log
-/Logs
-/**/obj/
-/obj/
-/Release
-/Temp
-/Tools/MongoDB
+**/bin/
+obj/
+**/obj/
+Logs/
+/Log/
+Release/
 Publish/
-*/Temp/
+Temp/
+TestResults/
 */TestResults/
-Assets/Generate/Model/Proto*
-Assets/Generate/Model/Excel*
-Unity.sln
-Unity.sln.DotSettings.user
-
-/ET.sln
-Assets/Plugins/Sirenix*
-Assets/HybridCLR*
-# Unity 打开工程时生成的根解决方案（手写解决方案在 Source/ 下）
-/ET9.0.sln
-# YooAsset 构建产物目录（Bundles 已被忽略）对应的 meta
-Bundles.meta
-# 客户端构建脚本部署的调试符号（DLL 已入库，PDB 每次覆盖生成）
-Assets/Plugins/ET/**/*.pdb
-Assets/Plugins/ET/**/*.pdb.meta
-/Assets/Plugins/ET
-
-# 外部 dotnet 构建的工具产物（Source/Tools/<tool>/Exe）：由 Source/build-tools.ps1 或 Unity 菜单按需生成，不入库
 Source/Tools/*/Exe/
 
-# Assets/Res 下的 Atlas / UI / Unit / Scenes / excel 是源资源，需入库；
-# 上面的 `Bundles` 规则只针对 YooAsset 的构建产物根目录（仓库根 Bundles/、Assets/StreamingAssets/Bundles/）。
-#
-# Assets/Res/{Code,AotDlls} 是**构建产物**，与以前 Assets/Res/loader/Bundles/{Code,AotDlls} 同性质：
-#   Code    <- Source/build-client.ps1 生成（热更程序集 ET.Model/ET.View 的 dll/pdb .bytes）
-#   AotDlls <- Unity 菜单 ET/HybridCLR/CopyAotDlls 生成（补充元数据 AOT dll .bytes）
-# 新克隆 / 清理后为空，需要先跑脚本再打包，因此不入库。
-Assets/Res/Code/
-Assets/Res/AotDlls/
-/Packages/packages-lock.json
+# Excel temp files
+~$*.xlsx
 
-# Godot 客户端（本地构建/导入产物与同步来的生成配表不入库）
+# Godot project local output
 Godot/.godot/
-Godot/Assemblies/**/bin/
-Godot/Assets/Config/Bytes/
 Godot/Build/
+Godot/Assets/Config/Bytes/
 Godot/Tools/__pycache__/
+Godot/Tests/**/*.uid
 __pycache__/
 /ET-Godot.sln
 /ET-Godot.sln.*
 
+# misc
+.DS_Store
+*.tmp

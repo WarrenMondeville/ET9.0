@@ -7,7 +7,7 @@ namespace ET
         public const int SessionTimeoutTime = 30 * 1000;
         public const string LoginAddress = "127.0.0.1:10106";
         
-        public const string ExcelPackagePath = "Assets/Res/excel";
+        public const string ExcelPackagePath = "Config";
         
     }
 }

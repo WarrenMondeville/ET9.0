@@ -1,14 +1,13 @@
 name: verify
 
-# ET9.0 一键自检：编译（服务端/工具/客户端）+ 单元测试 + 编码检查。
-# 与本地 `powershell -File Source/verify.ps1` 完全一致，失败即红。
-# 注意：Unity 侧编译（脚本程序集）无法在 CI 里跑，仍需本地编辑器确认 0 error。
+# ET9.0 self-check: server, tools, tests, encoding.
+# Godot build/client tests require Godot 4.8 + .NET 10 and run locally via Source/verify.ps1.
 
 on:
   push:
-    branches: [ release9.0, master, main ]
+    branches: [ godot, release9.0, master, main ]
   pull_request:
-    branches: [ release9.0, master, main ]
+    branches: [ godot, release9.0, master, main ]
   workflow_dispatch:
 
 jobs:
@@ -18,17 +17,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-
-      # global.json 固定 8.0.x；setup-dotnet 会按 global.json 解析
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-
       - name: dotnet info
         run: dotnet --info
-
-      # 客户端编译需要 Unity 的 UnityEngine.dll；CI 上没有 Unity，
-      # 所以按 Scope 拆开：Server + Tools + Tests + Encoding 全跑，Client 跳过。
       - name: verify (server / tools / tests / encoding)
         shell: powershell
         run: |

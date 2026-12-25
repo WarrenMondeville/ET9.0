@@ -5,6 +5,6 @@
     <DefineConstants>$(DefineConstants);DOTNET;UNITY_DOTSPLAYER</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Source\**\*.cs" />
+    <Compile Include="$(RepoRoot)Source\ThirdParty\Unity.Mathematics\**\*.cs" Link="Unity.Mathematics\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

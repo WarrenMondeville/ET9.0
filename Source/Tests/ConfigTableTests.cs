@@ -102,7 +102,7 @@ namespace ET.Tests
         [Fact]
         public void UnitConfig_KnownRowsAreIntact()
         {
-            // 期望值来自 Assets/Res/excel/Config/Json/s/UnitConfig.txt，改表后这里要同步
+            // 期望值来自 Config/Json/s/UnitConfig.txt，改表后这里要同步
             Assert.Equal(13, UnitConfigCategory.Instance.GetAll().Count);
 
             UnitConfig player = UnitConfigCategory.Instance.Get(1001);
@@ -165,7 +165,7 @@ namespace ET.Tests
             // 而 ActorId 是 struct 且没有注册 BSON 序列化器，反序列化直接抛
             // "Value class ET.ActorId cannot be deserialized"。
             //
-            // 为什么现在没炸：Assets/Res/excel 下现成的 .bytes 是导出器生成的，里面根本没有 ActorId 这个元素
+            // 为什么现在没炸：Config/Bytes 下现成的 .bytes 是导出器生成的，里面根本没有 ActorId 这个元素
             // （实测 1736 字节，不含 "ActorId"），加载路径只是"读"，不经过"写 → 读"。
             // 一旦有人对已 EndInit 的该配置做 MongoHelper.Serialize + Deserialize（或 Clone），就会炸。
             // 修法：给 ActorId / Type 补 [BsonIgnore]（未改动，等确认）。

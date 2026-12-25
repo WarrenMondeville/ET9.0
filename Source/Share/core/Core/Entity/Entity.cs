@@ -37,12 +37,6 @@ namespace ET
             return type.TypeHandle.Value.ToInt64();
         }
         
-#if ENABLE_VIEW && UNITY_EDITOR
-        [BsonIgnore]
-        [UnityEngine.HideInInspector]
-        [MemoryPackIgnore]
-        public UnityEngine.GameObject ViewGO;
-#endif
 
         [MemoryPackIgnore]
         [BsonIgnore]
@@ -98,29 +92,6 @@ namespace ET
                     this.RegisterSystem();
                 }
 
-#if ENABLE_VIEW && UNITY_EDITOR
-                if (value)
-                {
-                    this.ViewGO = new UnityEngine.GameObject(this.ViewName);
-                    this.ViewGO.AddComponent<ComponentView>().Component = this;
-                    this.ViewGO.transform.SetParent(this.Parent == null? 
-                            UnityEngine.GameObject.Find("Global/Scenes").transform : this.Parent.ViewGO.transform);
-                }
-                else
-                {
-                    // 编辑器未进 Play（EditMode 工具/单元测试）时 Unity 不允许 Object.Destroy：
-                    // 它会打一条 Error「Destroy may not be called from edit mode!」且不会立即销毁。
-                    // 这里按 Unity 的建议在该场景下改用 DestroyImmediate；PlayMode 与打包行为不变。
-                    if (UnityEngine.Application.isPlaying)
-                    {
-                        UnityEngine.Object.Destroy(this.ViewGO);
-                    }
-                    else
-                    {
-                        UnityEngine.Object.DestroyImmediate(this.ViewGO);
-                    }
-                }
-#endif
             }
         }
 
@@ -245,19 +216,6 @@ namespace ET
                     this.IScene = this.parent.iScene;
                 }
 
-#if ENABLE_VIEW && UNITY_EDITOR
-                this.ViewGO.GetComponent<ComponentView>().Component = this;
-                this.ViewGO.transform.SetParent(this.Parent == null ?
-                        UnityEngine.GameObject.Find("Global").transform : this.Parent.ViewGO.transform);
-                foreach (Entity child in this.Children.Values)
-                {
-                    child.ViewGO.transform.SetParent(this.ViewGO.transform);
-                }
-                foreach (Entity comp in this.Components.Values)
-                {
-                    comp.ViewGO.transform.SetParent(this.ViewGO.transform);
-                }
-#endif
             }
         }
 

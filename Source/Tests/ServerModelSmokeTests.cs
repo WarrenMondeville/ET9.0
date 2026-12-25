@@ -118,7 +118,7 @@ namespace ET.Tests
         [Fact]
         public void EtTestHost_LoadsEveryConfigTableFromDisk()
         {
-            // 兜底：如果 Assets/Res/excel 没生成或路径变了，这条会红，而不是让别的用例莫名其妙失败
+            // 兜底：如果 Config/Bytes 没生成或路径变了，这条会红，而不是让别的用例莫名其妙失败
             Dictionary<Type, byte[]> bytes = EtTestHost.GetConfigBytes();
 
             Assert.NotEmpty(bytes);

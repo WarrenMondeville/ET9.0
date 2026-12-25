@@ -3,7 +3,7 @@
     运行 Godot 侧客户端模型单元测试（不启动 Godot 引擎/服务端）。
 
 .DESCRIPTION
-    把 Unity 版 Assets/Scripts/Tests 中不依赖 Unity 的客户端 Model/协议/配表用例迁到
+    把客户端 Model/协议/配表用例集中到
     Godot/Tests/ET.ClientModel.Tests（net10.0 + NUnit）。测试前先同步客户端配表字节到
     Godot/Assets/Config/Bytes/c，再由测试工程复制到输出目录 TestData 下运行。
 #>

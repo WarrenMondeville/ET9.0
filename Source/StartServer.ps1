@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     以仓库根目录为工作目录启动 Bin/ET.App.dll，等价于 Unity 菜单 ET/Loader/ServerTools 中的
-    Start Server(Single Process)。NLog.config 与 Assets/Res/excel 配表都使用相对路径，
+    Start Server(Single Process)。NLog.config 与 Config/Bytes 配表都使用相对路径，
     因此必须保证工作目录是仓库根目录（脚本已自动 Set-Location）。
 
 .PARAMETER SceneName
@@ -63,7 +63,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# NLog.config / Assets/Res/excel 均为相对路径，必须从仓库根目录启动
+# NLog.config / Config/Bytes 均为相对路径，必须从仓库根目录启动
 $repoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $repoRoot
 
@@ -108,9 +108,9 @@ if ($StartConfig -notmatch '^StartConfig[\\/]') {
     $StartConfig = "StartConfig/$StartConfig"
 }
 
-$startConfigDir = Join-Path $repoRoot ("Assets\Res\excel\Config\Bytes\s\" + ($StartConfig -replace '/', '\'))
+$startConfigDir = Join-Path $repoRoot ("Config\Bytes\s\" + ($StartConfig -replace '/', '\'))
 if (-not (Test-Path -LiteralPath $startConfigDir -PathType Container)) {
-    $available = (Get-ChildItem -LiteralPath (Join-Path $repoRoot "Assets\Res\excel\Config\Bytes\s\StartConfig") -Directory | Select-Object -ExpandProperty Name) -join ", "
+    $available = (Get-ChildItem -LiteralPath (Join-Path $repoRoot "Config\Bytes\s\StartConfig") -Directory | Select-Object -ExpandProperty Name) -join ", "
     throw "StartConfig not found: $startConfigDir . Available: $available"
 }
 

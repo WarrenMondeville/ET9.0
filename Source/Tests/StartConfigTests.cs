@@ -115,7 +115,7 @@ namespace ET.Tests
             int mapType = SceneTypeSingleton.Instance.GetSceneType("Map");
             List<StartSceneConfig> maps = StartSceneConfigCategory.Instance.GetBySceneType(1, mapType);
 
-            // 期望值来自 Assets/Res/excel/Config/Json/s/StartConfig/Localhost/StartSceneConfig.txt：
+            // 期望值来自 Config/Json/s/StartConfig/Localhost/StartSceneConfig.txt：
             // Zone1 下 SceneType=Map 的有 Map1、Map2、Game 三个（Game 的 Name 叫 Game，类型是 Map）
             Assert.Equal(3, maps.Count);
             Assert.All(maps, config => Assert.Equal("Map", config.SceneType));

@@ -10,7 +10,7 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Runtime.CompilerServices.Unsafe">
-      <HintPath>$(RepoRoot)Assets\Plugins\MongoDB\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+      <HintPath>$(RepoRoot)Source\Libs\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
       <Private>true</Private>
     </Reference>
   </ItemGroup>

@@ -14,11 +14,11 @@
   </ItemGroup>
   <ItemGroup>
     <Reference Include="CommandLine">
-      <HintPath>$(RepoRoot)Assets\Plugins\CommandLine.dll</HintPath>
+      <HintPath>$(RepoRoot)Source\Libs\CommandLine.dll</HintPath>
       <Private>true</Private>
     </Reference>
     <Reference Include="MongoDB.Bson">
-      <HintPath>$(RepoRoot)Assets\Plugins\MongoDB\MongoDB.Bson.dll</HintPath>
+      <HintPath>$(RepoRoot)Source\Libs\MongoDB.Bson.dll</HintPath>
       <Private>true</Private>
     </Reference>
     <Analyzer Include="$(RepoRoot)Source\Client\memorypack\Runtime\MemoryPack.Generator\MemoryPack.Generator.Roslyn3.dll" />

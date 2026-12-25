@@ -1,6 +1,6 @@
 # ET Godot 客户端（4.8 / .NET 10）
 
-本目录是 Unity 客户端的 Godot 4.8 并行迁移工程。服务端、协议、配表生成器和共享逻辑仍以 `Source/` 下源码为唯一来源，Godot 侧工程只在构建时链接编译，不复制逻辑代码。
+本目录是 ET9.0 的 Godot 4.8 客户端工程（Unity 客户端已移除）。服务端、协议、配表生成器和共享逻辑仍以 `Source/` 下源码为唯一来源，Godot 侧工程只在构建时链接编译，不复制逻辑代码。
 
 ## 目录
 
@@ -9,7 +9,7 @@
 | `project.godot` | Godot 4.8 工程，入口 `Main.tscn` |
 | `global.json` | 固定 Godot 侧 .NET SDK 10.0.x；根目录 `global.json` 仍固定 8.0.x 给服务端/VS2022 |
 | `ETGodot.csproj` | Godot 主程序集（Bootstrap、Godot EUI、Node 脚本与已迁移 View） |
-| `Assemblies/` | .NET 10 类库：`ET.Core` / `ET.Model` / `ET.Recast`，以及从 Unity 包复制的 `Unity.Mathematics` 源码；与 Godot 编辑器脚本扫描隔离（`.gdignore`） |
+| `Assemblies/` | .NET 10 类库：`ET.Core` / `ET.Model` / `ET.Recast` / `ET.MemoryPack` / `ET.Mathematics`；数学源码统一放在 `Source/ThirdParty/Unity.Mathematics`，与服务端共用 |
 | `Client/` | Bootstrap、日志、资源配置读取、异步资源加载、EUI、窗口逻辑、场景/单位/帧同步视图 |
 | `Assets/UI` | `.tscn` 窗口与列表单元格场景（由 `Tools/generate_ui_scenes.py` 生成初版，可继续美术化） |
 | `Assets/Scenes` | `Map1.tscn` / `Map2.tscn`：由 Unity 场景的 77/22 个内置 Cube 与 Ground 经坐标转换生成（含相机、方向光与地面碰撞） |
@@ -59,6 +59,6 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
 
 - 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、物品/装备图标、单位创建与位置/朝向初始化、位置同步、地图切换（Map1/Map2 已按 Unity 内置 Cube/Plane 数据转换）、Skeleton 皮肤与 9 个动画加载（移动时播放 Run、停下回到 Idle）、基础右键点击移动、帧同步视图（相机/输入/单位视图）。
 - 已放弃：YooAsset、HybridCLR、DOTween、Unity InputSystem/UGUI/TextMeshPro。资源改由 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）异步加载，配表用 `FileAccess` 读取。
-- 待完成：UI 仍为可操作的 Godot 原生控件布局，未逐像素还原 Unity 预制体风格；单位动画已接入 Idle/Run 切换，攻击/技能/受击等动作尚未接入业务事件；Unity 客户端专属目录（Assets/Packages/ProjectSettings/Unity View）暂保留，需先处理 Server 与生成工具仍依赖的 Assets/Res/excel 路径并完成 UI 视觉对照后再清理。
-- 测试缺口：原 Unity 版 131 条客户端用例中，66 条不依赖 Unity 的模型/协议/配表用例已迁入 `Godot/Tests/ET.ClientModel.Tests` 并通过；其余红点事件、窗口/列表绑定等 View 层用例仍留在 Unity 工程，待迁为 Godot headless 测试。
+- 待完成：UI 仍为可操作的 Godot 原生控件布局，未逐像素还原旧版预制体风格；单位动画已接入 Idle/Run 切换，攻击/技能/受击等动作尚未接入业务事件。
+- 测试缺口：原客户端 View 层用例（红点事件、窗口/列表绑定）未单独迁为 NUnit，目前由 headless UI 冒烟覆盖；模型/协议/配表 66 条已迁入 `Godot/Tests/ET.ClientModel.Tests`。
 - 修改了共享层 `ObjectWait.Wait`、`LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`（先登记等待再发请求，修复丢唤醒竞态）以及客户端 `UnitFactory.Create`（从 `UnitInfo` 回填初始位置/朝向）；服务端 157 条测试已回归通过。
