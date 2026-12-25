@@ -31,7 +31,11 @@ if (-not $SkipBuild) {
 
 $buildDir = Join-Path $godotDir "Build"
 New-Item -ItemType Directory -Force -Path $buildDir | Out-Null
-$templateDir = Join-Path $env:APPDATA "Godot\export_templates\4.8.stable"
+$templateRoot = Join-Path $env:APPDATA "Godot\export_templates"
+$templateDir = Join-Path $templateRoot "4.8.stable.mono"
+if (-not (Test-Path -LiteralPath $templateDir)) {
+    $templateDir = Join-Path $templateRoot "4.8.stable"
+}
 $hasTemplates = (Test-Path -LiteralPath (Join-Path $templateDir "windows_release_x86_64.exe")) `
     -and (Test-Path -LiteralPath (Join-Path $templateDir "windows_debug_x86_64.exe"))
 

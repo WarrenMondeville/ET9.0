@@ -43,7 +43,7 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode ui
 powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
 ```
 
-`-Mode ui` 会用全新账号走完整界面链路：登录 → 选服 → 创建角色 → 进地图 → 主界面 → 依次打开并关闭背包/角色/打造/任务/排行/聊天/冒险窗口，并验证单位模型位置变更能同步到 Godot 节点。测试账号按时间戳生成，不依赖预先存在于数据库的角色。
+`-Mode ui` 会用全新账号走完整界面链路：登录 → 选服 → 创建角色 → 进地图 → 主界面 → 依次打开并关闭背包/角色/打造/任务/排行/聊天/冒险窗口，并验证单位模型位置变更能同步到 Godot 节点。测试账号按时间戳生成，不依赖预先存在于数据库的角色。 导出验证：`Source/export-godot.ps1` 已实测产出 `Godot/Build/ETGodot.exe`、`ETGodot.pck` 与 `data_ETGodot_windows_x86_64/`，复制到仓库外空目录后 `ETGodot.exe --headless -- --Smoke=ui` 同样通过（退出码 0，无 Error/Warning）。
 
 `GodotConsole` 默认的 `--headless --import` 在本机 4.8 上会死循环，需要导入新资源时使用带窗口的编辑器导入：
 
@@ -55,5 +55,5 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
 
 - 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、物品/装备图标、单位创建与位置/朝向初始化、位置同步、地图切换（Map1/Map2 已按 Unity 内置 Cube/Plane 数据转换）、Skeleton 皮肤与 9 个动画加载（移动时播放 Run、停下回到 Idle）、基础右键点击移动、帧同步视图（相机/输入/单位视图）。
 - 已放弃：YooAsset、HybridCLR、DOTween、Unity InputSystem/UGUI/TextMeshPro。资源改由 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）异步加载，配表用 `FileAccess` 读取。
-- 待完成：UI 正式风格/音效/特效仍较 Unity 版简化（当前窗口是可操作的 Godot 原生基础控件布局，未逐像素还原预制体）；单位动画已接入 Idle/Run 切换，攻击/技能/受击等动作尚未接入业务事件；Windows 导出模板本机缺失且无外网，`Source/export-godot.ps1` 目前只能导出 PCK（不含 C# 程序集），带 C# 程序集的 Windows 可执行文件导出与仓库外启动验收尚未完成；完成后再移除 Unity 专属目录。
+- 待完成：UI 仍为可操作的 Godot 原生控件布局，未逐像素还原 Unity 预制体风格；单位动画已接入 Idle/Run 切换，攻击/技能/受击等动作尚未接入业务事件；Unity 客户端专属目录（Assets/Packages/ProjectSettings/Unity View）暂保留，需先处理 Server 与生成工具仍依赖的 Assets/Res/excel 路径并完成 UI 视觉对照后再清理。
 - 修改了共享层 `ObjectWait.Wait`、`LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`（先登记等待再发请求，修复丢唤醒竞态）以及客户端 `UnitFactory.Create`（从 `UnitInfo` 回填初始位置/朝向）；服务端 157 条测试已回归通过。
