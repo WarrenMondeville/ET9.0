@@ -6,13 +6,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(RepoRoot)Source\Share\*\Model\**\*.cs" Link="Share\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="$(RepoRoot)Source\Client\*\Model\**\*.cs" Link="Client\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(GodotRoot)Client\Model\**\*.cs" Link="ClientModel\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MemoryPack" Version="1.22.0" />
     <ProjectReference Include="..\ET.Core\ET.Core.csproj" />
     <ProjectReference Include="..\ET.Recast\ET.Recast.csproj" />
-    <ProjectReference Include="..\Unity.Mathematics\ET.Mathematics.csproj" />
+    <ProjectReference Include="..\ET.Mathematics\ET.Mathematics.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="CommandLine">

@@ -2,7 +2,7 @@ using System;
 using System.Text.Json;
 using Godot;
 
-namespace ET.GodotClient
+namespace ET.Client
 {
     public static class GodotBootConfig
     {

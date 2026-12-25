@@ -25,8 +25,8 @@
     </PropertyGroup>
     <ItemGroup>
         <!-- Robot runs as a simulated client inside the server process and reuses login/statesync Model sources (Model + Hotfix merged). -->
-        <!-- 客户端配置类的手写 partial（Client\game\Model\Config）依赖客户端生成的 Config 类，Robot 已通过 ET.Model 获得服务端 Config 类，重复编译会 CS0436，故排除 -->
-        <Compile Include="..\..\Client\*\Model\**\*.cs" Exclude="..\..\Client\excel\Model\**\*.cs;..\..\Client\proto\Model\**\*.cs;..\..\Client\game\Model\Config\**\*.cs">
+        <!-- Client model source lives in Godot/Client/Model; exclude generated config/proto and Config partial duplicates (CS0436). -->
+        <Compile Include="..\..\..\Godot\Client\Model\**\*.cs" Exclude="..\..\..\Godot\Client\Model\excel\**\*.cs;..\..\..\Godot\Client\Model\proto\**\*.cs;..\..\..\Godot\Client\Model\game\Config\**\*.cs">
             <Link>ClientModel\%(RecursiveDir)%(FileName)%(Extension)</Link>
         </Compile>
     </ItemGroup>

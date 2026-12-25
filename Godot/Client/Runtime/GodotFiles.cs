@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ET.GodotClient
+namespace ET.Client
 {
     public static class GodotFiles
     {

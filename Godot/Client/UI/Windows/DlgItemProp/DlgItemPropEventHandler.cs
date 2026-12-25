@@ -1,0 +1,17 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+namespace ET.Client
+{
+    [AUIEvent(WindowID.WindowID_ItemProp)]
+    public class DlgItemPropEventHandler : IAUIEventHandler
+    {
+        public void OnInitWindowCoreData(UIBaseWindow uiBaseWindow) { uiBaseWindow.WindowData.windowType = UIWindowType.PopUp; }
+        public void OnInitComponent(UIBaseWindow uiBaseWindow) { uiBaseWindow.AddComponent<DlgItemPropViewComponent>(); uiBaseWindow.AddComponent<DlgItemProp>(); }
+        public void OnRegisterUIEvent(UIBaseWindow uiBaseWindow) { uiBaseWindow.GetComponent<DlgItemProp>().RegisterUIEvent(); }
+        public void OnShowWindow(UIBaseWindow uiBaseWindow, Entity contextData = null) { uiBaseWindow.GetComponent<DlgItemProp>().ShowWindow(contextData); }
+        public void OnHideWindow(UIBaseWindow uiBaseWindow) { }
+        public void BeforeUnload(UIBaseWindow uiBaseWindow) { }
+    }
+}

@@ -9,7 +9,7 @@ ET9.0 服务端（.NET 8）与 Godot 4.8 客户端（C# / .NET 10）的双端工
 | `Godot/` | Godot 4.8 客户端工程（入口 `Main.tscn`，说明见 `Godot/README.md`） |
 | `Config/` | 配表生成产物（`Bytes/{c,cs,s}`、`Json/{c,cs,s}`），客户端与服务端共用 |
 | `Source/Share/` | 前后端共享 ECS 核心、模型、网络、状态同步、帧同步等 |
-| `Source/Client/*/Model/` | 客户端模型逻辑（协议、配表、背包/任务/打造/登录等），由 Godot 侧 `ET.Model` 链接编译 |
+| `Godot/Client/Model/` | 客户端模型逻辑（模块：`excel/game/lockstep/login/proto/statesync`），由 `ET.Model` 编译 |
 | `Source/Server/` | 服务端（入口 `Source/Server/App/ET.App.csproj`） |
 | `Source/Cfg/` | Excel 与 proto 源文件 |
 | `Source/Tools/` | Excel / proto / Recast / core 等生成工具 |

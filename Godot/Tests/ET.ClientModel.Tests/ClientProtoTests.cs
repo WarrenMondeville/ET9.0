@@ -8,7 +8,7 @@ namespace ET.ClientTests
     /// 客户端协议层：协议号注册、请求/响应配对、序列化往返、对象池语义。
     ///
     /// 这里测的是**客户端那一份** ET.Model 里的协议类
-    /// （Source/Client/proto/Model/*.cs，和服务端同名文件内容一致，但是独立编译的一份）。
+    /// （Godot/Client/Model/proto/*.cs，和服务端同名文件内容一致，但是独立编译的一份）。
     /// 客户端侧最常见的事故是：协议号重复/为 0、请求找不到响应类型、往返丢字段（字段没标
     /// [MemoryPackOrder]），这些都不会在编译期报错。
     /// </summary>

@@ -38,7 +38,7 @@ namespace ET
             opcodeList.Clear();
 
             // Proto source roots are scanned from Source/Cfg/Proto (one subfolder per module).
-            clientMessagePath = "./Source/Client/proto/Model";
+            clientMessagePath = "./Godot/Client/Model/proto";
             serverMessagePath = "./Source/Server/proto/Model";
             clientServerMessagePath = "./obj/Generated/proto/Model";
             

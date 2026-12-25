@@ -105,7 +105,7 @@ namespace ET
                 ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
                 
                 // Excel source roots are scanned from Source/Cfg/Excel (one subfolder per module).
-                ClientClassDir = "./Source/Client/excel/Model";
+                ClientClassDir = "./Godot/Client/Model/excel";
                 ServerClassDir = "./Source/Server/excel/Model";
                 CSClassDir = "./obj/Generated/excel/Model";
             

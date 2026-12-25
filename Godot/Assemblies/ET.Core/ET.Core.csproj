@@ -6,7 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(RepoRoot)Source\Share\*\Core\**\*.cs" Link="Share\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="$(RepoRoot)Source\Client\*\Core\**\*.cs" Link="Client\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="MemoryPack" Version="1.22.0" />

@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using Godot;
 
-namespace ET.GodotClient
+namespace ET.Client
 {
     public partial class GodotBootstrap : Node
     {

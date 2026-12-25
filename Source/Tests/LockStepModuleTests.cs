@@ -16,7 +16,7 @@ namespace ET.Tests
     /// StartSceneConfig 的 SceneType 列）。错了多半要等运行期才炸，而且很多异常会被 Log.Error 吞掉，
     /// 所以这里把静态接线全部断言一遍。
     ///
-    /// 注意：本测试工程只引用服务端 ET.Model，客户端 handler（Source/Client/lockstep）不在程序集里，
+    /// 注意：本测试工程只引用服务端 ET.Model，客户端 handler（Godot/Client/Model/lockstep）不在程序集里，
     /// 客户端接线靠编译期 + 实机验证。
     /// </summary>
     public class LockStepModuleTests

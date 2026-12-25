@@ -1,12 +1,13 @@
 <Project Sdk="Godot.NET.Sdk/4.8.0">
   <PropertyGroup>
     <AssemblyName>ETGodot</AssemblyName>
-    <RootNamespace>ET.GodotClient</RootNamespace>
+    <RootNamespace>ET.Client</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Client\**\*.cs" />
+    <Compile Remove="Client\Model\**\*.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Assemblies\ET.Model\ET.Model.csproj" />
