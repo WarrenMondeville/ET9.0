@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Godot;
 
 namespace ET.Client
@@ -18,6 +20,144 @@ namespace ET.Client
                 this.Node.QueueFree();
             }
             this.Node = null;
+        }
+    }
+
+    public static class GodotUnitAnimation
+    {
+        private static readonly Dictionary<string, string> AnimationFiles = new Dictionary<string, string>
+        {
+            { "Attack", "res://Assets/Unit/Skeleton/Ani/Skeleton@Attack.FBX" },
+            { "Damage", "res://Assets/Unit/Skeleton/Ani/Skeleton@Damage.FBX" },
+            { "Death", "res://Assets/Unit/Skeleton/Ani/Skeleton@Death.FBX" },
+            { "Idle", "res://Assets/Unit/Skeleton/Ani/Skeleton@Idle.FBX" },
+            { "Knockback", "res://Assets/Unit/Skeleton/Ani/Skeleton@Knockback.FBX" },
+            { "Run", "res://Assets/Unit/Skeleton/Ani/Skeleton@Run.FBX" },
+            { "Skill", "res://Assets/Unit/Skeleton/Ani/Skeleton@Skill.FBX" },
+            { "Stand", "res://Assets/Unit/Skeleton/Ani/Skeleton@Stand.FBX" },
+            { "Walk", "res://Assets/Unit/Skeleton/Ani/Skeleton@Walk.FBX" },
+        };
+
+        private static readonly HashSet<string> LoopAnimations = new HashSet<string> { "Idle", "Run", "Walk", "Stand" };
+        private static Material skinMaterial;
+
+        public static async ETTask SetupAsync(Node3D unitNode, ResourcesLoaderComponent loader)
+        {
+            if (unitNode == null || !GodotObject.IsInstanceValid(unitNode))
+            {
+                return;
+            }
+            ApplySkinMaterial(unitNode);
+            if (unitNode.FindChild("Skeleton3D", true, false) == null)
+            {
+                return;
+            }
+            AnimationPlayer player = new AnimationPlayer { Name = "AnimationPlayer" };
+            unitNode.AddChild(player);
+            player.RootNode = new NodePath("..");
+            AnimationLibrary library = new AnimationLibrary();
+            player.AddAnimationLibrary("", library);
+
+            foreach (KeyValuePair<string, string> pair in AnimationFiles)
+            {
+                if (loader == null || !ResourceLoader.Exists(pair.Value))
+                {
+                    continue;
+                }
+                PackedScene scene = await loader.LoadPackedSceneAsync(pair.Value);
+                if (scene == null)
+                {
+                    continue;
+                }
+                Node temp = scene.Instantiate();
+                AnimationPlayer sourcePlayer = temp.GetNodeOrNull<AnimationPlayer>("AnimationPlayer");
+                Animation sourceAnimation = sourcePlayer?.GetAnimation("Take 001");
+                if (sourceAnimation != null)
+                {
+                    Animation animation = sourceAnimation.Duplicate(true) as Animation;
+                    if (animation != null)
+                    {
+                        animation.LoopMode = LoopAnimations.Contains(pair.Key) ? Animation.LoopModeEnum.Linear : Animation.LoopModeEnum.None;
+                        library.AddAnimation(pair.Key, animation);
+                    }
+                }
+                temp.Free();
+            }
+
+            if (player.HasAnimation("Idle"))
+            {
+                player.Play("Idle");
+            }
+        }
+
+        public static bool HasAnimation(Node3D unitNode, string name)
+        {
+            AnimationPlayer player = unitNode?.GetNodeOrNull<AnimationPlayer>("AnimationPlayer");
+            return player != null && player.HasAnimation(name);
+        }
+
+        public static void Play(Node3D unitNode, string name, float speed = 1f, bool restart = false)
+        {
+            AnimationPlayer player = unitNode?.GetNodeOrNull<AnimationPlayer>("AnimationPlayer");
+            if (player == null || !player.HasAnimation(name))
+            {
+                return;
+            }
+            player.SpeedScale = speed;
+            if (restart && player.CurrentAnimation == name)
+            {
+                player.Seek(0, true);
+                player.Play(name);
+            }
+            else if (player.CurrentAnimation != name)
+            {
+                player.Play(name);
+            }
+            else if (!player.IsPlaying())
+            {
+                player.Play(name);
+            }
+        }
+
+        public static void PlayMotion(Node3D unitNode, int motion, float speed = 1f)
+        {
+            string name = motion switch
+            {
+                1 => "Idle",
+                2 => "Run",
+                3 => "Walk",
+                _ => "Idle",
+            };
+            Play(unitNode, name, speed);
+        }
+
+        private static void ApplySkinMaterial(Node3D unitNode)
+        {
+            if (skinMaterial == null)
+            {
+                StandardMaterial3D material = new StandardMaterial3D
+                {
+                    AlbedoColor = new Color(0.86f, 0.86f, 0.86f, 1f),
+                    Roughness = 0.85f,
+                    Metallic = 0.0f,
+                };
+                string texturePath = "res://Assets/Unit/Skeleton/Texture/Skeleton_D.png";
+                if (ResourceLoader.Exists(texturePath))
+                {
+                    material.AlbedoTexture = ResourceLoader.Load<Texture2D>(texturePath);
+                }
+                skinMaterial = material;
+            }
+            foreach (Node child in unitNode.FindChildren("*", "MeshInstance3D", true, false))
+            {
+                if (child is MeshInstance3D mesh && mesh.Mesh != null)
+                {
+                    for (int i = 0; i < mesh.Mesh.GetSurfaceCount(); i++)
+                    {
+                        mesh.SetSurfaceOverrideMaterial(i, skinMaterial);
+                    }
+                }
+            }
         }
     }
 
@@ -47,8 +187,13 @@ namespace ET.Client
             GlobalComponent global = scene.Root().GetComponent<GlobalComponent>();
             global.UnitRoot.AddChild(node);
             node.Name = $"Unit_{unit.Id}";
+            if (node.FindChild("Skeleton3D", true, false) != null)
+            {
+                node.Scale = new Vector3(10f, 10f, 10f);
+            }
             node.Position = GodotMath.ToGodot(unit.Position);
             node.Quaternion = GodotMath.ToGodot(unit.Rotation);
+            await GodotUnitAnimation.SetupAsync(node, loader);
             unit.AddComponent<GodotUnitComponent, Node3D>(node);
         }
 

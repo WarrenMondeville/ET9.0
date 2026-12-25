@@ -1,30 +1,735 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=82 format=3]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
-size = Vector2(60, 60)
+[sub_resource type="StandardMaterial3D" id="Mat_Ground"]
+albedo_color = Color(0.56, 0.56, 0.56, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="Mat_1"]
-albedo_color = Color(0.28, 0.42, 0.3, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_Cube"]
+albedo_color = Color(0.78, 0.78, 0.78, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="Mat_2"]
-albedo_color = Color(0.18, 0.2, 0.26, 1)
+[sub_resource type="PlaneMesh" id="Plane_0"]
+size = Vector2(100, 100)
+
+[sub_resource type="BoxShape3D" id="GroundBox_0"]
+size = Vector3(100, 0.2, 100)
+
+[sub_resource type="BoxMesh" id="Box_0"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_1"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_2"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_3"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_4"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_5"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_6"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_7"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_8"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_9"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_10"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_11"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_12"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_13"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_14"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_15"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_16"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_17"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_18"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_19"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_20"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_21"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_22"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_23"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_24"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_25"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_26"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_27"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_28"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_29"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_30"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_31"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_32"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_33"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_34"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_35"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_36"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_37"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_38"]
+size = Vector3(3, 2, 2.717762)
+
+[sub_resource type="BoxMesh" id="Box_39"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_40"]
+size = Vector3(3, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_41"]
+size = Vector3(3, 2, 2)
+
+[sub_resource type="BoxMesh" id="Box_42"]
+size = Vector3(3, 2, 2)
+
+[sub_resource type="BoxMesh" id="Box_43"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_44"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_45"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_46"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_47"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_48"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_49"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_50"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_51"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_52"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_53"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_54"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_55"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_56"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_57"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_58"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_59"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_60"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_61"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_62"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_63"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_64"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_65"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_66"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_67"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_68"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_69"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_70"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_71"]
+size = Vector3(2.395172, 2, 3.5)
+
+[sub_resource type="BoxMesh" id="Box_72"]
+size = Vector3(2.288723, 2, 3)
+
+[sub_resource type="BoxMesh" id="Box_73"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_74"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="BoxMesh" id="Box_75"]
+size = Vector3(9, 0.5, 2.736631)
+
+[sub_resource type="BoxMesh" id="Box_76"]
+size = Vector3(3, 2, 3)
 
 [node name="Map1" type="Node3D"]
 
 [node name="Ground" type="MeshInstance3D" parent="."]
-mesh = SubResource("PlaneMesh_1")
-surface_material_override/0 = SubResource("Mat_1")
+    position = Vector3(0, 0, 0)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Plane_0")
+    surface_material_override/0 = SubResource("Mat_Ground")
 
-[node name="Block1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.5, 8)
-mesh = SubResource("PlaneMesh_1")
-surface_material_override/0 = SubResource("Mat_2")
+[node name="GroundBody" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="GroundBody"]
+    shape = SubResource("GroundBox_0")
+
+[node name="Cube_0" type="MeshInstance3D" parent="."]
+    position = Vector3(-0.5, 1, -6.17792)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_0")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_1" type="MeshInstance3D" parent="."]
+    position = Vector3(-0.8073547, 1, 0.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_1")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_2" type="MeshInstance3D" parent="."]
+    position = Vector3(5.5, 1, 0.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_2")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_3" type="MeshInstance3D" parent="."]
+    position = Vector3(11.5, 1, 0.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_3")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_4" type="MeshInstance3D" parent="."]
+    position = Vector3(17.5, 1, 0.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_4")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_5" type="MeshInstance3D" parent="."]
+    position = Vector3(17.5, 1, 6.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_5")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_6" type="MeshInstance3D" parent="."]
+    position = Vector3(11.5, 1, 6.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_6")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_7" type="MeshInstance3D" parent="."]
+    position = Vector3(5.5, 1, 6.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_7")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_8" type="MeshInstance3D" parent="."]
+    position = Vector3(-0.5, 1, 6.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_8")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_9" type="MeshInstance3D" parent="."]
+    position = Vector3(17.75829, -0.809777, 14.5)
+    quaternion = Quaternion(0, 0, -0.033672, 0.999433)
+    mesh = SubResource("Box_9")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_10" type="MeshInstance3D" parent="."]
+    position = Vector3(15.32252, -0.263426, 14.5)
+    quaternion = Quaternion(0, 0, -0.09379425, 0.9955916)
+    mesh = SubResource("Box_10")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_11" type="MeshInstance3D" parent="."]
+    position = Vector3(13.5, 0, 14.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_11")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_12" type="MeshInstance3D" parent="."]
+    position = Vector3(11.49805, 0.198502, 14.54392)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_12")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_13" type="MeshInstance3D" parent="."]
+    position = Vector3(9.5, 0.399999, 14.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_13")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_14" type="MeshInstance3D" parent="."]
+    position = Vector3(7.49805, 0.598502, 14.54392)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_14")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_15" type="MeshInstance3D" parent="."]
+    position = Vector3(5.5, 0.799999, 14.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_15")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_16" type="MeshInstance3D" parent="."]
+    position = Vector3(3.5, 1, 14.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_16")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_17" type="MeshInstance3D" parent="."]
+    position = Vector3(3.5, 1, 17.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_17")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_18" type="MeshInstance3D" parent="."]
+    position = Vector3(3.5, 1, 20.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_18")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_19" type="MeshInstance3D" parent="."]
+    position = Vector3(6.5, 1, 20.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_19")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_20" type="MeshInstance3D" parent="."]
+    position = Vector3(9.5, 1, 20.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_20")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_21" type="MeshInstance3D" parent="."]
+    position = Vector3(12.5, 1, 20.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_21")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_22" type="MeshInstance3D" parent="."]
+    position = Vector3(9.5, 1, 23.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_22")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_23" type="MeshInstance3D" parent="."]
+    position = Vector3(6.5, 1, 24.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_23")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_24" type="MeshInstance3D" parent="."]
+    position = Vector3(6.5, 1, 27.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_24")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_25" type="MeshInstance3D" parent="."]
+    position = Vector3(9.5, 1, 27.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_25")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_26" type="MeshInstance3D" parent="."]
+    position = Vector3(12.5, 1, 27.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_26")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_27" type="MeshInstance3D" parent="."]
+    position = Vector3(18.5, 1, 27.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_27")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_28" type="MeshInstance3D" parent="."]
+    position = Vector3(18.5, 1, 24.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_28")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_29" type="MeshInstance3D" parent="."]
+    position = Vector3(18.5, 1, 21.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_29")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_30" type="MeshInstance3D" parent="."]
+    position = Vector3(21.5, 1, 21.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_30")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_31" type="MeshInstance3D" parent="."]
+    position = Vector3(24.5, 1, 21.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_31")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_32" type="MeshInstance3D" parent="."]
+    position = Vector3(24.5, 1, 27.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_32")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_33" type="MeshInstance3D" parent="."]
+    position = Vector3(21.5, 1, 27.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_33")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_34" type="MeshInstance3D" parent="."]
+    position = Vector3(5.5, 1, 11.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_34")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_35" type="MeshInstance3D" parent="."]
+    position = Vector3(2.5, 1, 11.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_35")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_36" type="MeshInstance3D" parent="."]
+    position = Vector3(-0.5, 1, 11.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_36")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_37" type="MeshInstance3D" parent="."]
+    position = Vector3(8.5, 1, 11.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_37")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_38" type="MeshInstance3D" parent="."]
+    position = Vector3(-8.5, 1, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_38")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_39" type="MeshInstance3D" parent="."]
+    position = Vector3(-3.5, 1, 11.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_39")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_40" type="MeshInstance3D" parent="."]
+    position = Vector3(-6.5, 1, 11.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_40")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_41" type="MeshInstance3D" parent="."]
+    position = Vector3(-11.5, 1, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_41")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_42" type="MeshInstance3D" parent="."]
+    position = Vector3(-14.5, 1, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_42")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_43" type="MeshInstance3D" parent="."]
+    position = Vector3(-16.5, 1, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_43")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_44" type="MeshInstance3D" parent="."]
+    position = Vector3(-17.5, 1, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_44")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_45" type="MeshInstance3D" parent="."]
+    position = Vector3(-18.5, 1, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_45")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_46" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 23.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_46")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_47" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 22.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_47")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_48" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 21.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_48")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_49" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 20.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_49")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_50" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 19.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_50")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_51" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 24.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_51")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_52" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 25.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_52")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_53" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 26.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_53")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_54" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 27.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_54")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_55" type="MeshInstance3D" parent="."]
+    position = Vector3(-22.5, 1, 28.5)
+    quaternion = Quaternion(0, 0.7071066, 0, 0.707107)
+    mesh = SubResource("Box_55")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_56" type="MeshInstance3D" parent="."]
+    position = Vector3(-17.50001, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_56")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_57" type="MeshInstance3D" parent="."]
+    position = Vector3(-18.50001, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_57")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_58" type="MeshInstance3D" parent="."]
+    position = Vector3(-19.49999, 1, 28.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_58")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_59" type="MeshInstance3D" parent="."]
+    position = Vector3(-20.5, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_59")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_60" type="MeshInstance3D" parent="."]
+    position = Vector3(-21.50001, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_60")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_61" type="MeshInstance3D" parent="."]
+    position = Vector3(-16.50001, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_61")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_62" type="MeshInstance3D" parent="."]
+    position = Vector3(-15.5, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_62")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_63" type="MeshInstance3D" parent="."]
+    position = Vector3(-14.49999, 1, 28.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_63")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_64" type="MeshInstance3D" parent="."]
+    position = Vector3(-13.50001, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_64")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_65" type="MeshInstance3D" parent="."]
+    position = Vector3(-12.50001, 1, 28.5)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_65")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_66" type="MeshInstance3D" parent="."]
+    position = Vector3(-7.500006, 1, 28.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_66")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_67" type="MeshInstance3D" parent="."]
+    position = Vector3(-8.500006, 1, 28.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_67")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_68" type="MeshInstance3D" parent="."]
+    position = Vector3(-9.499994, 1, 28.50002)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_68")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_69" type="MeshInstance3D" parent="."]
+    position = Vector3(-10.5, 1, 28.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_69")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_70" type="MeshInstance3D" parent="."]
+    position = Vector3(-11.50001, 1, 28.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_70")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_71" type="MeshInstance3D" parent="."]
+    position = Vector3(-8.50195, 0.978502, 22.23392)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_71")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_72" type="MeshInstance3D" parent="."]
+    position = Vector3(-8.5, 1, 25.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_72")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_73" type="MeshInstance3D" parent="."]
+    position = Vector3(-7.500005, 1, 27.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_73")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_74" type="MeshInstance3D" parent="."]
+    position = Vector3(-9.500004, 1, 27.50001)
+    quaternion = Quaternion(0, 1, 0, 4.470348e-07)
+    mesh = SubResource("Box_74")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_75" type="MeshInstance3D" parent="."]
+    position = Vector3(-2.5, 1.760052, 19.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_75")
+    surface_material_override/0 = SubResource("Mat_Cube")
+
+[node name="Cube_76" type="MeshInstance3D" parent="."]
+    position = Vector3(9.5, 1.295648, 24.5)
+    quaternion = Quaternion(0, 0, 0, 1)
+    mesh = SubResource("Box_76")
+    surface_material_override/0 = SubResource("Mat_Cube")
 
 [node name="MainCamera" type="Camera3D" parent="."]
-position = Vector3(0, 16, 16)
-rotation = Vector3(-0.7853982, 0, 0)
-current = true
+    position = Vector3(2.157995, 35.46012, 32.15022)
+    quaternion = Quaternion(-0.4886551, 0, 0, 0.872477)
+    fov = 60.0
+    near = 0.3
+    far = 1000.0
+    current = true
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -35, 0)
-shadow_enabled = true
+[node name="Directional light" type="DirectionalLight3D" parent="."]
+    position = Vector3(-20.18, 19.19, -0.4)
+    quaternion = Quaternion(-0.505348, -0.5564302, -0.6419347, 0.1514225)
+    light_energy = 1.0
+    shadow_enabled = true

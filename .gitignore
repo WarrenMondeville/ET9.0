@@ -79,6 +79,9 @@ Assets/Res/AotDlls/
 Godot/.godot/
 Godot/Assemblies/**/bin/
 Godot/Assets/Config/Bytes/
+Godot/Build/
+Godot/Tools/__pycache__/
+__pycache__/
 /ET-Godot.sln
 /ET-Godot.sln.*
 

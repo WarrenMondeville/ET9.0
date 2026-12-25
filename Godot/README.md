@@ -12,10 +12,11 @@
 | `Assemblies/` | .NET 10 类库：`ET.Core` / `ET.Model` / `ET.Recast`，以及从 Unity 包复制的 `Unity.Mathematics` 源码；与 Godot 编辑器脚本扫描隔离（`.gdignore`） |
 | `Client/` | Bootstrap、日志、资源配置读取、异步资源加载、EUI、窗口逻辑、场景/单位/帧同步视图 |
 | `Assets/UI` | `.tscn` 窗口与列表单元格场景（由 `Tools/generate_ui_scenes.py` 生成初版，可继续美术化） |
-| `Assets/Scenes` | `Map1.tscn` / `Map2.tscn`（当前是基础地形/相机/灯光，待替换为正式美术场景） |
-| `Assets/Unit` | `Unit.tscn`（当前是胶囊体占位，待替换为 Skeleton 模型与动画） |
+| `Assets/Scenes` | `Map1.tscn` / `Map2.tscn`：由 Unity 场景的 77/22 个内置 Cube 与 Ground 经坐标转换生成（含相机、方向光与地面碰撞） |
+| `Assets/Unit` | `Unit.tscn` 实例化导入的 `Skeleton@Skin.FBX`；其余 9 个 FBX 动画在运行时合并进 AnimationPlayer，皮肤贴图为 `Skeleton_D.png` |
 | `Assets/Fonts` | 复用的中文字体 `SweiB2LegCJKsc-Medium.ttf` |
-| `Tools/` | 场景生成脚本（非运行时代码） |
+| `Tools/` | UI 场景生成脚本（非运行时代码；不再覆盖 Map/Unit） |
+| `export_presets.cfg` / `ETGodot.sln` | Windows 导出预设与 .NET 解决方案（导出时 Godot 需要） |
 
 ## 运行与构建
 
@@ -51,7 +52,7 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
 
 ## 当前实现范围与已知差距
 
-- 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、单位创建与位置同步、地图切换、基础右键点击移动、帧同步视图（占位单位/相机/输入）。
+- 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、单位创建与位置/朝向初始化、位置同步、地图切换（Map1/Map2 已按 Unity 内置 Cube/Plane 数据转换）、Skeleton 皮肤与 9 个动画加载、基础右键点击移动、帧同步视图（相机/输入/单位视图）。
 - 已放弃：YooAsset、HybridCLR、DOTween、Unity InputSystem/UGUI/TextMeshPro。资源改由 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）异步加载，配表用 `FileAccess` 读取。
-- 待完成：把 Unity 预制体/地图/骨架的正式美术与动画导入 Godot 替换当前占位场景；补全图标图集、音效、特效；Windows 导出模板安装与 PCK 导出验收；把 Unity 版剩余 UI 视觉细节对齐后，再移除 Unity 专属目录。
-- 修改了共享层 `ObjectWait.Wait` 与 `LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`：先登记等待再发请求，修复“场景切换完成通知先于 EnterGame 响应到达”的丢唤醒竞态；服务端 157 条测试已回归通过。
+- 待完成：UI 正式风格/图标图集/音效/特效仍较 Unity 版简化（当前窗口是可操作的 Godot 原生基础控件布局，未逐像素还原预制体）；单位动画目前只自动播放 Idle，尚未把移动/攻击等状态切换接入业务；Windows 导出模板本机缺失且无外网，`--export-pack` 可生成 PCK，但带 C# 程序集的 Windows 可执行文件导出与仓库外启动验收尚未完成；完成后再移除 Unity 专属目录。
+- 修改了共享层 `ObjectWait.Wait`、`LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`（先登记等待再发请求，修复丢唤醒竞态）以及客户端 `UnitFactory.Create`（从 `UnitInfo` 回填初始位置/朝向）；服务端 157 条测试已回归通过。

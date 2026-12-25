@@ -13,6 +13,7 @@ namespace ET.GodotClient
         public static string Smoke = "";
         public static string Account = "godot_smoke";
         public static string Password = "123456";
+        public static string ScreenshotPath = "";
 
         public static void Load(string[] args)
         {
@@ -74,6 +75,9 @@ namespace ET.GodotClient
                         break;
                     case "password":
                         Password = value;
+                        break;
+                    case "screenshot":
+                        ScreenshotPath = value;
                         break;
                 }
             }

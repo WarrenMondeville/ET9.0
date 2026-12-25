@@ -10,9 +10,11 @@ namespace ET.Client
 	        UnitComponent unitComponent = currentScene.GetComponent<UnitComponent>();
 	        Unit unit = unitComponent.AddChildWithId<Unit, int>(unitInfo.UnitId, unitInfo.ConfigId);
 	        unitComponent.Add(unit);
-	        //unit.Type = UnitType.Player;
-	        //unit.Position = new Vector3(unitInfo.X, unitInfo.Y, unitInfo.Z);
-	        //unit.Forward = new Vector3(unitInfo.ForwardX, unitInfo.ForwardY, unitInfo.ForwardZ);
+	        unit.Position = unitInfo.Position;
+	        if (unitInfo.Forward.x != 0 || unitInfo.Forward.y != 0 || unitInfo.Forward.z != 0)
+	        {
+		        unit.Forward = unitInfo.Forward;
+	        }
 	        
 	        NumericComponent numericComponent = unit.AddComponent<NumericComponent>();
 

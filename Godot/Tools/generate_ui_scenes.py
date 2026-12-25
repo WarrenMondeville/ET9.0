@@ -426,63 +426,6 @@ def gen_items():
     item.write(UI_ITEMS / "Item_test.tscn")
 
 
-def gen_world():
-    # Real map/unit scenes with primitives; art conversion can replace them without touching code.
-    for name, ground_color in [("Map1", "Color(0.28, 0.42, 0.3, 1)"), ("Map2", "Color(0.36, 0.33, 0.42, 1)")]:
-        text = f'''[gd_scene load_steps=4 format=3]
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_1"]
-size = Vector2(60, 60)
-
-[sub_resource type="StandardMaterial3D" id="Mat_1"]
-albedo_color = {ground_color}
-
-[sub_resource type="StandardMaterial3D" id="Mat_2"]
-albedo_color = Color(0.18, 0.2, 0.26, 1)
-
-[node name="{name}" type="Node3D"]
-
-[node name="Ground" type="MeshInstance3D" parent="."]
-mesh = SubResource("PlaneMesh_1")
-surface_material_override/0 = SubResource("Mat_1")
-
-[node name="Block1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.5, 8)
-mesh = SubResource("PlaneMesh_1")
-surface_material_override/0 = SubResource("Mat_2")
-
-[node name="MainCamera" type="Camera3D" parent="."]
-position = Vector3(0, 16, 16)
-rotation = Vector3(-0.7853982, 0, 0)
-current = true
-
-[node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, -35, 0)
-shadow_enabled = true
-'''
-        (SCENES / f"{name}.tscn").parent.mkdir(parents=True, exist_ok=True)
-        (SCENES / f"{name}.tscn").write_bytes(text.replace("\n", "\r\n").encode("utf-8"))
-
-    unit_text = '''[gd_scene load_steps=4 format=3]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
-radius = 0.45
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="Mat_1"]
-albedo_color = Color(0.24, 0.56, 0.95, 1)
-
-[node name="Unit" type="Node3D"]
-
-[node name="Body" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_1")
-surface_material_override/0 = SubResource("Mat_1")
-'''
-    (UNITS / "Unit.tscn").parent.mkdir(parents=True, exist_ok=True)
-    (UNITS / "Unit.tscn").write_bytes(unit_text.replace("\n", "\r\n").encode("utf-8"))
-
-
 def main():
     gen_login()
     gen_server()
@@ -501,7 +444,6 @@ def main():
     gen_loading()
     gen_reddot()
     gen_items()
-    gen_world()
     print("generated UI and world scenes")
 
 

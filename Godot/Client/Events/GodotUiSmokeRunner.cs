@@ -140,6 +140,32 @@ namespace ET.Client
                 }, 5000, "unit view");
                 Assert(unitViewReady, "unit view not created");
                 Node3D unitNode = myUnit.GetComponent<GodotUnitComponent>().Node;
+                Assert(GodotUnitAnimation.HasAnimation(unitNode, "Idle"), "skeleton Idle animation missing");
+                Assert(GodotUnitAnimation.HasAnimation(unitNode, "Run"), "skeleton Run animation missing");
+                if (!string.IsNullOrEmpty(GodotBootConfig.ScreenshotPath))
+                {
+                    GodotBootstrap bootstrap = GodotBootstrap.Instance;
+                    await timer.WaitAsync(500);
+                    Image image = bootstrap.GetViewport().GetTexture().GetImage();
+                    Error saveError = image.SavePng(GodotBootConfig.ScreenshotPath);
+                    Info($"screenshot saved: {GodotBootConfig.ScreenshotPath} error={saveError} size={image.GetSize()}");
+
+                    GlobalComponent global = root.GetComponent<GlobalComponent>();
+                    Camera3D camera = global.SceneRoot.GetViewport().GetCamera3D();
+                    if (camera != null)
+                    {
+                        global.UILayer.Visible = false;
+                        camera.LookAtFromPosition(unitNode.Position + new Vector3(0f, 2.8f, 9f), unitNode.Position + new Vector3(0f, 1.6f, 0f), Vector3.Up);
+                        await timer.WaitAsync(500);
+                        Image unitImage = bootstrap.GetViewport().GetTexture().GetImage();
+                        string unitPath = GodotBootConfig.ScreenshotPath.Insert(GodotBootConfig.ScreenshotPath.Length - 4, "_unit");
+                        Error unitError = unitImage.SavePng(unitPath);
+                        Info($"unit screenshot saved: {unitPath} error={unitError}");
+                        global.UILayer.Visible = true;
+                        camera.Position = new Vector3(2.157995f, 35.460117f, 32.150215f);
+                        camera.LookAt(unitNode.Position + new Vector3(0f, 8f, 0f), Vector3.Up);
+                    }
+                }
                 Vector3 before = unitNode.Position;
                 Unity.Mathematics.float3 newPosition = new Unity.Mathematics.float3(-9f, 0f, -9f);
                 myUnit.Position = newPosition;
