@@ -25,11 +25,10 @@ anchor_bottom = 1.0
 separation = 10
 layout_mode = 1
 
-[node name="E_Icon" type="Label" parent="Row"]
-text = "装备"
-custom_minimum_size = Vector2(100, 60)
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="E_Icon" type="TextureRect" parent="Row"]
+custom_minimum_size = Vector2(72, 56)
+expand_mode = 1
+stretch_mode = 5
 layout_mode = 2
 
 [node name="Info" type="VBoxContainer" parent="Row"]

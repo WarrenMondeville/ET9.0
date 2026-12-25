@@ -57,11 +57,10 @@ layout_mode = 2
 separation = 10
 layout_mode = 2
 
-[node name="E_Icon" type="Label" parent="Panel/VBox/IconRow"]
-text = ""
+[node name="E_Icon" type="TextureRect" parent="Panel/VBox/IconRow"]
 custom_minimum_size = Vector2(120, 80)
-horizontal_alignment = 1
-vertical_alignment = 1
+expand_mode = 1
+stretch_mode = 5
 layout_mode = 2
 
 [node name="Info" type="VBoxContainer" parent="Panel/VBox/IconRow"]

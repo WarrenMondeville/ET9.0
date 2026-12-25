@@ -86,9 +86,12 @@ namespace ET.Client
                 return;
             }
             Item bagItem = itemList[realIndex];
-            Label icon = item.Find<Label>("E_Icon");
+            item.Find<TextureRect>("E_Icon")?.SetIcon(bagItem.Config.Icon);
             BaseButton quality = item.Find<BaseButton>("E_Quality");
-            icon?.SetText(bagItem.Config.Name);
+            if (quality != null)
+            {
+                quality.TooltipText = bagItem.Config.Name;
+            }
             quality?.AddListenerAsync(async () =>
             {
                 UIComponent ui = this.Root().GetComponent<UIComponent>();
@@ -147,7 +150,7 @@ namespace ET.Client
     {
         private Control root;
         public BaseButton CloseMaskButton => this.root.Find<BaseButton>("E_CloseMask");
-        public Label Icon => this.root.Find<Label>("E_Icon");
+        public TextureRect Icon => this.root.Find<TextureRect>("E_Icon");
         public Label NameText => this.root.Find<Label>("E_Name");
         public Label DesText => this.root.Find<Label>("E_Des");
         public Label PriceText => this.root.Find<Label>("E_Price");
@@ -214,7 +217,7 @@ namespace ET.Client
             this.itemId = item.Id;
             this.ItemContainerType = type;
 
-            this.View.Icon?.SetText(item.Config.Icon ?? "");
+            this.View.Icon?.SetIcon(item.Config.Icon);
             this.View.NameText?.SetText(item.Config.Name);
             this.View.DesText?.SetText(item.Config.Desc);
             this.View.PriceText?.SetText($"售价: {item.Config.SellBasePrice}");

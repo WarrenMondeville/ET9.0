@@ -33,13 +33,11 @@ text = ""
 tooltip_text = "查看物品"
 layout_mode = 1
 
-[node name="E_Icon" type="Label" parent="E_Quality"]
+[node name="E_Icon" type="TextureRect" parent="E_Quality"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-text = ""
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+expand_mode = 1
+stretch_mode = 5
 mouse_filter = 2
 layout_mode = 1

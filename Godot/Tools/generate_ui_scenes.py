@@ -277,7 +277,7 @@ def gen_roleinfo():
         equip = s.add("Grid", "GridContainer", "Panel/VBox/Content", columns=2, size_flags_horizontal=3)
         for host in ("ES_EquipItem_Head", "ES_EquipItem_Clothes", "ES_EquipItem_Shoes", "ES_EquipItem_Ring", "ES_EquipItem_Weapon", "ES_EquipItem_Shield"):
             s.add(host, "HBoxContainer", "Panel/VBox/Content/Grid", size_flags_horizontal=3, separation=6)
-            s.add("E_Icon", "Label", f"Panel/VBox/Content/Grid/{host}", text="空", size_flags_horizontal=3)
+            s.add("E_Icon", "TextureRect", f"Panel/VBox/Content/Grid/{host}", custom_minimum_size="Vector2(48, 40)", size_flags_horizontal=3, expand_mode=1, stretch_mode=5)
             s.add("E_Quality", "Button", f"Panel/VBox/Content/Grid/{host}", text="查看", custom_minimum_size="Vector2(64, 36)")
         attrs = s.add("AttrBox", "VBoxContainer", "Panel/VBox/Content", size_flags_horizontal=3)
         for host in ("ES_AttributeItem", "ES_AttributeItem1", "ES_AttributeItem2", "ES_AttributeItem3"):
@@ -299,7 +299,7 @@ def gen_itemprop():
     v = s.add("VBox", "VBoxContainer", "Panel", separation=8)
     s.add("Title", "Label", "Panel/VBox", text="物品详情", horizontal_alignment=1, **{"theme_override_font_sizes/font_size": 22})
     s.add("IconRow", "HBoxContainer", "Panel/VBox", separation=10)
-    s.add("E_Icon", "Label", "Panel/VBox/IconRow", text="", custom_minimum_size="Vector2(120, 80)", horizontal_alignment=1, vertical_alignment=1)
+    s.add("E_Icon", "TextureRect", "Panel/VBox/IconRow", custom_minimum_size="Vector2(120, 80)", expand_mode=1, stretch_mode=5)
     s.add("Info", "VBoxContainer", "Panel/VBox/IconRow", size_flags_horizontal=3)
     s.add("E_Name", "Label", "Panel/VBox/IconRow/Info", text="名称")
     s.add("E_Price", "Label", "Panel/VBox/IconRow/Info", text="售价: 0")
@@ -361,7 +361,7 @@ def gen_items():
     def bag_item(s, p):
         s.add("E_Select", "ColorRect", ".", anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, color="Color(0.17, 0.25, 0.36, 1)")
         s.add("E_Quality", "Button", ".", anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, text="", tooltip_text="查看物品")
-        s.add("E_Icon", "Label", "E_Quality", anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, text="", horizontal_alignment=1, vertical_alignment=1, autowrap_mode=3, mouse_filter=2)
+        s.add("E_Icon", "TextureRect", "E_Quality", anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, expand_mode=1, stretch_mode=5, mouse_filter=2)
     item = build_item_scene("Item_bagItem", 120, 112, bag_item)
     item.write(UI_ITEMS / "Item_bagItem.tscn")
 
@@ -375,7 +375,7 @@ def gen_items():
 
     def production_item(s, p):
         s.add("Row", "HBoxContainer", ".", anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, separation=10)
-        s.add("E_Icon", "Label", "Row", text="装备", custom_minimum_size="Vector2(100, 60)", horizontal_alignment=1, vertical_alignment=1)
+        s.add("E_Icon", "TextureRect", "Row", custom_minimum_size="Vector2(72, 56)", expand_mode=1, stretch_mode=5)
         s.add("Info", "VBoxContainer", "Row", size_flags_horizontal=3)
         s.add("E_Name", "Label", "Row/Info", text="名称")
         s.add("MatRow", "HBoxContainer", "Row/Info")

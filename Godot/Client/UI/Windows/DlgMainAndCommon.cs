@@ -247,24 +247,17 @@ namespace ET.Client
         public async ETTask RefreshShowItem(EquipPosition pos)
         {
             Item item = this.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
-            this.SetDisplay(item != null ? item.Config.Name : "空");
+            this.root?.Find<TextureRect>("E_Icon")?.SetIcon(item != null ? item.Config.Icon : null);
+            this.root?.Find<BaseButton>("E_Quality")?.SetTooltipText(item != null ? item.Config.Name : "");
             await ETTask.CompletedTask;
         }
 
         public async ETTask RefreshShowItem(int configId)
         {
             ItemConfig config = ItemConfigCategory.Instance.Get(configId);
-            this.SetDisplay(config != null ? config.Name : "空");
+            this.root?.Find<TextureRect>("E_Icon")?.SetIcon(config != null ? config.Icon : null);
+            this.root?.Find<BaseButton>("E_Quality")?.SetTooltipText(config != null ? config.Name : "");
             await ETTask.CompletedTask;
-        }
-
-        private void SetDisplay(string text)
-        {
-            Label label = this.root?.Find<Label>("E_Icon");
-            if (label != null)
-            {
-                label.SetText(text);
-            }
         }
     }
 }

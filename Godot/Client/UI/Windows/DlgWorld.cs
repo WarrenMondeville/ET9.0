@@ -190,7 +190,7 @@ namespace ET.Client
                 return;
             }
             ItemConfig itemConfig = ItemConfigCategory.Instance.Get(config.ItemConfigId);
-            item.Find<Label>("E_Icon")?.SetText(itemConfig != null ? itemConfig.Name : "");
+            item.Find<TextureRect>("E_Icon")?.SetIcon(itemConfig != null ? itemConfig.Icon : null);
             item.Find<Label>("E_Name")?.SetText(itemConfig != null ? itemConfig.Name : "");
             item.Find<Label>("E_Mat1")?.SetText("");
             item.Find<Label>("E_Mat2")?.SetText(config.ConsumeCount.ToString());
