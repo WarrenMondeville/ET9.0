@@ -1,11 +1,12 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageHandler(SceneType.Realm)]
     public class A2R_GetRealmKeyHandler: MessageHandler<Scene, A2R_GetRealmKey, R2A_GetRealmKey>
     {
-        protected override async ETTask Run(Scene scene, A2R_GetRealmKey request, R2A_GetRealmKey response)
+        protected override async UniTask Run(Scene scene, A2R_GetRealmKey request, R2A_GetRealmKey response)
         {
             if (scene.SceneType != SceneType.Realm)
             {
@@ -15,15 +16,15 @@ namespace ET.Server
             }
 
             string key = TimeInfo.Instance.ServerNow().ToString() + RandomGenerator.RandInt64().ToString();
-            TokenComponent tokenComponent = scene.GetComponent<TokenComponent>();
-            if (tokenComponent == null)
+            TokenNode tokenNode = scene.GetNode<TokenNode>();
+            if (tokenNode == null)
             {
-                tokenComponent = scene.AddComponent<TokenComponent>();
+                tokenNode = scene.AddNode<TokenNode>();
             }
-            tokenComponent.Remove(request.AccountId);
-            tokenComponent.Add(request.AccountId, key);
+            tokenNode.Remove(request.AccountId);
+            tokenNode.Add(request.AccountId, key);
             response.RealmKey = key.ToString();
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

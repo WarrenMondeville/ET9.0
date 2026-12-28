@@ -1,6 +1,6 @@
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public enum UIWindowType
     {
@@ -34,7 +34,7 @@ namespace ET.Client
     public interface IAUIEventHandler
     {
         void OnInitWindowCoreData(UIBaseWindow uiBaseWindow);
-        void OnInitComponent(UIBaseWindow uiBaseWindow);
+        void OnInitNode(UIBaseWindow uiBaseWindow);
         void OnRegisterUIEvent(UIBaseWindow uiBaseWindow);
         void OnShowWindow(UIBaseWindow uiBaseWindow, Entity contextData = null);
         void OnHideWindow(UIBaseWindow uiBaseWindow);
@@ -50,7 +50,7 @@ namespace ET.Client
         }
 
         public void OnInitWindowCoreData(UIBaseWindow uiBaseWindow) { }
-        public void OnInitComponent(UIBaseWindow uiBaseWindow) { }
+        public void OnInitNode(UIBaseWindow uiBaseWindow) { }
         public void OnRegisterUIEvent(UIBaseWindow uiBaseWindow) { }
         public void OnShowWindow(UIBaseWindow uiBaseWindow, Entity contextData = null) { }
         public void OnHideWindow(UIBaseWindow uiBaseWindow) { }

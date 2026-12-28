@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgRank : Entity, IUILogic
     {
-        public DlgRankViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgRankViewComponent>();
+        public DlgRankViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgRankViewNode>();
         public long Timer;
 
         public void RegisterUIEvent()
@@ -18,19 +19,19 @@ namespace ET.Client
 
         public void ShowWindow(Entity contextData = null)
         {
-            this.RefreshRankInfo().NoContext();
-            this.Root().GetComponent<TimerComponent>().Remove(ref this.Timer);
-            this.Timer = this.Root().GetComponent<TimerComponent>().NewRepeatedTimer(5000, TimerInvokeType.RankUI, this);
+            this.RefreshRankInfo().Forget();
+            this.Root().GetNode<TimerNode>().Remove(ref this.Timer);
+            this.Timer = this.Root().GetNode<TimerNode>().NewRepeatedTimer(5000, TimerInvokeType.RankUI, this);
         }
 
         public void OnHideWindow()
         {
-            this.Root().GetComponent<TimerComponent>().Remove(ref this.Timer);
+            this.Root().GetNode<TimerNode>().Remove(ref this.Timer);
         }
 
         public void OnrankItemLoopHandler(Control item, int index)
         {
-            RankInfo rankInfo = this.Root().GetComponent<RankComponent>().GetRankInfoByIndex(index);
+            RankInfo rankInfo = this.Root().GetNode<RankNode>().GetRankInfoByIndex(index);
             if (rankInfo == null)
             {
                 return;
@@ -40,7 +41,7 @@ namespace ET.Client
             item.Find<Label>("E_Level")?.SetText("LV." + rankInfo.Count);
         }
 
-        public async ETTask RefreshRankInfo()
+        public async UniTask RefreshRankInfo()
         {
             try
             {
@@ -51,11 +52,11 @@ namespace ET.Client
                     Log.Error(errorCode.ToString());
                     return;
                 }
-                if (!clientScene.GetComponent<UIComponent>().IsWindowVisible(WindowID.WindowID_Rank))
+                if (!clientScene.GetNode<UINode>().IsWindowVisible(WindowID.WindowID_Rank))
                 {
                     return;
                 }
-                int count = clientScene.GetComponent<RankComponent>().GetRankCount();
+                int count = clientScene.GetNode<RankNode>().GetRankCount();
                 this.View.RankList.SetVisible(true, count);
             }
             catch (Exception e)

@@ -1,10 +1,11 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace ET
+namespace Lemon
 {
     public enum SchedulerType
     {
@@ -61,7 +62,7 @@ namespace ET
             this.fibers = null;
         }
 
-        public async ETTask<int> Create(SchedulerType schedulerType, int fiberId, int zone, int sceneType, string name)
+        public async UniTask<int> Create(SchedulerType schedulerType, int fiberId, int zone, int sceneType, string name)
         {
             if (sceneType == 0)
             {
@@ -82,18 +83,18 @@ namespace ET
 
                 fiber.ThreadSynchronizationContext.Post(() =>
                 {
-                    Action().NoContext();
+                    Action().Forget();
                 });
 
                 await tcs.Task;
                 return fiberId;
 
-                async ETTask Action()
+                async UniTask Action()
                 {
                     try
                     {
                         // 根据Fiber的SceneType分发Init,必须在Fiber线程中执行
-                        await EventSystem.Instance.Invoke<FiberInit, ETTask>(sceneType, new FiberInit() {Fiber = fiber});
+                        await EventSystem.Instance.Invoke<FiberInit, UniTask>(sceneType, new FiberInit() {Fiber = fiber});
                         tcs.SetResult(true);
                     }
                     catch (Exception e)
@@ -108,13 +109,13 @@ namespace ET
             }
         }
         
-        public async ETTask<int> Create(SchedulerType schedulerType, int zone, int sceneType, string name)
+        public async UniTask<int> Create(SchedulerType schedulerType, int zone, int sceneType, string name)
         {
             int fiberId = Interlocked.Increment(ref this.idGenerator);
             return await this.Create(schedulerType, fiberId, zone, sceneType, name);
         }
         
-        public async ETTask Remove(int id)
+        public async UniTask Remove(int id)
         {
             Fiber fiber = this.Get(id);
             TaskCompletionSource<bool> tcs = new();

@@ -1,6 +1,6 @@
 name: verify
 
-# ET9.0 self-check: server, tools, tests, encoding.
+# Lemon9.0 self-check: server, tools, tests, encoding.
 # Godot build/client tests require Godot 4.8 + .NET 10 and run locally via Source/verify.ps1.
 
 on:

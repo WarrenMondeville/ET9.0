@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 帧输入与快照的环形缓冲。每帧保存一份 LSWorld 的 Bson 快照 + hash，

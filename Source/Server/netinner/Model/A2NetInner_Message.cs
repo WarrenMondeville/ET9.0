@@ -1,6 +1,6 @@
 using MemoryPack;
 
-namespace ET
+namespace Lemon
 {
     [Message(1)]
     public class A2NetInner_Message: MessageObject, IMessage

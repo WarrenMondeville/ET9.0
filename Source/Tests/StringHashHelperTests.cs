@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 字符串哈希（bkdr）：用于分线/分服取模与缓存键，算法或种子一改就会把玩家分到别处。

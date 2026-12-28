@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 
-namespace ET
+namespace Lemon
 {
     public static class FiberHelper
     {
@@ -48,7 +49,7 @@ namespace ET
         public ThreadSynchronizationContext ThreadSynchronizationContext { get; }
         public ILog Log { get; }
 
-        private readonly Queue<ETTask> frameFinishTasks = new();
+        private readonly Queue<UniTaskCompletionSource> frameFinishTasks = new();
         
         internal Fiber(int id, int zone, int sceneType, string name)
         {
@@ -92,19 +93,19 @@ namespace ET
             }
         }
 
-        public async ETTask WaitFrameFinish()
+        public async UniTask WaitFrameFinish()
         {
-            ETTask task = ETTask.Create(true);
+            UniTaskCompletionSource task = new();
             this.frameFinishTasks.Enqueue(task);
-            await task;
+            await task.Task;
         }
 
         private void FrameFinishUpdate()
         {
             while (this.frameFinishTasks.Count > 0)
             {
-                ETTask task = this.frameFinishTasks.Dequeue();
-                task.SetResult();
+                UniTaskCompletionSource task = this.frameFinishTasks.Dequeue();
+                task.TrySetResult();
             }
         }
 

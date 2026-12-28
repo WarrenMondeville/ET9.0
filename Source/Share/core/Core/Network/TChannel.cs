@@ -3,7 +3,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 
-namespace ET
+namespace Lemon
 {
 	/// <summary>
 	/// 封装Socket,将回调push到主线程处理

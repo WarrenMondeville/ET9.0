@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using static ET.IKCP;
+using static Lemon.IKCP;
 
 #pragma warning disable CS8601
 #pragma warning disable CS8602
@@ -11,7 +11,7 @@ using static ET.IKCP;
 // ReSharper disable PossibleNullReferenceException
 // ReSharper disable ConvertToAutoPropertyWithPrivateSetter
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     ///     Kcp

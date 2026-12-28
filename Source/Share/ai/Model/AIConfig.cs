@@ -3,7 +3,7 @@ using System.ComponentModel;
 using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
 	public partial class AIConfigCategory
 	{

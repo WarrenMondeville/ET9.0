@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
-using ET;
-using ET.Server;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Server;
+using Lemon.Tests.Infrastructure;
 using Unity.Mathematics;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// AOI（九宫格视野）。
@@ -14,9 +14,9 @@ namespace ET.Tests
     /// AOI 的 bug 表现形式是"该看见的人看不见 / 走出了视野还在广播"，日志一般不会报，
     /// 所以这里直接断言 SeeUnits / BeSeeUnits / 订阅集合的对称性。
     ///
-    /// 注意：AOIHelper 用 <c>Unit.Type() == UnitType.Player</c> 决定 leaveR（玩家多订阅一圈），
-    /// 而 UnitConfig.Type 目前是 1/2/3，永远不等于 UnitType.Player(5001)，
-    /// 因此下面按"非玩家"行为断言（玩家分支见 EntityLifecycleTests 的现状快照用例）。
+    /// AOIHelper 用 <c>Unit.Type() == UnitType.Player</c> 决定 leaveR（玩家多订阅一圈），
+    /// UnitConfig.Type 与 UnitType 枚举一致（1=Player、2=Monster、3=NPC）；
+    /// 下面大多用 1013（Type=2，怪物）验证非玩家分支。
     /// </summary>
     public class AoiTests
     {
@@ -24,20 +24,20 @@ namespace ET.Tests
 
         public AoiTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         private static Scene CreateAoiScene()
         {
-            Scene scene = EtTestHost.CreateScene();
-            scene.AddComponent<AOIManagerComponent>();
+            Scene scene = LemonTestHost.CreateScene();
+            scene.AddNode<AOIManagerNode>();
             return scene;
         }
 
         private static AOIEntity AddAoi(Unit unit, float x, float z)
         {
-            return unit.AddComponent<AOIEntity, int, float3>(ViewDistance, new float3(x, 0, z));
+            return unit.AddNode<AOIEntity, int, float3>(ViewDistance, new float3(x, 0, z));
         }
 
         [Fact]
@@ -54,7 +54,7 @@ namespace ET.Tests
         public void CalcEnterAndLeaveCell_CoversThreeByThreeAroundUnit()
         {
             Scene scene = CreateAoiScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013); // Type=2，非 Player
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013); // Type=2，非 Player
             AOIEntity aoi = AddAoi(unit, 0, 0);
 
             HashSet<long> enterCells = new();
@@ -72,8 +72,8 @@ namespace ET.Tests
         public void SameCell_TwoUnitsSeeEachOtherSymmetrically()
         {
             Scene scene = CreateAoiScene();
-            Unit unitA = EtTestHost.CreateUnit(scene, 1013, 1, 1);
-            Unit unitB = EtTestHost.CreateUnit(scene, 1013, 2, 2);
+            Unit unitA = LemonTestHost.CreateUnit(scene, 1013, 1, 1);
+            Unit unitB = LemonTestHost.CreateUnit(scene, 1013, 2, 2);
 
             AOIEntity aoiA = AddAoi(unitA, 1, 1);
             AOIEntity aoiB = AddAoi(unitB, 2, 2);
@@ -91,10 +91,10 @@ namespace ET.Tests
         public void MoveToAnotherCell_LeavesOldSightRange()
         {
             Scene scene = CreateAoiScene();
-            AOIManagerComponent manager = scene.GetComponent<AOIManagerComponent>();
+            AOIManagerNode manager = scene.GetNode<AOIManagerNode>();
 
-            Unit unitA = EtTestHost.CreateUnit(scene, 1013, 0, 0);
-            Unit unitB = EtTestHost.CreateUnit(scene, 1013, 1, 0);
+            Unit unitA = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit unitB = LemonTestHost.CreateUnit(scene, 1013, 1, 0);
             AOIEntity aoiA = AddAoi(unitA, 0, 0);
             AOIEntity aoiB = AddAoi(unitB, 1, 0);
 
@@ -113,10 +113,10 @@ namespace ET.Tests
         public void MoveWithinSameCell_DoesNotDropSight()
         {
             Scene scene = CreateAoiScene();
-            AOIManagerComponent manager = scene.GetComponent<AOIManagerComponent>();
+            AOIManagerNode manager = scene.GetNode<AOIManagerNode>();
 
-            Unit unitA = EtTestHost.CreateUnit(scene, 1013, 0, 0);
-            Unit unitB = EtTestHost.CreateUnit(scene, 1013, 1, 0);
+            Unit unitA = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit unitB = LemonTestHost.CreateUnit(scene, 1013, 1, 0);
             AOIEntity aoiA = AddAoi(unitA, 0, 0);
             AOIEntity aoiB = AddAoi(unitB, 1, 0);
             Cell cellBefore = aoiB.Cell;
@@ -131,8 +131,8 @@ namespace ET.Tests
         public void Dispose_RemovesUnitFromOthersSight()
         {
             Scene scene = CreateAoiScene();
-            Unit unitA = EtTestHost.CreateUnit(scene, 1013, 0, 0);
-            Unit unitB = EtTestHost.CreateUnit(scene, 1013, 1, 0);
+            Unit unitA = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit unitB = LemonTestHost.CreateUnit(scene, 1013, 1, 0);
 
             AOIEntity aoiA = AddAoi(unitA, 0, 0);
             AOIEntity aoiB = AddAoi(unitB, 1, 0);
@@ -148,28 +148,28 @@ namespace ET.Tests
         [Fact]
         public void Remove_CleansUpSightBeforeTheLeftoverCheck()
         {
-            // AOIManagerComponent.Remove 里的 `SeeUnits.Count > 1 / BeSeeUnits.Count > 1` 是用来抓
+            // AOIManagerNode.Remove 里的 `SeeUnits.Count > 1 / BeSeeUnits.Count > 1` 是用来抓
             // "离开时还有没清干净的视野关系"的断言。实测：UnSubLeave 会先把别人从 SeeUnits 摘掉，
             // 所以正常离开永远不会触发；再加上自己也在集合里（缺陷 AOI-1），这个阈值的含义被削弱。
             // 这里固化"正常离开不报错"的现状，防止以后改成真会漏日志。
             Scene scene = CreateAoiScene();
-            Unit unitA = EtTestHost.CreateUnit(scene, 1013, 0, 0);
-            Unit unitB = EtTestHost.CreateUnit(scene, 1013, 1, 0);
+            Unit unitA = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit unitB = LemonTestHost.CreateUnit(scene, 1013, 1, 0);
             AOIEntity aoiA = AddAoi(unitA, 0, 0);
             AOIEntity aoiB = AddAoi(unitB, 1, 0);
             Assert.True(aoiA.SeeUnits.ContainsKey(aoiB.Id), "前置条件：A 应该看得见 B");
 
-            EtTestHost.ClearLog();
+            LemonTestHost.ClearLog();
             aoiA.Dispose();
 
-            string[] errors = EtTestHost.Log.GetErrors();
+            string[] errors = LemonTestHost.Log.GetErrors();
             Assert.True(errors.Length == 0, $"正常离开不应报错，实际: [{string.Join(" | ", errors)}]");
         }
 
         /// <summary>
         /// 已知缺陷 AOI-1：单位会把自己写进自己的 SeeUnits / BeSeeUnits。
         ///
-        /// 原因：AOIManagerComponent.Add 里先 SubEnter（把自己写进 selfCell.SubsEnterEntities），
+        /// 原因：AOIManagerNode.Add 里先 SubEnter（把自己写进 selfCell.SubsEnterEntities），
         /// 再遍历 selfCell.SubsEnterEntities 调 e.EnterSight(aoiEntity) —— 此时 e 可能就是 aoiEntity 自己，
         /// 而 AOIEntity.EnterSight 没有 `this.Id == enter.Id` 的判断（LeaveSight 有这一句）。
         ///
@@ -182,7 +182,7 @@ namespace ET.Tests
         public void KnownIssue_SelfIsInOwnSightSets()
         {
             Scene scene = CreateAoiScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
 
             AOIEntity aoi = AddAoi(unit, 0, 0);
 
@@ -196,13 +196,13 @@ namespace ET.Tests
         public void MultipleUnitsInView_AreAllTracked()
         {
             Scene scene = CreateAoiScene();
-            Unit center = EtTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit center = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
             AOIEntity aoiCenter = AddAoi(center, 0, 0);
 
             List<AOIEntity> others = new();
             for (int i = 1; i <= 4; i++)
             {
-                Unit unit = EtTestHost.CreateUnit(scene, 1013, i * 0.1f, 0);
+                Unit unit = LemonTestHost.CreateUnit(scene, 1013, i * 0.1f, 0);
                 others.Add(AddAoi(unit, i * 0.1f, 0));
             }
 
@@ -224,14 +224,26 @@ namespace ET.Tests
         public void IsBeSee_OnlyTrueForPlayers()
         {
             Scene scene = CreateAoiScene();
-            Unit unitA = EtTestHost.CreateUnit(scene, 1013, 0, 0);
-            Unit unitB = EtTestHost.CreateUnit(scene, 1013, 1, 0);
+            Unit unitA = LemonTestHost.CreateUnit(scene, 1013, 0, 0);
+            Unit unitB = LemonTestHost.CreateUnit(scene, 1013, 1, 0);
             AOIEntity aoiA = AddAoi(unitA, 0, 0);
             AOIEntity aoiB = AddAoi(unitB, 1, 0);
 
-            // 现状：配置里的 Unit.Type 不是 UnitType.Player，所以 BeSeePlayers 不会填充
+            // 1013 是怪物（Type=2），只有玩家才会填充 BeSeePlayers
             Assert.True(aoiA.SeeUnits.ContainsKey(aoiB.Id));
             Assert.False(aoiA.IsBeSee(aoiB.Id));
+        }
+
+        [Fact]
+        public void Player_EntersOwnBeSeePlayers_SoBroadcastReachesSelf()
+        {
+            Scene scene = CreateAoiScene();
+            Unit player = LemonTestHost.CreateUnit(scene, 1001, 0, 0); // Type=1 == UnitType.Player
+            AOIEntity aoiPlayer = AddAoi(player, 0, 0);
+
+            // MapMessageHelper.Broadcast 遍历 BeSeePlayers，玩家自己必须在内，否则收不到 M2C_PathfindingResult
+            Assert.True(aoiPlayer.BeSeePlayers.ContainsKey(aoiPlayer.Id));
+            Assert.True(aoiPlayer.SeePlayers.ContainsKey(aoiPlayer.Id));
         }
     }
 }

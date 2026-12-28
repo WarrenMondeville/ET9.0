@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 
-namespace ET
+namespace Lemon
 {
     public class SceneTypeSingleton: Singleton<SceneTypeSingleton>, ISingletonAwake<Type>
     {

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    启动 Godot 4.8 headless 冒烟测试（需要本地 ET 服务端已在默认端口运行）。
+    启动 Godot 4.8 headless 冒烟测试（需要本地 Lemon 服务端已在默认端口运行）。
 
 .PARAMETER Mode
     ui = 完整界面流程（登录→选服→创建角色→进入地图→主界面→各功能窗口并校验单位视图同步）。

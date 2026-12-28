@@ -1,10 +1,11 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET
+namespace Lemon
 {
     public interface IMHandler
     {
-        ETTask Handle(Entity entity, Address fromAddress, MessageObject actorMessage);
+        UniTask Handle(Entity entity, Address fromAddress, MessageObject actorMessage);
         Type GetRequestType();
         Type GetResponseType();
     }

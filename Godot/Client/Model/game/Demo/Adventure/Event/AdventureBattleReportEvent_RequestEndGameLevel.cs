@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading.Tasks;
-using ET.EventType;
+using Lemon.EventType;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Event(SceneType.StateSync)]
     public class AdventureBattleReportEvent_RequestEndGameLevel: AEvent<Scene, EventType.AdventureBattleReport>
     {
-        private static async ETTask RunAsync(AdventureBattleReport a)
+        private static async UniTask RunAsync(AdventureBattleReport a)
         {
             if (Enum.Equals(a.BattleRoundResult, BattleRoundResult.KeepBattle))
             {
@@ -21,11 +22,11 @@ namespace ET.Client
                 return;
             }
 
-            await a.ClientScene.Root().GetComponent<TimerComponent>().WaitAsync(3000);
-            CurrentScenesComponent.CurrentScene(a.ClientScene)?.GetComponent<AdventureComponent>()?.ResetAdventure();
+            await a.ClientScene.Root().GetNode<TimerNode>().WaitAsync(3000);
+            CurrentScenesNode.CurrentScene(a.ClientScene)?.GetNode<AdventureNode>()?.ResetAdventure();
         }
 
-        protected override async ETTask Run(Scene scene, AdventureBattleReport a)
+        protected override async UniTask Run(Scene scene, AdventureBattleReport a)
         {
             await RunAsync(a);
         }

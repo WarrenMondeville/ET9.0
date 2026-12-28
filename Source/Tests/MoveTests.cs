@@ -1,37 +1,38 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Unity.Mathematics;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 移动组件。
     ///
-    /// MoveComponent 的插值靠"帧定时器 + 真实时间"驱动，是服务端少数真正跨帧的异步逻辑，
+    /// MoveNode 的插值靠"帧定时器 + 真实时间"驱动，是服务端少数真正跨帧的异步逻辑，
     /// 光读代码看不出"会不会永远到不了终点"，所以这里用测试宿主把 Fiber 的 Update 泵起来跑真实移动。
     /// </summary>
     public class MoveTests
     {
         public MoveTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
-        private static MoveComponent CreateMove(out Unit unit, out Scene scene)
+        private static MoveNode CreateMove(out Unit unit, out Scene scene)
         {
-            scene = EtTestHost.CreateScene();
-            unit = EtTestHost.CreateUnit(scene, 1013);
-            return unit.AddComponent<MoveComponent>();
+            scene = LemonTestHost.CreateScene();
+            unit = LemonTestHost.CreateUnit(scene, 1013);
+            return unit.AddNode<MoveNode>();
         }
 
         [Fact]
         public void Awake_ResetsState()
         {
-            MoveComponent move = CreateMove(out _, out _);
+            MoveNode move = CreateMove(out _, out _);
 
             Assert.True(move.IsArrived());
             Assert.Empty(move.Targets);
@@ -44,7 +45,7 @@ namespace ET.Tests
         [Fact]
         public void ChangeSpeed_RejectsNonPositiveSpeed()
         {
-            MoveComponent move = CreateMove(out _, out _);
+            MoveNode move = CreateMove(out _, out _);
 
             Assert.False(move.ChangeSpeed(0f));
             Assert.False(move.ChangeSpeed(-1f));
@@ -54,7 +55,7 @@ namespace ET.Tests
         [Fact]
         public void FlashTo_MovesUnitImmediatelyWithoutTimer()
         {
-            MoveComponent move = CreateMove(out Unit unit, out _);
+            MoveNode move = CreateMove(out Unit unit, out _);
 
             Assert.True(move.FlashTo(new float3(3, 0, 4)));
 
@@ -67,11 +68,11 @@ namespace ET.Tests
         [Fact]
         public void MoveToAsync_ReachesTargetAndReturnsTrue()
         {
-            MoveComponent move = CreateMove(out Unit unit, out _);
+            MoveNode move = CreateMove(out Unit unit, out _);
 
             List<float3> path = new() { unit.Position, new float3(1, 0, 0) };
 
-            bool arrived = EtTestHost.RunSync(move.MoveToAsync(path, 1f, turnTime: 0), timeoutMs: 8000);
+            bool arrived = LemonTestHost.RunSync(move.MoveToAsync(path, 1f, turnTime: 0), timeoutMs: 8000);
 
             Assert.True(arrived, "移动协程应该以 true 结束");
             Assert.Equal(1f, unit.Position.x, 2);
@@ -83,15 +84,15 @@ namespace ET.Tests
         [Fact]
         public void Stop_InterruptsMoveAndReturnsFalse()
         {
-            MoveComponent move = CreateMove(out Unit unit, out _);
+            MoveNode move = CreateMove(out Unit unit, out _);
 
             List<float3> path = new() { unit.Position, new float3(10, 0, 0) };
 
-            ETTask<bool> moving = move.MoveToAsync(path, 0.5f, turnTime: 0);
+            UniTask<bool> moving = move.MoveToAsync(path, 0.5f, turnTime: 0);
 
             // 让它先跑几帧，确保真的在移动
-            EtTestHost.WaitFor(() => !move.IsArrived(), "移动协程启动", 2000);
-            EtTestHost.Pump();
+            LemonTestHost.WaitFor(() => !move.IsArrived(), "移动协程启动", 2000);
+            LemonTestHost.Pump();
 
             move.Stop(false);
 
@@ -101,13 +102,13 @@ namespace ET.Tests
             Assert.True(unit.Position.x < 10f, "中断时不应该瞬移到终点");
 
             // MoveToAsync 里 await 的 tcs 会被 MoveFinish(false) 结束
-            EtTestHost.RunSync(moving, timeoutMs: 3000);
+            LemonTestHost.RunSync(moving, timeoutMs: 3000);
         }
 
         [Fact]
         public void MoveToAsync_WithMultiplePoints_WalksThroughThem()
         {
-            MoveComponent move = CreateMove(out Unit unit, out _);
+            MoveNode move = CreateMove(out Unit unit, out _);
 
             List<float3> path = new()
             {
@@ -116,7 +117,7 @@ namespace ET.Tests
                 new float3(0.5f, 0, 0.5f),
             };
 
-            bool arrived = EtTestHost.RunSync(move.MoveToAsync(path, 2f, turnTime: 0), timeoutMs: 8000);
+            bool arrived = LemonTestHost.RunSync(move.MoveToAsync(path, 2f, turnTime: 0), timeoutMs: 8000);
 
             Assert.True(arrived);
             Assert.Equal(0.5f, unit.Position.x, 2);
@@ -126,7 +127,7 @@ namespace ET.Tests
         [Fact]
         public void MoveProducedNoErrorLog()
         {
-            string[] errors = EtTestHost.Log.GetErrors();
+            string[] errors = LemonTestHost.Log.GetErrors();
             Assert.True(errors.Length == 0, string.Join("\n", errors.Take(5)));
         }
     }

@@ -1,14 +1,15 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Text;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [HttpHandler(SceneType.RouterManager, "/get_router")]
     public class HttpGetRouterHandler : IHttpHandler
     {
-        public async ETTask Handle(Scene scene, HttpListenerContext context)
+        public async UniTask Handle(Scene scene, HttpListenerContext context)
         {
             HttpGetRouterResponse httpGetRouterResponse = HttpGetRouterResponse.Create();
             List<StartSceneConfig> realms = StartSceneConfigCategory.Instance.GetBySceneType(SceneType.Realm);
@@ -38,7 +39,7 @@ namespace ET.Server
             response.ContentEncoding = Encoding.UTF8;
             response.ContentLength64 = bytes.Length;
             await response.OutputStream.WriteAsync(bytes, 0, bytes.Length);
-            await scene.Root().GetComponent<TimerComponent>().WaitAsync(1000);
+            await scene.Root().GetNode<TimerNode>().WaitAsync(1000);
         }
     }
 }

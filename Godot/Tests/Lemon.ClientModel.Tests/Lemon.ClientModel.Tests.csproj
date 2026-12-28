@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Lemon.ClientTests</RootNamespace>
+    <AssemblyName>Lemon.ClientModel.Tests</AssemblyName>
+    <DefineConstants>$(DefineConstants);GODOT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="NUnit" Version="3.13.2" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Infrastructure\*.cs" />
+    <Compile Include="Client*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Assemblies\Lemon.Model\Lemon.Model.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\Assets\Config\Bytes\c\*.bytes" Link="TestData\Bytes\c\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Config\boot.json" Link="TestData\boot.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

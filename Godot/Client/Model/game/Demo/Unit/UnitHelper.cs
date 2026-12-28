@@ -1,24 +1,24 @@
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class UnitHelper
     {
         public static Unit GetMyUnitFromClientScene(Scene clientScene)
         {
-            PlayerComponent playerComponent = clientScene.GetComponent<PlayerComponent>();
-            Scene currentScene = clientScene.GetComponent<CurrentScenesComponent>().Scene;
-            return currentScene.GetComponent<UnitComponent>().Get(playerComponent.MyId);
+            PlayerNode playerNode = clientScene.GetNode<PlayerNode>();
+            Scene currentScene = clientScene.GetNode<CurrentScenesNode>().Scene;
+            return currentScene.GetNode<UnitNode>().Get(playerNode.MyId);
         }
         
         public static Unit GetMyUnitFromCurrentScene(Scene currentScene)
         {
-            PlayerComponent playerComponent = currentScene.Root().GetComponent<PlayerComponent>();
-            return currentScene.GetComponent<UnitComponent>().Get(playerComponent.MyId);
+            PlayerNode playerNode = currentScene.Root().GetNode<PlayerNode>();
+            return currentScene.GetNode<UnitNode>().Get(playerNode.MyId);
         }
         
-        public static NumericComponent GetMyUnitNumericComponent(Scene currentScene)
+        public static NumericNode GetMyUnitNumericNode(Scene currentScene)
         {
             Unit unit = UnitHelper.GetMyUnitFromCurrentScene(currentScene);
-            return unit.GetComponent<NumericComponent>();
+            return unit.GetNode<NumericNode>();
         }
 
     }

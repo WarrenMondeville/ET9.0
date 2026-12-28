@@ -1,9 +1,10 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [MessageHandler(SceneType.StateSync)]
     public class M2C_ItemUpdateOpInfoHandler:MessageHandler<Scene, M2C_ItemUpdateOpInfo>
     {
-        protected override async ETTask Run(Scene scene, M2C_ItemUpdateOpInfo message)
+        protected override async UniTask Run(Scene scene, M2C_ItemUpdateOpInfo message)
         {
             if (message.Op == (int) ItemOp.Add)
             {
@@ -13,7 +14,7 @@ namespace ET.Client
             {
                 ItemHelper.RemoveItemById(scene.Root(),message.ItemInfo.ItemUid,(ItemContainerType) message.ContainerType);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

@@ -1,16 +1,17 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading.Tasks;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class AdventureHelper
     {
-        public static async ETTask<int> RequestStartGameLevel(Scene zoneScene, int levelId)
+        public static async UniTask<int> RequestStartGameLevel(Scene zoneScene, int levelId)
         {
             M2C_StartGameLevel response = null;
             try
             {
-                response = await zoneScene.GetComponent<ClientSenderComponent>().Call(C2M_StartGameLevel.Create().With(__m => { __m.LevelId = levelId; })) as M2C_StartGameLevel;
+                response = await zoneScene.GetNode<ClientSenderNode>().Call(C2M_StartGameLevel.Create().With(__m => { __m.LevelId = levelId; })) as M2C_StartGameLevel;
             }
             catch (Exception e)
             {
@@ -32,7 +33,7 @@ namespace ET.Client
             M2C_EndGameLevel endGameLevel = null;
             try
             {
-                endGameLevel = await zoneScene.GetComponent<ClientSenderComponent>().Call(C2M_EndGameLevel.Create().With(__m => { __m.BattleResult = (int) aBattleRoundResult; __m.Round = aRound; })) as M2C_EndGameLevel;
+                endGameLevel = await zoneScene.GetNode<ClientSenderNode>().Call(C2M_EndGameLevel.Create().With(__m => { __m.BattleResult = (int) aBattleRoundResult; __m.Round = aRound; })) as M2C_EndGameLevel;
             }
             catch (Exception e)
             {

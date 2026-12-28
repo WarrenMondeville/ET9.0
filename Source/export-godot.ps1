@@ -3,9 +3,9 @@
     导出 Godot Windows 客户端（缺少 4.8 导出模板时退化为导出 PCK）。
 
 .DESCRIPTION
-    1. 同步配表字节并构建 ETGodot.csproj；
-    2. 本机已安装匹配的 4.8 .NET 导出模板时，导出可执行文件到 Godot/Build/ETGodot.exe；
-    3. 否则导出资源包 Godot/Build/ETGodot.pck 并提示缺少模板（PCK 不含 C# 程序集，不能替代 exe 验收）。
+    1. 同步配表字节并构建 LemonGodot.csproj；
+    2. 本机已安装匹配的 4.8 .NET 导出模板时，导出可执行文件到 Godot/Build/LemonGodot.exe；
+    3. 否则导出资源包 Godot/Build/LemonGodot.pck 并提示缺少模板（PCK 不含 C# 程序集，不能替代 exe 验收）。
     注意：本机 4.8 的 headless 编辑器在资源导入/导出路径上会崩溃，因此这里使用带窗口的编辑器进程执行导出。
 #>
 param(
@@ -40,7 +40,7 @@ $hasTemplates = (Test-Path -LiteralPath (Join-Path $templateDir "windows_release
     -and (Test-Path -LiteralPath (Join-Path $templateDir "windows_debug_x86_64.exe"))
 
 if ($hasTemplates) {
-    $exePath = Join-Path $buildDir "ETGodot.exe"
+    $exePath = Join-Path $buildDir "LemonGodot.exe"
     Write-Host "exporting Windows executable -> $exePath"
     & $godotExe --path $godotDir --export-release $Preset $exePath | Out-Null
     if ($LASTEXITCODE -ne 0) {
@@ -54,7 +54,7 @@ if ($hasTemplates) {
 }
 
 Write-Warning "Godot 4.8 .NET export templates not found in $templateDir; cannot build Windows exe."
-$pckPath = Join-Path $buildDir "ETGodot.pck"
+$pckPath = Join-Path $buildDir "LemonGodot.pck"
 & $godotExe --path $godotDir --export-pack $Preset $pckPath | Out-Null
 if ($LASTEXITCODE -ne 0) {
     throw "Godot export-pack failed (exit code $LASTEXITCODE)"

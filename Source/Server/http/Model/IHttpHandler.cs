@@ -1,9 +1,10 @@
+using Cysharp.Threading.Tasks;
 using System.Net;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public interface IHttpHandler
     {
-        ETTask Handle(Scene scene, HttpListenerContext context);
+        UniTask Handle(Scene scene, HttpListenerContext context);
     }
 }

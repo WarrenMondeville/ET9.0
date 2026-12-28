@@ -1,13 +1,14 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [MessageHandler(SceneType.StateSync)]
     public class NoticeUnitNumericHandler:MessageHandler<Scene, M2C_NoticeUnitNumeric>
     {
-        protected override async ETTask Run(Scene scene, M2C_NoticeUnitNumeric message)
+        protected override async UniTask Run(Scene scene, M2C_NoticeUnitNumeric message)
         {
-            CurrentScenesComponent.CurrentScene(scene.Root())?.GetComponent<UnitComponent>()?.Get(message.UnitId)?
-                    .GetComponent<NumericComponent>()?.Set(message.NumericType,message.NewValue);
-            await ETTask.CompletedTask;
+            CurrentScenesNode.CurrentScene(scene.Root())?.GetNode<UnitNode>()?.Get(message.UnitId)?
+                    .GetNode<NumericNode>()?.Set(message.NumericType,message.NewValue);
+            await UniTask.CompletedTask;
         }
     }
 }

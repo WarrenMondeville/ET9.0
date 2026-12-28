@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgLoading : Entity, IUILogic
     {

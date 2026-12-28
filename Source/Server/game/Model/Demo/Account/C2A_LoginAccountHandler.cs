@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_LoginAccountHandler: MessageSessionHandler<C2A_LoginAccount, A2C_LoginAccount>
     {
-        protected override async ETTask Run(Session session, C2A_LoginAccount request, A2C_LoginAccount response)
+        protected override async UniTask Run(Session session, C2A_LoginAccount request, A2C_LoginAccount response)
         {
             Scene root = session.Root();
             if (root.SceneType != SceneType.Account)
@@ -17,42 +18,42 @@ namespace ET.Server
                 return;
             }
 
-            session.RemoveComponent<SessionAcceptTimeoutComponent>();
+            session.RemoveNode<SessionAcceptTimeoutNode>();
             // 阻挡同一个玩家的多次请求
-            if (session.GetComponent<SessionLockingComponent>() != null)
+            if (session.GetNode<SessionLockingNode>() != null)
             {
                 response.Error = ErrorCode.ERR_RequestRepeatedly;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
             if (string.IsNullOrEmpty(request.AccountName) || string.IsNullOrEmpty(request.Password))
             {
                 response.Error = ErrorCode.ERR_LoginInfoError;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
             if (!Regex.IsMatch(request.AccountName.Trim(), @"^[A-Za-z0-9]+$"))
             {
                 response.Error = ErrorCode.ERR_AcountNameFormError;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
             if (!Regex.IsMatch(request.Password.Trim(), @"^[A-Za-z0-9]+$"))
             {
                 response.Error = ErrorCode.ERR_PasswordFormError;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            using (session.AddComponent<SessionLockingComponent>())
+            using (session.AddNode<SessionLockingNode>())
             {
-                using (await root.GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.LoginAccount, request.AccountName.Trim().GetHashCode()))
+                using (await root.GetNode<CoroutineLockNode>().Wait(CoroutineLockType.LoginAccount, request.AccountName.Trim().GetHashCode()))
                 {
-                    DBComponent dbComponent = root.GetComponent<DBManagerComponent>().GetZoneDB(root.Zone());
-                    List<Account> accountInfoList = await dbComponent.Query<Account>(d => d.AccountName == request.AccountName.Trim());
+                    DBNode dbNode = root.GetNode<DBManagerNode>().GetZoneDB(root.Zone());
+                    List<Account> accountInfoList = await dbNode.Query<Account>(d => d.AccountName == request.AccountName.Trim());
                     Account account = null;
                     if (accountInfoList != null && accountInfoList.Count > 0)
                     {
@@ -60,14 +61,14 @@ namespace ET.Server
                         if (account.AccountType == (int)AccountType.BlackList)
                         {
                             response.Error = ErrorCode.ERR_AccountInBlackListError;
-                            session.Disconnect().NoContext();
+                            session.Disconnect().Forget();
                             return;
                         }
 
                         if (!account.Password.Equals(request.Password))
                         {
                             response.Error = ErrorCode.ERR_LoginPasswordError;
-                            session.Disconnect().NoContext();
+                            session.Disconnect().Forget();
                             return;
                         }
                     }
@@ -78,40 +79,43 @@ namespace ET.Server
                         account.Password = request.Password;
                         account.CreateTime = TimeInfo.Instance.ServerNow();
                         account.AccountType = (int)AccountType.General;
-                        await dbComponent.Save(account);
+                        await dbNode.Save(account);
                     }
 
                     StartSceneConfig startSceneConfig = StartSceneConfigCategory.Instance.GetBySceneName(root.Zone(), "LoginCenter");
-                    L2A_LoginAccountResponse loginAccountResponse = (L2A_LoginAccountResponse) await root.GetComponent<MessageSender>().Call(
+                    L2A_LoginAccountResponse loginAccountResponse = (L2A_LoginAccountResponse) await root.GetNode<MessageSender>().Call(
                         startSceneConfig.ActorId, A2L_LoginAccountRequest.Create().With(__m => { __m.AccountId = account.Id; }));
                     if (loginAccountResponse.Error != ErrorCode.ERR_Success)
                     {
                         response.Error = loginAccountResponse.Error;
-                        session.Disconnect().NoContext();
+                        session.Disconnect().Forget();
                         return;
                     }
 
                     // 将原有的玩家踢下线
-                    long accountSessionInstanceId = root.GetComponent<AccountSessionsComponent>().Get(account.Id);
+                    long accountSessionInstanceId = root.GetNode<AccountSessionsNode>().Get(account.Id);
                     Session otherSession = ServerRuntimeHelper.FindSession(root, accountSessionInstanceId);
                     otherSession?.Send(A2C_Disconnect.Create().With(__m => { __m.Error = 0; }));
-                    otherSession?.Disconnect().NoContext();
-
-                    AccountSessionsComponent accountSessionsComponent = root.GetComponent<AccountSessionsComponent>();
-                    if (accountSessionsComponent == null)
+                    if (otherSession != null)
                     {
-                        accountSessionsComponent = root.AddComponent<AccountSessionsComponent>();
+                        otherSession.Disconnect().Forget();
                     }
-                    accountSessionsComponent.Add(account.Id, session.InstanceId);
-                    session.AddComponent<AccountCheckOutTimeComponent, long>(account.Id);
+
+                    AccountSessionsNode accountSessionsNode = root.GetNode<AccountSessionsNode>();
+                    if (accountSessionsNode == null)
+                    {
+                        accountSessionsNode = root.AddNode<AccountSessionsNode>();
+                    }
+                    accountSessionsNode.Add(account.Id, session.InstanceId);
+                    session.AddNode<AccountCheckOutTimeNode, long>(account.Id);
 
                     string token = TimeInfo.Instance.ServerNow().ToString() + RandomGenerator.RandomNumber(int.MinValue, int.MaxValue).ToString();
-                    TokenComponent tokenComponent = root.GetComponent<TokenComponent>();
-                    if (tokenComponent == null)
+                    TokenNode tokenNode = root.GetNode<TokenNode>();
+                    if (tokenNode == null)
                     {
-                        tokenComponent = root.AddComponent<TokenComponent>();
+                        tokenNode = root.AddNode<TokenNode>();
                     }
-                    tokenComponent.Add(account.Id, token);
+                    tokenNode.Add(account.Id, token);
                     response.AccountId = account.Id;
                     response.Token = token;
                     if (account.Parent == session)
@@ -120,7 +124,7 @@ namespace ET.Server
                     }
                 }
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

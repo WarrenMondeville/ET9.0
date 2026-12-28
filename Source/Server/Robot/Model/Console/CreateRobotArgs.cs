@@ -1,6 +1,6 @@
 using CommandLine;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public class CreateRobotArgs: Object
     {

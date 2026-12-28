@@ -1,27 +1,28 @@
+using Cysharp.Threading.Tasks;
 using System.Net;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [Invoke(SceneType.Gate)]
-    public class FiberInit_Gate: AInvokeHandler<FiberInit, ETTask>
+    public class FiberInit_Gate: AInvokeHandler<FiberInit, UniTask>
     {
-        public override async ETTask Handle(FiberInit fiberInit)
+        public override async UniTask Handle(FiberInit fiberInit)
         {
             Scene root = fiberInit.Fiber.Root;
-            root.AddComponent<MailBoxComponent, int>(MailBoxType.UnOrderedMessage);
-            root.AddComponent<TimerComponent>();
-            root.AddComponent<CoroutineLockComponent>();
-            root.AddComponent<ProcessInnerSender>();
-            root.AddComponent<MessageSender>();
-            root.AddComponent<PlayerComponent>();
-            root.AddComponent<GateSessionKeyComponent>();
-            root.AddComponent<LocationProxyComponent>();
-            root.AddComponent<MessageLocationSenderComponent>();
-            root.AddComponent<DBManagerComponent>();
+            root.AddNode<MailBoxNode, int>(MailBoxType.UnOrderedMessage);
+            root.AddNode<TimerNode>();
+            root.AddNode<CoroutineLockNode>();
+            root.AddNode<ProcessInnerSender>();
+            root.AddNode<MessageSender>();
+            root.AddNode<PlayerNode>();
+            root.AddNode<GateSessionKeyNode>();
+            root.AddNode<LocationProxyNode>();
+            root.AddNode<MessageLocationSenderNode>();
+            root.AddNode<DBManagerNode>();
 
             StartSceneConfig startSceneConfig = StartSceneConfigCategory.Instance.Get((int)root.Id);
-            root.AddComponent<NetComponent, IKcpTransport>(new UdpTransport(startSceneConfig.InnerIPPort));
-            await ETTask.CompletedTask;
+            root.AddNode<NetNode, IKcpTransport>(new UdpTransport(startSceneConfig.InnerIPPort));
+            await UniTask.CompletedTask;
         }
     }
 }

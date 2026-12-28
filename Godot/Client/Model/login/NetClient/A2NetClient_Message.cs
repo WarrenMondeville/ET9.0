@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     [Message]
     public class A2NetClient_Message: MessageObject, IMessage

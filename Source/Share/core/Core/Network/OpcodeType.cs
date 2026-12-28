@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public class OpcodeType: Singleton<OpcodeType>, ISingletonAwake
     {
@@ -50,7 +50,7 @@ namespace ET
                     }
 
                     ResponseTypeAttribute responseTypeAttribute = attrs[0] as ResponseTypeAttribute;
-                    this.requestResponse.Add(type, CodeTypes.Instance.GetType($"ET.{responseTypeAttribute.Type}"));
+                    this.requestResponse.Add(type, CodeTypes.Instance.GetType($"Lemon.{responseTypeAttribute.Type}"));
                 }
             }
         }

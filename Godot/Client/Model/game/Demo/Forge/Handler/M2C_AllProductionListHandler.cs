@@ -1,15 +1,16 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [MessageHandler(SceneType.StateSync)]
     public class M2C_AllProductionListHandler: MessageHandler<Scene, M2C_AllproductionList>
     {
-        protected override async ETTask Run(Scene scene, M2C_AllproductionList message)
+        protected override async UniTask Run(Scene scene, M2C_AllproductionList message)
         {
             foreach (var productionProto in message.ProductionProtoList)
             {
-                scene.Root().GetComponent<ForgeComponent>().AddOrUpdateProductionQueue(productionProto);
+                scene.Root().GetNode<ForgeNode>().AddOrUpdateProductionQueue(productionProto);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

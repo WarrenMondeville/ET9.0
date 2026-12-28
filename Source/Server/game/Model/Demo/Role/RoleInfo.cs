@@ -1,4 +1,4 @@
-namespace ET.Server
+namespace Lemon.Server
 {
     public partial class RoleInfo:Entity,ITransfer,IUnitCache
     {

@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
 	public static class ObjectHelper
 	{

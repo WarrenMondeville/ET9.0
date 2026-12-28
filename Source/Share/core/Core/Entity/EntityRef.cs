@@ -1,6 +1,6 @@
 using System;
 
-namespace ET
+namespace Lemon
 {
     public struct EntityRef<T>: IEquatable<EntityRef<T>> where T: Entity
     {

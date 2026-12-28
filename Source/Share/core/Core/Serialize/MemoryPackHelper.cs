@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel;
 using MemoryPack;
 
-namespace ET
+namespace Lemon
 {
     public static class MemoryPackHelper
     {

@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using System;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class UIHelper
     {
@@ -78,7 +79,7 @@ namespace ET.Client
             button.AddListener(() => action(param));
         }
 
-        public static void AddListenerAsync(this BaseButton button, Func<ETTask> action)
+        public static void AddListenerAsync(this BaseButton button, Func<UniTask> action)
         {
             if (button == null)
             {
@@ -86,17 +87,17 @@ namespace ET.Client
             }
             button.Pressed += () =>
             {
-                if (UIEventComponent.Instance != null && UIEventComponent.Instance.IsClicked)
+                if (UIEventNode.Instance != null && UIEventNode.Instance.IsClicked)
                 {
                     return;
                 }
-                RunClickAsync(action).NoContext();
+                RunClickAsync(action).Forget();
             };
         }
 
-        private static async ETTask RunClickAsync(Func<ETTask> action)
+        private static async UniTask RunClickAsync(Func<UniTask> action)
         {
-            UIEventComponent.Instance?.SetUIClicked(true);
+            UIEventNode.Instance?.SetUIClicked(true);
             try
             {
                 await action();
@@ -105,7 +106,7 @@ namespace ET.Client
             {
                 Log.Error(e);
             }
-            UIEventComponent.Instance?.SetUIClicked(false);
+            UIEventNode.Instance?.SetUIClicked(false);
         }
 
         public static void RegisterCloseEvent<T>(this Entity self, BaseButton closeButton) where T : Entity, IUILogic
@@ -116,7 +117,7 @@ namespace ET.Client
             }
             closeButton.AddListener(() =>
             {
-                self.Root().GetComponent<UIComponent>().HideWindow(self.GetParent<UIBaseWindow>().WindowID);
+                self.Root().GetNode<UINode>().HideWindow(self.GetParent<UIBaseWindow>().WindowID);
             });
         }
 

@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgMain : Entity, IUILogic
     {
-        public DlgMainViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgMainViewComponent>();
+        public DlgMainViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgMainViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -32,42 +33,42 @@ namespace ET.Client
 
         public void ShowWindow(Entity contextData = null)
         {
-            this.Refresh().NoContext();
+            this.Refresh().Forget();
         }
 
         public int GetMyUnitLevel()
         {
-            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesComponent.CurrentScene(this.Root()));
+            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesNode.CurrentScene(this.Root()));
             if (unit == null)
             {
                 return 0;
             }
-            NumericComponent numeric = unit.GetComponent<NumericComponent>();
+            NumericNode numeric = unit.GetNode<NumericNode>();
             return numeric?.GetAsInt(NumericType.Level) ?? 0;
         }
 
-        public async ETTask Refresh()
+        public async UniTask Refresh()
         {
-            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesComponent.CurrentScene(this.Root()));
+            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesNode.CurrentScene(this.Root()));
             if (unit == null)
             {
                 Log.Warning("DlgMain refresh skipped: my unit is not ready");
                 return;
             }
-            NumericComponent numericComponent = unit.GetComponent<NumericComponent>();
-            if (numericComponent == null)
+            NumericNode numericNode = unit.GetNode<NumericNode>();
+            if (numericNode == null)
             {
                 return;
             }
-            this.View.LvText.SetText($"LV.{numericComponent.GetAsInt(NumericType.Level)}");
-            this.View.GoldText.SetText(numericComponent.GetAsInt(NumericType.Gold).ToString());
-            this.View.ExpText.SetText(numericComponent.GetAsInt(NumericType.Exp).ToString());
-            await ETTask.CompletedTask;
+            this.View.LvText.SetText($"LV.{numericNode.GetAsInt(NumericType.Level)}");
+            this.View.GoldText.SetText(numericNode.GetAsInt(NumericType.Gold).ToString());
+            this.View.ExpText.SetText(numericNode.GetAsInt(NumericType.Exp).ToString());
+            await UniTask.CompletedTask;
         }
 
-        public async ETTask OnMainButtonClickHandle(WindowID id)
+        public async UniTask OnMainButtonClickHandle(WindowID id)
         {
-            await this.Root().GetComponent<UIComponent>().ShowWindowAsync(id);
+            await this.Root().GetNode<UINode>().ShowWindowAsync(id);
         }
     }
 }

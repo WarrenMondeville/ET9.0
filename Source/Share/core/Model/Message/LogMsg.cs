@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 
-namespace ET
+namespace Lemon
 {
     public class LogMsg: Singleton<LogMsg>, ISingletonAwake
     {

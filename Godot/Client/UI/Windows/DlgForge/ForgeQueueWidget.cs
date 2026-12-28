@@ -1,8 +1,9 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class ForgeQueueWidget : Entity, IAwake<Control>, IDestroy
     {
@@ -20,7 +21,7 @@ namespace ET.Client
             this.root = null;
         }
 
-        public async ETTask Refresh(Production production)
+        public async UniTask Refresh(Production production)
         {
             if (this.root == null)
             {
@@ -55,10 +56,10 @@ namespace ET.Client
             }
             this.root.Find<Label>("E_LeftTime")?.SetVisible(!canRecive);
             this.root.Find<BaseButton>("E_Recive")?.SetVisible(canRecive);
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
 
-        public async ETTask OnReciveButtonHandler()
+        public async UniTask OnReciveButtonHandler()
         {
             if (this.productionId == 0)
             {

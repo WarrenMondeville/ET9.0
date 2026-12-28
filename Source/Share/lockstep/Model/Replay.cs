@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using MemoryPack;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 战斗录像：单位初始信息 + 每帧输入 + 定期快照，可用于回放/跳转。

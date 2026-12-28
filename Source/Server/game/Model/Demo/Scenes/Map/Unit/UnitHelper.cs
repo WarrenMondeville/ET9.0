@@ -1,26 +1,27 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using Unity.Mathematics;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static partial class UnitHelper
     {
 
-        public static async ETTask<(bool, Unit)> LoadUnit(Player player)
+        public static async UniTask<(bool, Unit)> LoadUnit(Player player)
         {
-            GateMapComponent gateMapComponent = player.AddComponent<GateMapComponent>();
+            GateMapNode gateMapNode = player.AddNode<GateMapNode>();
 
             // 在Gate上动态创建一个Map Scene，把Unit从DB中加载放进来，然后传送到真正的Map中，这样登陆跟传送的逻辑就完全一样了
-            gateMapComponent.Scene = await GateMapFactory.Create(gateMapComponent, player.Id, IdGenerater.Instance.GenerateInstanceId(), "GateMap");
+            gateMapNode.Scene = await GateMapFactory.Create(gateMapNode, player.Id, IdGenerater.Instance.GenerateInstanceId(), "GateMap");
 
-            Unit unit = await UnitCacheHelper.GetUnitCache(gateMapComponent.Scene, player.UnitId);
+            Unit unit = await UnitCacheHelper.GetUnitCache(gateMapNode.Scene, player.UnitId);
             bool isNewUnit = unit == null;
             if (isNewUnit)
             {
-                unit = UnitFactory.Create(gateMapComponent.Scene, player.UnitId, UnitType.Player);
+                unit = UnitFactory.Create(gateMapNode.Scene, player.UnitId, UnitType.Player);
 
-                DBComponent dbComponent = player.Root().GetComponent<DBManagerComponent>().GetZoneDB(player.Zone());
-                List<RoleInfo> roleInfos = await dbComponent.Query<RoleInfo>(d => d.Id == player.UnitId);
+                DBNode dbNode = player.Root().GetNode<DBManagerNode>().GetZoneDB(player.Zone());
+                List<RoleInfo> roleInfos = await dbNode.Query<RoleInfo>(d => d.Id == player.UnitId);
                 if (roleInfos != null && roleInfos.Count > 0)
                 {
                     unit.AddChild(roleInfos[0]);
@@ -32,9 +33,9 @@ namespace ET.Server
             return (isNewUnit, unit);
         }
 
-        public static async ETTask InitUnit(Unit unit, bool isNewPlayer)
+        public static async UniTask InitUnit(Unit unit, bool isNewPlayer)
         {
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

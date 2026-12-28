@@ -1,5 +1,5 @@
 syntax = "proto3";
-package ET;
+package Lemon;
 
 // 帧同步（cn.etetet.lockstep 移植）内网消息。
 

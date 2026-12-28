@@ -1,23 +1,24 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgLobby : Entity, IUILogic
     {
-        public DlgLobbyViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgLobbyViewComponent>();
+        public DlgLobbyViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgLobbyViewNode>();
 
         public void RegisterUIEvent()
         {
-            this.View.EnterMapButton.AddListener(() => this.OnEnterMapClickHandler().NoContext());
+            this.View.EnterMapButton.AddListener(() => this.OnEnterMapClickHandler().Forget());
         }
 
         public void ShowWindow(Entity contextData = null)
         {
         }
 
-        public async ETTask OnEnterMapClickHandler()
+        public async UniTask OnEnterMapClickHandler()
         {
             await EnterMapHelper.EnterMapAsync(this.Root());
         }

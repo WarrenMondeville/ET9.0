@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package ET;
+package Lemon;
 
 // ResponseType G2R_GetLoginKey
 message R2G_GetLoginKey // IRequest

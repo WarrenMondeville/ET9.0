@@ -1,8 +1,9 @@
 using System;
 using System.Reflection;
+using Cysharp.Threading.Tasks;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class GodotBootstrap : Node
     {
@@ -40,7 +41,7 @@ namespace ET.Client
             Instance = this;
             Define.Init();
             GodotBootConfig.Load(OS.GetCmdlineUserArgs());
-            GD.Print($"[Godot] ET bootstrap starting, scene={GodotBootConfig.SceneName}, config={GodotBootConfig.ConfigMode}, smoke={GodotBootConfig.Smoke}");
+            GD.Print($"[Godot] Lemon bootstrap starting, scene={GodotBootConfig.SceneName}, config={GodotBootConfig.ConfigMode}, smoke={GodotBootConfig.Smoke}");
             this.smokeStartMs = Time.GetTicksMsec();
             this.CreateRoots();
             this.Initialize();
@@ -96,7 +97,7 @@ namespace ET.Client
                 };
                 World.Instance.AddSingleton(options);
                 World.Instance.AddSingleton<Logger>().Log = new GodotLogger("Client", 0);
-                ETTask.ExceptionHandler += Log.Error;
+                UniTaskScheduler.UnobservedTaskException += Log.Error;
 
                 World.Instance.AddSingleton<TimeInfo>();
                 World.Instance.AddSingleton<FiberManager>();
@@ -109,7 +110,7 @@ namespace ET.Client
                 };
                 World.Instance.AddSingleton<CodeTypes, Assembly[]>(assemblies);
 
-                ET.Entry.Start();
+                Lemon.Entry.Start();
                 this.initialized = true;
             }
             catch (Exception e)

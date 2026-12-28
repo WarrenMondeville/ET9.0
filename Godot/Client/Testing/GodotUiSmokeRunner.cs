@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using System;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class GodotUiSmokeRunner
     {
@@ -10,9 +11,9 @@ namespace ET.Client
             GD.Print($"[GodotUiSmoke] {message}");
         }
 
-        private static async ETTask<bool> WaitUntilAsync(Scene root, Func<bool> condition, int timeoutMs, string what)
+        private static async UniTask<bool> WaitUntilAsync(Scene root, Func<bool> condition, int timeoutMs, string what)
         {
-            TimerComponent timer = root.GetComponent<TimerComponent>();
+            TimerNode timer = root.GetNode<TimerNode>();
             int waited = 0;
             while (waited < timeoutMs)
             {
@@ -27,10 +28,10 @@ namespace ET.Client
             return false;
         }
 
-        private static async ETTask WaitIdleAsync(Scene root)
+        private static async UniTask WaitIdleAsync(Scene root)
         {
-            await WaitUntilAsync(root, () => UIEventComponent.Instance == null || !UIEventComponent.Instance.IsClicked, 8000, "ui click idle");
-            await root.GetComponent<TimerComponent>().WaitAsync(150);
+            await WaitUntilAsync(root, () => UIEventNode.Instance == null || !UIEventNode.Instance.IsClicked, 8000, "ui click idle");
+            await root.GetNode<TimerNode>().WaitAsync(150);
         }
 
         private static void Click(BaseButton button, string what)
@@ -50,9 +51,9 @@ namespace ET.Client
             }
         }
 
-        private static async ETTask OpenAndClose(Scene root, WindowID windowId, string buttonPath, string closeButtonName)
+        private static async UniTask OpenAndClose(Scene root, WindowID windowId, string buttonPath, string closeButtonName)
         {
-            UIComponent ui = root.GetComponent<UIComponent>();
+            UINode ui = root.GetNode<UINode>();
             BaseButton mainButton = ui.GetWindow(WindowID.WindowID_Main)?.Root.Find<BaseButton>(buttonPath);
             Click(mainButton, $"{buttonPath}");
             bool opened = await WaitUntilAsync(root, () => ui.IsWindowVisible(windowId), 8000, $"open {windowId}");
@@ -66,13 +67,13 @@ namespace ET.Client
             await WaitIdleAsync(root);
         }
 
-        public static async ETTask RunAsync(Scene root)
+        public static async UniTask RunAsync(Scene root)
         {
             int exitCode = 1;
             try
             {
-                UIComponent ui = root.GetComponent<UIComponent>();
-                TimerComponent timer = root.GetComponent<TimerComponent>();
+                UINode ui = root.GetNode<UINode>();
+                TimerNode timer = root.GetNode<TimerNode>();
 
                 await WaitUntilAsync(root, () => ui.IsWindowVisible(WindowID.WindowID_Login), 10000, "Login window");
                 await WaitIdleAsync(root);
@@ -92,7 +93,7 @@ namespace ET.Client
 
                 DlgServer server = ui.GetDlgLogic<DlgServer>(true);
                 Assert(server != null, "DlgServer logic missing");
-                Assert(root.GetComponent<ServerInfosComponent>().CurrentServerId != 0, "no server selected");
+                Assert(root.GetNode<ServerInfosNode>().CurrentServerId != 0, "no server selected");
                 Click(server.View.EnterGameButton, "E_EnterGame");
 
                 ok = await WaitUntilAsync(root, () => ui.IsWindowVisible(WindowID.WindowID_Roles), 12000, "Roles window");
@@ -102,21 +103,21 @@ namespace ET.Client
 
                 DlgRoles roles = ui.GetDlgLogic<DlgRoles>(true);
                 Assert(roles != null, "DlgRoles logic missing");
-                if (root.GetComponent<RoleInfosComponent>().RoleInfos.Count == 0)
+                if (root.GetNode<RoleInfosNode>().RoleInfos.Count == 0)
                 {
                     Info("No role for account, creating role through UI");
                     long suffix = (long)(Time.GetTicksMsec() % 100000000UL);
                     roles.View.InputRoleName.Text = $"GodotUi{suffix}";
                     Click(roles.View.CreateRoleButton, "E_CreateRole");
-                    ok = await WaitUntilAsync(root, () => root.GetComponent<RoleInfosComponent>().RoleInfos.Count > 0
-                        && root.GetComponent<RoleInfosComponent>().CurrentRoleId != 0, 8000, "role creation");
+                    ok = await WaitUntilAsync(root, () => root.GetNode<RoleInfosNode>().RoleInfos.Count > 0
+                        && root.GetNode<RoleInfosNode>().CurrentRoleId != 0, 8000, "role creation");
                     Assert(ok, "role creation failed");
                     await WaitIdleAsync(root);
                     Info("Role created through UI");
                 }
                 roles = ui.GetDlgLogic<DlgRoles>(true);
                 Assert(roles != null, "DlgRoles logic missing after refresh");
-                Assert(root.GetComponent<RoleInfosComponent>().CurrentRoleId != 0, "no role selected");
+                Assert(root.GetNode<RoleInfosNode>().CurrentRoleId != 0, "no role selected");
                 Click(roles.View.StartGameButton, "E_StartGame");
 
                 ok = await WaitUntilAsync(root, () => ui.IsWindowVisible(WindowID.WindowID_Main), 15000, "Main window");
@@ -130,15 +131,15 @@ namespace ET.Client
                 Assert(main.View.LvText != null && main.View.LvText.Text.StartsWith("LV."), "main level label not refreshed");
                 Info($"Main labels: lv={main.View.LvText.Text} gold={main.View.GoldText.Text} exp={main.View.ExpText.Text}");
 
-                Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesComponent.CurrentScene(root));
+                Unit myUnit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesNode.CurrentScene(root));
                 Assert(myUnit != null, "my unit missing");
                 bool unitViewReady = await WaitUntilAsync(root, () =>
                 {
-                    GodotUnitComponent view = myUnit.GetComponent<GodotUnitComponent>();
+                    GodotUnitNode view = myUnit.GetNode<GodotUnitNode>();
                     return view != null && view.Node != null && GodotObject.IsInstanceValid(view.Node);
                 }, 5000, "unit view");
                 Assert(unitViewReady, "unit view not created");
-                Node3D unitNode = myUnit.GetComponent<GodotUnitComponent>().Node;
+                Node3D unitNode = myUnit.GetNode<GodotUnitNode>().Node;
                 Assert(GodotUnitAnimation.HasAnimation(unitNode, "Idle"), "skeleton Idle animation missing");
                 Assert(GodotUnitAnimation.HasAnimation(unitNode, "Run"), "skeleton Run animation missing");
                 if (!string.IsNullOrEmpty(GodotBootConfig.ScreenshotPath))
@@ -149,7 +150,7 @@ namespace ET.Client
                     Error saveError = image.SavePng(GodotBootConfig.ScreenshotPath);
                     Info($"screenshot saved: {GodotBootConfig.ScreenshotPath} error={saveError} size={image.GetSize()}");
 
-                    GlobalComponent global = root.GetComponent<GlobalComponent>();
+                    GlobalNode global = root.GetNode<GlobalNode>();
                     Camera3D camera = global.SceneRoot.GetViewport().GetCamera3D();
                     if (camera != null)
                     {

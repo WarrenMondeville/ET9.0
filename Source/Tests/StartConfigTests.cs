@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 启动配置（StartConfig/Localhost）。
@@ -17,8 +17,8 @@ namespace ET.Tests
     {
         public StartConfigTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         [Fact]

@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgBag : Entity, IUILogic
     {
-        public DlgBagViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgBagViewComponent>();
+        public DlgBagViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgBagViewNode>();
         public ItemType CurrentItemType;
         public int CurrentPageIndex;
 
@@ -44,7 +44,7 @@ namespace ET.Client
 
         public void RefreshItems()
         {
-            List<Item> items = this.Root().GetComponent<BagComponent>().GetItemsByType(this.CurrentItemType);
+            List<Item> items = this.Root().GetNode<BagNode>().GetItemsByType(this.CurrentItemType);
             int showCount = items == null ? 0 : items.Count - this.CurrentPageIndex * 30;
             showCount = Math.Min(30, Math.Max(0, showCount));
             this.View.List.SetVisible(true, showCount);
@@ -52,7 +52,7 @@ namespace ET.Client
 
         public void RefreshPageIndexInfo()
         {
-            int itemCount = this.Root().GetComponent<BagComponent>().GetItemCountByType(this.CurrentItemType);
+            int itemCount = this.Root().GetNode<BagNode>().GetItemCountByType(this.CurrentItemType);
             int maxShowCount = this.CurrentPageIndex * 30 + 30;
             this.View.PreviousButton.Disabled = this.CurrentPageIndex == 0;
             this.View.NextButton.Disabled = itemCount <= maxShowCount;
@@ -62,7 +62,7 @@ namespace ET.Client
 
         public void OnLoopItemRefreshHandler(Control item, int index)
         {
-            List<Item> itemList = this.Root().GetComponent<BagComponent>().GetItemsByType(this.CurrentItemType);
+            List<Item> itemList = this.Root().GetNode<BagNode>().GetItemsByType(this.CurrentItemType);
             int realIndex = this.CurrentPageIndex * 30 + index;
             if (itemList == null || realIndex < 0 || realIndex >= itemList.Count)
             {
@@ -77,12 +77,12 @@ namespace ET.Client
             }
             quality?.AddListenerAsync(async () =>
             {
-                UIComponent ui = this.Root().GetComponent<UIComponent>();
+                UINode ui = this.Root().GetNode<UINode>();
                 await ui.ShowWindowAsync(WindowID.WindowID_ItemProp);
                 DlgItemProp logic = ui.GetDlgLogic<DlgItemProp>();
                 if (logic != null)
                 {
-                    Item current = this.Root().GetComponent<BagComponent>().GetItemById(bagItem.Id);
+                    Item current = this.Root().GetNode<BagNode>().GetItemById(bagItem.Id);
                     if (current != null)
                     {
                         await logic.RefreshInfo(current, ItemContainerType.Bag);
@@ -100,7 +100,7 @@ namespace ET.Client
 
         public void OnNextPageHandler()
         {
-            int itemCount = this.Root().GetComponent<BagComponent>().GetItemCountByType(this.CurrentItemType);
+            int itemCount = this.Root().GetNode<BagNode>().GetItemCountByType(this.CurrentItemType);
             if ((this.CurrentPageIndex + 1) * 30 < itemCount)
             {
                 this.CurrentPageIndex++;

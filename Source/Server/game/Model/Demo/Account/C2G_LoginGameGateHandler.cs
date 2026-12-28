@@ -1,11 +1,12 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Gate)]
     public class C2G_LoginGameGateHandler : MessageSessionHandler<C2G_LoginGameGate, G2C_LoginGameGate>
     {
-        protected override async ETTask Run(Session session, C2G_LoginGameGate request, G2C_LoginGameGate response)
+        protected override async UniTask Run(Session session, C2G_LoginGameGate request, G2C_LoginGameGate response)
         {
             Scene domainScene = session.Root();
             if (domainScene.SceneType != SceneType.Gate)
@@ -15,29 +16,29 @@ namespace ET.Server
                 return;
             }
 
-            session.RemoveComponent<SessionAcceptTimeoutComponent>();
+            session.RemoveNode<SessionAcceptTimeoutNode>();
             // 防止重复请求
-            if (session.GetComponent<SessionLockingComponent>() != null)
+            if (session.GetNode<SessionLockingNode>() != null)
             {
                 response.Error = ErrorCode.ERR_RequestRepeatedly;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            string token = domainScene.GetComponent<GateSessionKeyComponent>().Get(request.Account);
+            string token = domainScene.GetNode<GateSessionKeyNode>().Get(request.Account);
             if (token == null || token != request.key)
             {
                 response.Error = ErrorCode.ERR_TokenError;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            domainScene.GetComponent<GateSessionKeyComponent>().Remove(request.Account);
+            domainScene.GetNode<GateSessionKeyNode>().Remove(request.Account);
 
             long instanceId = session.InstanceId;
-            using (session.AddComponent<SessionLockingComponent>())
+            using (session.AddNode<SessionLockingNode>())
             {
-                using (await domainScene.GetComponent<CoroutineLockComponent>().Wait((int)CoroutineLockType.LoginGate, request.Account.GetHashCode()))
+                using (await domainScene.GetNode<CoroutineLockNode>().Wait((int)CoroutineLockType.LoginGate, request.Account.GetHashCode()))
                 {
                     if (instanceId != session.InstanceId)
                     {
@@ -46,55 +47,55 @@ namespace ET.Server
 
                     // 通知登录中心服,记录本次登录的服务器Zone
                     StartSceneConfig config = StartSceneConfigCategory.Instance.LoginCenterConfig;
-                    L2G_AddLoginRecord l2GAddLogin = (L2G_AddLoginRecord) await domainScene.GetComponent<MessageSender>().Call(
+                    L2G_AddLoginRecord l2GAddLogin = (L2G_AddLoginRecord) await domainScene.GetNode<MessageSender>().Call(
                         config.ActorId, G2L_AddLoginRecord.Create().With(__m => { __m.AccountId = request.Account; __m.ServerId = domainScene.Zone(); }));
                     if (l2GAddLogin.Error != ErrorCode.ERR_Success)
                     {
                         response.Error = l2GAddLogin.Error;
-                        session.Disconnect().NoContext();
+                        session.Disconnect().Forget();
                         return;
                     }
 
-                    SessionStateComponent sessionStateComponent = session.GetComponent<SessionStateComponent>();
-                    if (sessionStateComponent == null)
+                    SessionStateNode sessionStateNode = session.GetNode<SessionStateNode>();
+                    if (sessionStateNode == null)
                     {
-                        sessionStateComponent = session.AddComponent<SessionStateComponent>();
+                        sessionStateNode = session.AddNode<SessionStateNode>();
                     }
-                    sessionStateComponent.State = SessionState.Normal;
+                    sessionStateNode.State = SessionState.Normal;
 
-                    PlayerComponent playerComponent = domainScene.GetComponent<PlayerComponent>();
-                    Player player = playerComponent.Get(request.Account);
+                    PlayerNode playerNode = domainScene.GetNode<PlayerNode>();
+                    Player player = playerNode.Get(request.Account);
                     if (player == null)
                     {
                         // 添加一个新的GateUnit
-                        player = playerComponent.AddChildWithId<Player, long, long>(request.RoleId, request.Account, request.RoleId);
+                        player = playerNode.AddChildWithId<Player, long, long>(request.RoleId, request.Account, request.RoleId);
                         player.PlayerState = PlayerState.Gate;
-                        playerComponent.Add(player);
+                        playerNode.Add(player);
                     }
                     else
                     {
-                        player.RemoveComponent<PlayerOfflineOutTimeComponent>();
+                        player.RemoveNode<PlayerOfflineOutTimeNode>();
                         player.UnitId = request.RoleId;
                     }
 
-                    PlayerSessionComponent playerSessionComponent = player.GetComponent<PlayerSessionComponent>();
-                    if (playerSessionComponent == null)
+                    PlayerSessionNode playerSessionNode = player.GetNode<PlayerSessionNode>();
+                    if (playerSessionNode == null)
                     {
-                        playerSessionComponent = player.AddComponent<PlayerSessionComponent>();
-                        playerSessionComponent.AddComponent<MailBoxComponent, int>(MailBoxType.GateSession);
-                        await playerSessionComponent.Root().GetComponent<LocationProxyComponent>().AddLocation(playerSessionComponent, LocationType.GateSession);
+                        playerSessionNode = player.AddNode<PlayerSessionNode>();
+                        playerSessionNode.AddNode<MailBoxNode, int>(MailBoxType.GateSession);
+                        await playerSessionNode.Root().GetNode<LocationProxyNode>().AddLocation(playerSessionNode, LocationType.GateSession);
                     }
-                    playerSessionComponent.Session = session;
+                    playerSessionNode.Session = session;
 
-                    SessionPlayerComponent sessionPlayerComponent = session.AddComponent<SessionPlayerComponent>();
-                    sessionPlayerComponent.PlayerId = player.Id;
-                    sessionPlayerComponent.Player = player;
-                    sessionPlayerComponent.AccountId = player.Account;
-                    sessionPlayerComponent.IsLoginAgain = false;
+                    SessionPlayerNode sessionPlayerNode = session.AddNode<SessionPlayerNode>();
+                    sessionPlayerNode.PlayerId = player.Id;
+                    sessionPlayerNode.Player = player;
+                    sessionPlayerNode.AccountId = player.Account;
+                    sessionPlayerNode.IsLoginAgain = false;
                     player.SessionInstanceId = session.InstanceId;
                 }
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

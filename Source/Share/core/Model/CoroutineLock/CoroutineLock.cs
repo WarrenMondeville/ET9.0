@@ -1,6 +1,6 @@
 using System;
 
-namespace ET
+namespace Lemon
 {
     public partial class CoroutineLock: Entity, IAwake<long, long, int>, IDestroy
     {
@@ -17,7 +17,7 @@ namespace ET
 
         public void Destroy()
         {
-            this.Scene<CoroutineLockComponent>().RunNextCoroutine(this.type, this.key, this.level + 1);
+            this.Scene<CoroutineLockNode>().RunNextCoroutine(this.type, this.key, this.level + 1);
             this.type = 0;
             this.key = 0;
             this.level = 0;

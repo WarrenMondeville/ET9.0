@@ -1,8 +1,8 @@
-# ET9.0 项目 Agent 指南（Godot 4.8 客户端）
+# Lemon9.0 项目 Agent 指南（Godot 4.8 客户端）
 
 ## 1. 概览
 
-- 服务端：.NET 8，入口 `Source/Server/App/ET.App.csproj`，输出到根目录 `Bin/`。
+- 服务端：.NET 8，入口 `Source/Server/App/Lemon.App.csproj`，输出到根目录 `Bin/`。
 - 客户端：Godot 4.8（C# / .NET 10），工程在 `Godot/`，入口 `Godot/Main.tscn`。Unity、YooAsset、HybridCLR 已移除。
 - 共享逻辑：ECS / Actor / Fiber / 网络 / MemoryPack / Protobuf / MongoDB BSON / Recast / 帧同步，位于 `Source/Share` 与 `Godot/Client/Model`。
 - SDK：客户端与服务端统一使用 .NET 10（根 `global.json` 与 `Godot/global.json` 均固定 10.0.x）。Godot 相关 dotnet 命令在 `Godot/` 目录执行。
@@ -11,13 +11,13 @@
 
 | 路径 | 职责 |
 | --- | --- |
-| `Godot/` | Godot 工程：`project.godot`、`Main.tscn`、`ETGodot.csproj`、`export_presets.cfg`、`ETGodot.sln` |
-| `Godot/Assemblies/` | net10.0 类库：`ET.Core`、`ET.Model`、`ET.Recast`、`ET.Mathematics`，链接编译 `Source/` 共享源码（数学源码位于 `Source/ThirdParty/Unity.Mathematics`） |
+| `Godot/` | Godot 工程：`project.godot`、`Main.tscn`、`LemonGodot.csproj`、`export_presets.cfg`、`LemonGodot.sln` |
+| `Godot/Assemblies/` | net10.0 类库：`Lemon.Core`、`Lemon.Model`、`Lemon.Recast`、`Lemon.Mathematics`，链接编译 `Source/` 共享源码（数学源码位于 `Source/ThirdParty/Unity.Mathematics`） |
 | `Godot/Client/` | 启动泵、日志、资源加载、EUI 窗口栈、窗口逻辑、场景/单位/帧同步视图 |
 | `Godot/Assets/` | `UI/Dlg`、`UI/Items`、`Scenes/Map1|Map2.tscn`、`Unit/Unit.tscn` 与 Skeleton FBX/动画/贴图、`Fonts`、`Atlas/Icons`；`Config/Bytes` 为同步生成物（不入库） |
-| `Godot/Tests/ET.ClientModel.Tests/` | 客户端 Model/协议/配表测试（NUnit，66 条） |
+| `Godot/Tests/Lemon.ClientModel.Tests/` | 客户端 Model/协议/配表测试（NUnit，66 条） |
 | `Source/Share/` | 共享 Core/Model；`Source/Share/login/Model/HttpClientHelper.cs` 为共享 HTTP 辅助 |
-| `Godot/Client/Model/` | 客户端模型 `{excel,game,lockstep,login,proto,statesync}`，由 `ET.Model` 编译；目录含 `.gdignore`，不进入 Godot 主程序集 |
+| `Godot/Client/Model/` | 客户端模型 `{excel,game,lockstep,login,proto,statesync}`，由 `Lemon.Model` 编译；目录含 `.gdignore`，不进入 Godot 主程序集 |
 | `Source/Server/` | 服务端 App/Model/Robot 及各模块 |
 | `Source/Tools/` | Excel / proto / Recast / core / loader / mathematics 工具 |
 | `Source/Tests/` | 服务端与共享核心 xUnit 测试（157 条） |
@@ -28,22 +28,22 @@
 
 ### `Godot/Client/` 子目录规范
 
-- `Model/`：客户端模型源码（`excel/game/lockstep/login/proto/statesync`），由 `ET.Model` 工程链接编译，`.gdignore` 隔离 Godot 扫描。
+- `Model/`：客户端模型源码（`excel/game/lockstep/login/proto/statesync`），由 `Lemon.Model` 工程链接编译，`.gdignore` 隔离 Godot 扫描。
 - `Runtime/`：`GodotBootstrap`、启动配置、日志、`GodotAssetService`、`GodotFiles`、`ConfigLoaderInvoker`、`Define`。
-- `App/`：`EntryEvent3_InitClient`、`GlobalComponent`、`ResourcesLoaderComponent`、`UIStartup`、`ReactiveEvents`。
-- `World/`：`GodotMath`、`GodotSceneService`、`OperaComponent`、`UnitView`、`LockstepViews`。
-- `UI/Core/`：EUI 窗口栈、窗口契约、`EUIRootHelper`、`EUIHelper`、`GodotIconHelper`、`WindowId`、`UIPathComponent`。
-- `UI/Components/`：`UIList`、`RedDotComponent`。
-- `UI/Windows/DlgXxx/`：每个窗口独立目录，统一包含 `DlgXxx.cs`、`DlgXxxViewComponent.cs`、`DlgXxxEventHandler.cs`（无独立 ViewComponent 的窗口除外）；公共控件在 `UI/Windows/Common/`。
+- `App/`：`EntryEvent3_InitClient`、`GlobalNode`、`ResourcesLoaderNode`、`UIStartup`、`ReactiveEvents`。
+- `World/`：`GodotMath`、`GodotSceneService`、`OperaNode`、`UnitView`、`LockstepViews`。
+- `UI/Core/`：EUI 窗口栈、窗口契约、`EUIRootHelper`、`EUIHelper`、`GodotIconHelper`、`WindowId`、`UIPathNode`。
+- `UI/Nodes/`：`UIList`、`RedDotNode`。
+- `UI/Windows/DlgXxx/`：每个窗口独立目录，统一包含 `DlgXxx.cs`、`DlgXxxViewNode.cs`、`DlgXxxEventHandler.cs`（无独立 ViewNode 的窗口除外）；公共控件在 `UI/Windows/Common/`。
 - `Testing/`：headless 冒烟入口 `GodotSmokeRunner`、`GodotUiSmokeRunner`。
 
 ## 3. 架构约定
 
-- `Godot/Client/Model/` 不得引用 UnityEngine / Godot API；`ET.Model` 同时链接 `Source/Share/*/Model` 与这里的客户端模型。
-- Godot 表现层在 `Godot/Client/`：`GlobalComponent` 持有 `SceneRoot`/`UnitRoot`/`UILayer`；场景切换在 `GodotSceneService`；单位视图在 `World/UnitView.cs`；UI 窗口栈在 `UI/Core/UIComponent.cs`，窗口逻辑与 `[AUIEvent]` 在 `UI/Windows/<DlgXxx>/`。
+- `Godot/Client/Model/` 不得引用 UnityEngine / Godot API；`Lemon.Model` 同时链接 `Source/Share/*/Model` 与这里的客户端模型。
+- Godot 表现层在 `Godot/Client/`：`GlobalNode` 持有 `SceneRoot`/`UnitRoot`/`UILayer`；场景切换在 `GodotSceneService`；单位视图在 `World/UnitView.cs`；UI 窗口栈在 `UI/Core/UINode.cs`，窗口逻辑与 `[AUIEvent]` 在 `UI/Windows/<DlgXxx>/`。
 - 坐标转换统一用 `World/GodotMath.cs` 与 `LockstepViews.cs`（Unity (x,y,z) 转为 Godot (x,y,-z)，四元数 (-x,-y,z,w)）；协议与服务端坐标不变。
-- 资源用 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）与 `ResourcesLoaderComponent` 异步加载；配表字节用 `FileAccess` 读取。
-- 新增共享模型 `.cs` 放 `Source/Share/*/Model/`；客户端模型放 `Godot/Client/Model/<module>/`；服务端专属放 `Source/Server/*/Model/`；Godot 表现层放 `Godot/Client/{Runtime,App,World,UI,Testing}/`。`ETGodot.csproj` 收集 `Client/**/*.cs` 并排除 `Client/Model/**`。
+- 资源用 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）与 `ResourcesLoaderNode` 异步加载；配表字节用 `FileAccess` 读取。
+- 新增共享模型 `.cs` 放 `Source/Share/*/Model/`；客户端模型放 `Godot/Client/Model/<module>/`；服务端专属放 `Source/Server/*/Model/`；Godot 表现层放 `Godot/Client/{Runtime,App,World,UI,Testing}/`。`LemonGodot.csproj` 收集 `Client/**/*.cs` 并排除 `Client/Model/**`。
 - UI 场景在 `Godot/Assets/UI/`；`Godot/Tools/generate_ui_scenes.py` 只生成初始 UI 场景，不再覆盖 Map/Unit。Map 场景由原 Unity 内置 Cube/Plane 数据转换；Unit 使用 `Skeleton@Skin.FBX` 与 9 个动画 FBX。
 - 配表/协议生成产物放 `Config/` 与 `Source/{Client,Server}/.../Model/`；首行 `// <auto-generated>` 的文件不手改。
 
@@ -51,7 +51,7 @@
 
 ```powershell
 # 服务端
-dotnet build Source/Server/App/ET.App.csproj
+dotnet build Source/Server/App/Lemon.App.csproj
 powershell -ExecutionPolicy Bypass -File Source/StartServer.ps1 -Console 0
 
 # 客户端模型测试（66 条）
@@ -63,19 +63,19 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode ui
 powershell -ExecutionPolicy Bypass -File Source/export-godot.ps1
 
 # 共享测试（157 条）与一键自检
-dotnet test Source/Tests/ET.Tests.csproj
+dotnet test Source/Tests/Lemon.Tests.csproj
 powershell -ExecutionPolicy Bypass -File Source/verify.ps1
 ```
 
 - `Godot/README.md` 记录 SDK 还原、导出模板路径、导出产物和已知差距。
 - 本机 Godot 4.8 的 `--headless --import` 会异常；导入新资源时用带窗口的 `Godot_v4.8-stable_mono_win64_console.exe --path Godot --import`。
-- headless 冒烟需要本地 ET 服务端；`run-godot-smoke.ps1` 使用时间戳新账号。
-- 导出模板目录 `%APPDATA%\Godot\export_templates\4.8.stable.mono`；输出 `Godot/Build/ETGodot.exe` + `ETGodot.pck` + `data_ETGodot_windows_x86_64/`。
+- headless 冒烟需要本地 Lemon 服务端；`run-godot-smoke.ps1` 使用时间戳新账号。
+- 导出模板目录 `%APPDATA%\Godot\export_templates\4.8.stable.mono`；输出 `Godot/Build/LemonGodot.exe` + `LemonGodot.pck` + `data_LemonGodot_windows_x86_64/`。
 
 ## 5. 仓库红线
 
 - 文本 UTF-8 无 BOM + CRLF；`.ps1` 必须带 BOM。不整文件重写、不格式化无关代码。
-- 不入库：`Bin/`、`**/bin/`、`**/obj/`、`Logs/`、`Godot/.godot/`、`Godot/Build/`、`Godot/Assets/Config/Bytes/`、`Source/Tools/*/Exe/`、根 `ET-Godot.sln`。
+- 不入库：`Bin/`、`**/bin/`、`**/obj/`、`Logs/`、`Godot/.godot/`、`Godot/Build/`、`Godot/Assets/Config/Bytes/`、`Source/Tools/*/Exe/`、根 `Lemon-Godot.sln`。
 - 不手改生成文件与二进制产物；不执行 `git reset --hard`、`git checkout -- .`；阶段提交只 `git add <具体文件>`，不擅自 `git push`。
 - 第三方源码（`Source/Share/recast`、`Source/ThirdParty/Unity.Mathematics`）不做格式化；MemoryPack 客户端与服务端统一使用 NuGet `1.22.0`。
 - 未实机验证的部分要明确说明。

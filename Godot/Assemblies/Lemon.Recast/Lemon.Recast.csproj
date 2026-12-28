@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Lemon.Recast</AssemblyName>
+    <RootNamespace>Lemon</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(RepoRoot)Source\Share\recast\Runtime\**\*.cs" Link="Recast\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

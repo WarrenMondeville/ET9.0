@@ -6,7 +6,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 
-namespace ET
+namespace Lemon
 {
 	public enum TcpOp
 	{

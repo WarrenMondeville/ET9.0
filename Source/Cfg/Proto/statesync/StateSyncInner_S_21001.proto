@@ -1,6 +1,6 @@
 syntax = "proto3";
 
-package ET;
+package Lemon;
 
 // ResponseType A2M_Reload
 message M2A_Reload // IRequest

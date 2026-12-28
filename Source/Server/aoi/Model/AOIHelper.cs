@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static partial class AOIHelper
     {
@@ -13,7 +13,7 @@ namespace ET.Server
         {
             enterCell.Clear();
             leaveCell.Clear();
-            int r = (aoiEntity.ViewDistance - 1) / AOIManagerComponent.CellSize + 1;
+            int r = (aoiEntity.ViewDistance - 1) / AOIManagerNode.CellSize + 1;
             int leaveR = r;
             if (aoiEntity.Unit.Type() == UnitType.Player)
             {

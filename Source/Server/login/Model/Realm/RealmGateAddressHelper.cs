@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ET.Server
+namespace Lemon.Server
 {
 	public static partial class RealmGateAddressHelper
 	{

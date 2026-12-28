@@ -1,14 +1,15 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     public static partial class LSSceneChangeHelper
     {
         // 场景切换协程
-        public static async ETTask SceneChangeTo(Scene root, string sceneName, long sceneInstanceId)
+        public static async UniTask SceneChangeTo(Scene root, string sceneName, long sceneInstanceId)
         {
             EntityRef<Scene> rootRef = root;
-            root.RemoveComponent<Room>();
+            root.RemoveNode<Room>();
 
-            Room room = root.AddComponentWithId<Room>(sceneInstanceId);
+            Room room = root.AddNodeWithId<Room>(sceneInstanceId);
             room.Name = sceneName;
 
             EntityRef<Room> roomRef = room;
@@ -17,16 +18,16 @@ namespace ET.Client
             await EventSystem.Instance.PublishAsync(root, new LSSceneChangeStart() { Room = room });
 
             root = rootRef;
-            root.GetComponent<ClientSenderComponent>().Send(C2Room_ChangeSceneFinish.Create());
+            root.GetNode<ClientSenderNode>().Send(C2Room_ChangeSceneFinish.Create());
 
             // 等待 Room2C_Start 消息
-            Wait_Room2C_Start waitRoom2CStart = await root.GetComponent<ObjectWait>().Wait<Wait_Room2C_Start>();
+            Wait_Room2C_Start waitRoom2CStart = await root.GetNode<ObjectWait>().Wait<Wait_Room2C_Start>();
 
             room = roomRef;
             room.LSWorld = new LSWorld(SceneType.LSLockStepClient);
             room.Init(waitRoom2CStart.Message.UnitInfo, waitRoom2CStart.Message.StartTime);
 
-            room.AddComponent<LSClientUpdater>();
+            room.AddNode<LSClientUpdater>();
 
             root = rootRef;
             // 这个事件中可以订阅取消 loading
@@ -34,11 +35,11 @@ namespace ET.Client
         }
 
         // 回放
-        public static async ETTask SceneChangeToReplay(Scene root, Replay replay)
+        public static async UniTask SceneChangeToReplay(Scene root, Replay replay)
         {
-            root.RemoveComponent<Room>();
+            root.RemoveNode<Room>();
 
-            Room room = root.AddComponent<Room>();
+            Room room = root.AddNode<Room>();
             room.Name = "Map1";
             room.IsReplay = true;
             room.Replay = replay;
@@ -51,18 +52,18 @@ namespace ET.Client
             await EventSystem.Instance.PublishAsync(root, new LSSceneChangeStart() { Room = room });
 
             room = roomRef;
-            room.AddComponent<LSReplayUpdater>();
+            room.AddNode<LSReplayUpdater>();
             // 这个事件中可以订阅取消 loading
             root = rootRef;
             EventSystem.Instance.Publish(root, new LSSceneInitFinish());
         }
 
         // 断线重连
-        public static async ETTask SceneChangeToReconnect(Scene root, G2C_Reconnect message)
+        public static async UniTask SceneChangeToReconnect(Scene root, G2C_Reconnect message)
         {
-            root.RemoveComponent<Room>();
+            root.RemoveNode<Room>();
 
-            Room room = root.AddComponent<Room>();
+            Room room = root.AddNode<Room>();
             room.Name = "Map1";
 
             room.LSWorld = new LSWorld(SceneType.LSLockStepClient);
@@ -74,7 +75,7 @@ namespace ET.Client
             await EventSystem.Instance.PublishAsync(root, new LSSceneChangeStart() { Room = room });
 
             room = roomRef;
-            room.AddComponent<LSClientUpdater>();
+            room.AddNode<LSClientUpdater>();
             // 这个事件中可以订阅取消 loading
             root = rootRef;
             EventSystem.Instance.Publish(root, new LSSceneInitFinish());

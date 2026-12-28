@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Net;
 
-namespace ET
+namespace Lemon
 {
     public partial class StartSceneConfigCategory
     {

@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using ET;
-using ET.Server;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Server;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 帧同步模块的「接线表」：场景类型、启服配置、消息 handler、纤程初始化。
@@ -16,15 +17,15 @@ namespace ET.Tests
     /// StartSceneConfig 的 SceneType 列）。错了多半要等运行期才炸，而且很多异常会被 Log.Error 吞掉，
     /// 所以这里把静态接线全部断言一遍。
     ///
-    /// 注意：本测试工程只引用服务端 ET.Model，客户端 handler（Godot/Client/Model/lockstep）不在程序集里，
+    /// 注意：本测试工程只引用服务端 Lemon.Model，客户端 handler（Godot/Client/Model/lockstep）不在程序集里，
     /// 客户端接线靠编译期 + 实机验证。
     /// </summary>
     public class LockStepModuleTests
     {
         public LockStepModuleTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         private static readonly int[] LockStepServerSceneTypes =
@@ -111,7 +112,7 @@ namespace ET.Tests
             // 起服时 EntryEvent2_InitServer 按配置逐条 FiberManager.Create，靠 [Invoke(SceneType)] 找初始化器；
             // 缺一个就是"场景起来了但没组件"，且只在日志里能看到。
             HashSet<long> invokeTypes = new();
-            foreach (Type type in EtTestReflection.ServerModelAssembly.GetTypes())
+            foreach (Type type in LemonTestReflection.ServerModelAssembly.GetTypes())
             {
                 if (type.IsAbstract || type.IsInterface || type.IsGenericTypeDefinition)
                 {
@@ -124,7 +125,7 @@ namespace ET.Tests
                     continue;
                 }
 
-                if (!typeof (AInvokeHandler<FiberInit, ETTask>).IsAssignableFrom(type))
+                if (!typeof (AInvokeHandler<FiberInit, UniTask>).IsAssignableFrom(type))
                 {
                     continue;
                 }
@@ -139,65 +140,65 @@ namespace ET.Tests
         }
 
         [Fact]
-        public void FiberInit_LSMatch_AddsExpectedComponents()
+        public void FiberInit_LSMatch_AddsExpectedNodes()
         {
-            Scene scene = EtTestHost.CreateScene(SceneType.LSMatch, "LSMatch");
-            EtTestHost.RunSync(EventSystem.Instance.Invoke<FiberInit, ETTask>(SceneType.LSMatch,
+            Scene scene = LemonTestHost.CreateScene(SceneType.LSMatch, "LSMatch");
+            LemonTestHost.RunSync(EventSystem.Instance.Invoke<FiberInit, UniTask>(SceneType.LSMatch,
                 new FiberInit() { Fiber = scene.Fiber }));
 
-            Assert.NotNull(scene.GetComponent<MailBoxComponent>());
-            Assert.NotNull(scene.GetComponent<TimerComponent>());
-            Assert.NotNull(scene.GetComponent<CoroutineLockComponent>());
-            Assert.NotNull(scene.GetComponent<ProcessInnerSender>());
-            Assert.NotNull(scene.GetComponent<MessageSender>());
-            Assert.NotNull(scene.GetComponent<MatchComponent>());
-            Assert.NotNull(scene.GetComponent<LocationProxyComponent>());
-            Assert.NotNull(scene.GetComponent<MessageLocationSenderComponent>());
+            Assert.NotNull(scene.GetNode<MailBoxNode>());
+            Assert.NotNull(scene.GetNode<TimerNode>());
+            Assert.NotNull(scene.GetNode<CoroutineLockNode>());
+            Assert.NotNull(scene.GetNode<ProcessInnerSender>());
+            Assert.NotNull(scene.GetNode<MessageSender>());
+            Assert.NotNull(scene.GetNode<MatchNode>());
+            Assert.NotNull(scene.GetNode<LocationProxyNode>());
+            Assert.NotNull(scene.GetNode<MessageLocationSenderNode>());
 
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
 
         [Fact]
-        public void FiberInit_LSMap_AddsExpectedComponents()
+        public void FiberInit_LSMap_AddsExpectedNodes()
         {
-            Scene scene = EtTestHost.CreateScene(SceneType.LSMap, "LSMap");
-            EtTestHost.RunSync(EventSystem.Instance.Invoke<FiberInit, ETTask>(SceneType.LSMap,
+            Scene scene = LemonTestHost.CreateScene(SceneType.LSMap, "LSMap");
+            LemonTestHost.RunSync(EventSystem.Instance.Invoke<FiberInit, UniTask>(SceneType.LSMap,
                 new FiberInit() { Fiber = scene.Fiber }));
 
-            Assert.NotNull(scene.GetComponent<MailBoxComponent>());
-            Assert.NotNull(scene.GetComponent<TimerComponent>());
-            Assert.NotNull(scene.GetComponent<CoroutineLockComponent>());
-            Assert.NotNull(scene.GetComponent<ProcessInnerSender>());
-            Assert.NotNull(scene.GetComponent<MessageSender>());
-            Assert.NotNull(scene.GetComponent<RoomManagerComponent>());
-            Assert.NotNull(scene.GetComponent<LocationProxyComponent>());
-            Assert.NotNull(scene.GetComponent<MessageLocationSenderComponent>());
+            Assert.NotNull(scene.GetNode<MailBoxNode>());
+            Assert.NotNull(scene.GetNode<TimerNode>());
+            Assert.NotNull(scene.GetNode<CoroutineLockNode>());
+            Assert.NotNull(scene.GetNode<ProcessInnerSender>());
+            Assert.NotNull(scene.GetNode<MessageSender>());
+            Assert.NotNull(scene.GetNode<RoomManagerNode>());
+            Assert.NotNull(scene.GetNode<LocationProxyNode>());
+            Assert.NotNull(scene.GetNode<MessageLocationSenderNode>());
 
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
 
         [Fact]
-        public void FiberInit_LSRoomRoot_AddsExpectedComponents()
+        public void FiberInit_LSRoomRoot_AddsExpectedNodes()
         {
-            Scene scene = EtTestHost.CreateScene(SceneType.LSRoomRoot, "LSRoomRoot");
-            EtTestHost.RunSync(EventSystem.Instance.Invoke<FiberInit, ETTask>(SceneType.LSRoomRoot,
+            Scene scene = LemonTestHost.CreateScene(SceneType.LSRoomRoot, "LSRoomRoot");
+            LemonTestHost.RunSync(EventSystem.Instance.Invoke<FiberInit, UniTask>(SceneType.LSRoomRoot,
                 new FiberInit() { Fiber = scene.Fiber }));
 
-            Assert.NotNull(scene.GetComponent<MailBoxComponent>());
-            Assert.NotNull(scene.GetComponent<TimerComponent>());
-            Assert.NotNull(scene.GetComponent<CoroutineLockComponent>());
-            Assert.NotNull(scene.GetComponent<ProcessInnerSender>());
-            Assert.NotNull(scene.GetComponent<MessageSender>());
-            Assert.NotNull(scene.GetComponent<LocationProxyComponent>());
-            Assert.NotNull(scene.GetComponent<MessageLocationSenderComponent>());
+            Assert.NotNull(scene.GetNode<MailBoxNode>());
+            Assert.NotNull(scene.GetNode<TimerNode>());
+            Assert.NotNull(scene.GetNode<CoroutineLockNode>());
+            Assert.NotNull(scene.GetNode<ProcessInnerSender>());
+            Assert.NotNull(scene.GetNode<MessageSender>());
+            Assert.NotNull(scene.GetNode<LocationProxyNode>());
+            Assert.NotNull(scene.GetNode<MessageLocationSenderNode>());
 
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
 
         private static List<Type> HandlerTypesFor(Type messageType)
         {
             List<Type> result = new();
-            foreach (Type type in EtTestReflection.ServerModelAssembly.GetTypes())
+            foreach (Type type in LemonTestReflection.ServerModelAssembly.GetTypes())
             {
                 if (type.IsAbstract || type.IsInterface || type.IsGenericTypeDefinition)
                 {
@@ -302,7 +303,7 @@ namespace ET.Tests
             // Entity.ToBson/ToJson 走 Bson，TrueSync 的定点结构体必须先注册 StructBsonSerialize；
             // 注册发生在 EntryEvent1（SceneType.StateSync），这里断言处理器存在且没有多余报错。
             bool found = false;
-            foreach (Type type in EtTestReflection.ServerModelAssembly.GetTypes())
+            foreach (Type type in LemonTestReflection.ServerModelAssembly.GetTypes())
             {
                 if (!typeof (AEvent<Scene, EntryEvent1>).IsAssignableFrom(type))
                 {
@@ -324,9 +325,9 @@ namespace ET.Tests
             Assert.True(found, "没找到 EntryEvent1 的帧同步注册事件（Bson 结构体注册会失效）");
 
             // 再创建几个 Scene（每个都会发布一次 EntryEvent1）：注册必须幂等，不能重复注册报错
-            EtTestHost.CreateScene();
-            EtTestHost.CreateScene();
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            LemonTestHost.CreateScene();
+            LemonTestHost.CreateScene();
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
     }
 }

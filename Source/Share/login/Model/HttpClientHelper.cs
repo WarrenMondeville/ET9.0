@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static partial class HttpClientHelper
     {
-        public static async ETTask<string> Get(string link)
+        public static async UniTask<string> Get(string link)
         {
             try
             {

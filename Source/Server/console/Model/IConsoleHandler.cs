@@ -1,7 +1,8 @@
-namespace ET.Server
+using Cysharp.Threading.Tasks;
+namespace Lemon.Server
 {
     public interface IConsoleHandler
     {
-        ETTask Run(Fiber fiber, ModeContex contex, string content);
+        UniTask Run(Fiber fiber, ModeContex contex, string content);
     }
 }

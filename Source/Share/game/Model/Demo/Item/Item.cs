@@ -1,6 +1,6 @@
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
     public partial class Item: Entity, IAwake<int>, IDestroy
 #if SERVER
@@ -37,12 +37,12 @@ namespace ET
             this.ConfigId = itemInfo.ItemConfigId;
             if (itemInfo.EquipInfo!=null)
             {
-                EquipInfoComponent equipInfoComponent = this.GetComponent<EquipInfoComponent>();
-                if (equipInfoComponent == null)
+                EquipInfoNode equipInfoNode = this.GetNode<EquipInfoNode>();
+                if (equipInfoNode == null)
                 {
-                    equipInfoComponent = this.AddComponent<EquipInfoComponent>();
+                    equipInfoNode = this.AddNode<EquipInfoNode>();
                 }
-                equipInfoComponent.FromMessage(itemInfo.EquipInfo);
+                equipInfoNode.FromMessage(itemInfo.EquipInfo);
             }
 
         }

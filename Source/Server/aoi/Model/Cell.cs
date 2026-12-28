@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public partial class Cell: Entity, IAwake, IDestroy
     {

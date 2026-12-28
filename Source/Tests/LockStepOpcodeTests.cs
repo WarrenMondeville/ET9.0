@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 帧同步协议：号段、注册、请求/响应配对。
@@ -19,8 +19,8 @@ namespace ET.Tests
     {
         public LockStepOpcodeTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         private static List<(string Name, ushort Opcode)> OpcodesOf(Type protoClass)
@@ -82,10 +82,10 @@ namespace ET.Tests
             {
                 foreach ((string name, ushort opcode) in OpcodesOf(protoClass))
                 {
-                    Type expected = EtTestReflection.ServerModelAssembly.GetType($"ET.{name}");
+                    Type expected = LemonTestReflection.ServerModelAssembly.GetType($"Lemon.{name}");
                     if (expected == null)
                     {
-                        failures.Add($"{protoClass.Name}.{name}: 找不到同名消息类型 ET.{name}");
+                        failures.Add($"{protoClass.Name}.{name}: 找不到同名消息类型 Lemon.{name}");
                         continue;
                     }
 

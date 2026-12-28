@@ -2,7 +2,7 @@ using System;
 using System.Buffers;
 using System.IO;
 
-namespace ET
+namespace Lemon
 {
     public class MemoryBuffer: MemoryStream, IBufferWriter<byte>
     {

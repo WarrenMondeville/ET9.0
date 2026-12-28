@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 
-namespace ET
+namespace Lemon
 {
     public enum NetworkProtocol
     {
@@ -20,7 +20,7 @@ namespace ET
         {
         }
 
-        // 这个因为是NetClientComponent中使用，不会与Accept冲突
+        // 这个因为是NetClientNode中使用，不会与Accept冲突
         public uint CreateConnectChannelId()
         {
             return RandomGenerator.RandUInt32();

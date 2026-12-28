@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     public enum TaskState
     {
@@ -43,14 +43,14 @@ namespace ET
         {
             this.ConfigId = a;
             this.TaskProgress = 0;
-            this.TaskState = (int) ET.TaskState.Doing;
+            this.TaskState = (int) Lemon.TaskState.Doing;
         }
 
         public void Destroy()
         {
             this.ConfigId = 0;
             this.TaskProgress = 0;
-            this.TaskState = (int) ET.TaskState.None;
+            this.TaskState = (int) Lemon.TaskState.None;
         }
 
         public void FromMessage(TaskInfoProto proto)
@@ -105,9 +105,9 @@ namespace ET
 
         public void TryCompleteTask()
         {
-            if (this.IsCompleteProgress() && this.IsTaskState(ET.TaskState.Doing))
+            if (this.IsCompleteProgress() && this.IsTaskState(Lemon.TaskState.Doing))
             {
-                this.SetTaskState(ET.TaskState.Complete);
+                this.SetTaskState(Lemon.TaskState.Complete);
             }
         }
 

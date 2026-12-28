@@ -1,6 +1,6 @@
 using System;
 
-namespace ET
+namespace Lemon
 {
     public class TimeInfo: Singleton<TimeInfo>, ISingletonAwake
     {

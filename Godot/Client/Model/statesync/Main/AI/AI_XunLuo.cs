@@ -1,10 +1,12 @@
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Unity.Mathematics;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public class AI_XunLuo: AAIHandler
     {
-        public override int Check(AIComponent aiComponent, AIConfig aiConfig)
+        public override int Check(AINode aiNode, AIConfig aiConfig)
         {
             long sec = TimeInfo.Instance.ClientNow() / 1000 % 15;
             if (sec < 10)
@@ -14,9 +16,9 @@ namespace ET.Client
             return 1;
         }
 
-        public override async ETTask Execute(AIComponent aiComponent, AIConfig aiConfig)
+        public override async UniTask Execute(AINode aiNode, AIConfig aiConfig, CancellationToken cancellationToken)
         {
-            Scene root = aiComponent.Root();
+            Scene root = aiNode.Root();
 
             Unit myUnit = UnitHelper.GetMyUnitFromClientScene(root);
             if (myUnit == null)
@@ -28,16 +30,15 @@ namespace ET.Client
 
             while (true)
             {
-                XunLuoPathComponent xunLuoPathComponent = myUnit.GetComponent<XunLuoPathComponent>();
-                float3 nextTarget = xunLuoPathComponent.GetCurrent();
-                await myUnit.MoveToAsync(nextTarget);
+                XunLuoPathNode xunLuoPathNode = myUnit.GetNode<XunLuoPathNode>();
+                float3 nextTarget = xunLuoPathNode.GetCurrent();
+                await myUnit.MoveToAsync(nextTarget, cancellationToken);
                 
-                ETCancellationToken cancellationToken = await ETTaskHelper.GetContextAsync<ETCancellationToken>();
-                if (cancellationToken.IsCancel())
+                if (cancellationToken.IsCancellationRequested)
                 {
                     return;
                 }
-                xunLuoPathComponent.MoveNext();
+                xunLuoPathNode.MoveNext();
             }
         }
     }

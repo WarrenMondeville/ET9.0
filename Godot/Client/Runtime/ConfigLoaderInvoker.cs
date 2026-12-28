@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Invoke]
-    public class GetAllConfigBytes_Godot: AInvokeHandler<ConfigLoader.GetAllConfigBytes, ETTask<Dictionary<Type, byte[]>>>
+    public class GetAllConfigBytes_Godot: AInvokeHandler<ConfigLoader.GetAllConfigBytes, UniTask<Dictionary<Type, byte[]>>>
     {
-        public override async ETTask<Dictionary<Type, byte[]>> Handle(ConfigLoader.GetAllConfigBytes args)
+        public override async UniTask<Dictionary<Type, byte[]>> Handle(ConfigLoader.GetAllConfigBytes args)
         {
             Dictionary<Type, byte[]> output = new Dictionary<Type, byte[]>();
             HashSet<Type> configTypes = CodeTypes.Instance.GetTypes(typeof(ConfigAttribute));
@@ -32,15 +33,15 @@ namespace ET.Client
                 output[configType] = GodotFiles.ReadBytes(configFilePath);
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
             return output;
         }
     }
 
     [Invoke]
-    public class GetOneConfigBytes_Godot: AInvokeHandler<ConfigLoader.GetOneConfigBytes, ETTask<byte[]>>
+    public class GetOneConfigBytes_Godot: AInvokeHandler<ConfigLoader.GetOneConfigBytes, UniTask<byte[]>>
     {
-        public override async ETTask<byte[]> Handle(ConfigLoader.GetOneConfigBytes args)
+        public override async UniTask<byte[]> Handle(ConfigLoader.GetOneConfigBytes args)
         {
             List<string> startConfigs = new List<string>()
             {
@@ -61,7 +62,7 @@ namespace ET.Client
                 configFilePath = GodotFiles.ConfigBytesPath(configName);
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
             return GodotFiles.ReadBytes(configFilePath);
         }
     }

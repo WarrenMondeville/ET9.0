@@ -2,7 +2,7 @@ using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Bson.Serialization;
 
-namespace ET
+namespace Lemon
 {
     public class BsonChildrenCollectionSerializer: IBsonSerializer
     {

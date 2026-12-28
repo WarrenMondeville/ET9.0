@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 
-namespace ET
+namespace Lemon
 {
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
     public struct IdStruct

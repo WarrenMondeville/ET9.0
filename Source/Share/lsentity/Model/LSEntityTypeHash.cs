@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 帧同步实体的组件/子实体 key。

@@ -1,8 +1,9 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class ES_AttributeItem : Entity, IAwake<Control>, IDestroy
     {
@@ -28,7 +29,7 @@ namespace ET.Client
             this.root?.Find<BaseButton>("E_Add")?.AddListenerAsync(() => this.RequestAddAttribute(numericType));
         }
 
-        private async ETTask RequestAddAttribute(int numericType)
+        private async UniTask RequestAddAttribute(int numericType)
         {
             try
             {
@@ -42,7 +43,7 @@ namespace ET.Client
             {
                 Log.Error(e);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

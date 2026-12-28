@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 字节读写与哈希：协议序列化、网络包、缓存键都依赖这些，字节序或算法一改就会静默错包。

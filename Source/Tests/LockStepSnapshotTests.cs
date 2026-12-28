@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using ET.Tests.Infrastructure;
+using Lemon.Tests.Infrastructure;
 using TrueSync;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 帧同步移植的关键回归：LSWorld 快照必须能被正确序列化/反序列化（含实体 Id），
@@ -16,7 +16,7 @@ namespace ET.Tests
     {
         private static Room CreateRoom(Scene scene, long playerId)
         {
-            Room room = scene.AddComponent<Room>();
+            Room room = scene.AddNode<Room>();
             room.LSWorld = new LSWorld(SceneType.LSLockStepServer);
 
             LockStepUnitInfo unitInfo = LockStepUnitInfo.Create();
@@ -38,8 +38,8 @@ namespace ET.Tests
         [Fact]
         public void Snapshot_RoundTrip_KeepsIdsAndBytes()
         {
-            EtTestHost.EnsureInitialized();
-            Scene scene = EtTestHost.CreateScene();
+            LemonTestHost.EnsureInitialized();
+            Scene scene = LemonTestHost.CreateScene();
 
             Room room = CreateRoom(scene, 10001);
             room.Update(CreateInputs(10001, new TSVector2(1, 0)));
@@ -49,13 +49,13 @@ namespace ET.Tests
             Assert.NotNull(copy);
 
             // 反序列化出来的单位必须还在（Id 也保留），位置也要一致
-            LSUnitComponent unitComponent = copy.GetComponent<LSUnitComponent>();
-            Assert.NotNull(unitComponent);
-            LSUnit unit = unitComponent.GetChild<LSUnit>(10001);
+            LSUnitNode unitNode = copy.GetNode<LSUnitNode>();
+            Assert.NotNull(unitNode);
+            LSUnit unit = unitNode.GetChild<LSUnit>(10001);
             Assert.NotNull(unit);
             Assert.Equal(10001, unit.Id);
-            Assert.NotNull(unit.GetComponent<LSInputComponent>());
-            Assert.Equal(room.LSWorld.GetComponent<LSUnitComponent>().GetChild<LSUnit>(10001).Position, unit.Position);
+            Assert.NotNull(unit.GetNode<LSInputNode>());
+            Assert.Equal(room.LSWorld.GetNode<LSUnitNode>().GetChild<LSUnit>(10001).Position, unit.Position);
 
             // 再序列化一次，字节必须完全一致（hash 比对依赖这个）
             byte[] copyBytes = MongoHelper.Serialize(copy);
@@ -68,8 +68,8 @@ namespace ET.Tests
         [Fact]
         public void Snapshot_FrameBuffer_Hash_IsStableAcrossRestore()
         {
-            EtTestHost.EnsureInitialized();
-            Scene scene = EtTestHost.CreateScene();
+            LemonTestHost.EnsureInitialized();
+            Scene scene = LemonTestHost.CreateScene();
 
             Room room = CreateRoom(scene, 20001);
             room.Update(CreateInputs(20001, new TSVector2(0, 1)));
@@ -80,10 +80,10 @@ namespace ET.Tests
             Assert.NotNull(restored);
             // 反序列化出来的世界要挂回场景树，LSEntity 才会重新注册到 LSUpdater（Rollback 里也是这么做的）
             scene.AddChild(restored);
-            LSUnitComponent unitComponent = restored.GetComponent<LSUnitComponent>();
-            LSUnit unit = unitComponent.GetChild<LSUnit>(20001);
+            LSUnitNode unitNode = restored.GetNode<LSUnitNode>();
+            LSUnit unit = unitNode.GetChild<LSUnit>(20001);
             Assert.NotNull(unit);
-            unit.GetComponent<LSInputComponent>().LSInput = new LSInput { V = new TSVector2(0, 1) };
+            unit.GetNode<LSInputNode>().LSInput = new LSInput { V = new TSVector2(0, 1) };
             restored.Update();
 
             byte[] liveBytes = MongoHelper.Serialize(room.LSWorld);
@@ -97,9 +97,9 @@ namespace ET.Tests
         [Fact]
         public void DeterministicSimulation_SameInputs_SameHash()
         {
-            EtTestHost.EnsureInitialized();
-            Scene sceneA = EtTestHost.CreateScene();
-            Scene sceneB = EtTestHost.CreateScene();
+            LemonTestHost.EnsureInitialized();
+            Scene sceneA = LemonTestHost.CreateScene();
+            Scene sceneB = LemonTestHost.CreateScene();
 
             Room roomA = CreateRoom(sceneA, 30001);
             Room roomB = CreateRoom(sceneB, 30001);

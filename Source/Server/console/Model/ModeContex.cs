@@ -1,4 +1,4 @@
-namespace ET.Server
+namespace Lemon.Server
 {
     public partial class ModeContex: Entity, IAwake, IDestroy
     {

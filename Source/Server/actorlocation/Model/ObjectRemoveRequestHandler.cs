@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageHandler(SceneType.Location)]
     public class ObjectRemoveRequestHandler: MessageHandler<Scene, ObjectRemoveRequest, ObjectRemoveResponse>
     {
-        protected override async ETTask Run(Scene scene, ObjectRemoveRequest request, ObjectRemoveResponse response)
+        protected override async UniTask Run(Scene scene, ObjectRemoveRequest request, ObjectRemoveResponse response)
         {
-            await scene.GetComponent<LocationManagerComoponent>().Get(request.Type).Remove(request.Key);
+            await scene.GetNode<LocationManagerComoponent>().Get(request.Type).Remove(request.Key);
         }
     }
 }

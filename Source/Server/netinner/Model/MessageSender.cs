@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public partial class MessageSender: Entity
     {
@@ -17,7 +18,7 @@ namespace ET.Server
             // 如果发向同一个进程，则扔到消息队列中
             if (actorId.Process == fiber.Process)
             {
-                fiber.Root.GetComponent<ProcessInnerSender>().Send(actorId, message);
+                fiber.Root.GetNode<ProcessInnerSender>().Send(actorId, message);
                 return;
             }
 
@@ -35,7 +36,7 @@ namespace ET.Server
             return ++this.RpcId;
         }
 
-        public async ETTask<IResponse> Call(ActorId actorId, IRequest request, bool needException = true)
+        public async UniTask<IResponse> Call(ActorId actorId, IRequest request, bool needException = true)
         {
             if (actorId == default)
             {
@@ -46,7 +47,7 @@ namespace ET.Server
             IResponse response;
             if (fiber.Process == actorId.Process)
             {
-                response = await fiber.Root.GetComponent<ProcessInnerSender>().Call(actorId, request, needException: needException);
+                response = await fiber.Root.GetNode<ProcessInnerSender>().Call(actorId, request, needException: needException);
             }
             else
             {
@@ -55,7 +56,7 @@ namespace ET.Server
                 a2NetInner_Request.ActorId = actorId;
                 a2NetInner_Request.MessageObject = request;
 
-                using A2NetInner_Response a2NetInnerResponse = await fiber.Root.GetComponent<ProcessInnerSender>().Call(
+                using A2NetInner_Response a2NetInnerResponse = await fiber.Root.GetNode<ProcessInnerSender>().Call(
                     new ActorId(fiber.Process, SceneType.NetInner), a2NetInner_Request) as A2NetInner_Response;
                 response = a2NetInnerResponse.MessageObject;
             }

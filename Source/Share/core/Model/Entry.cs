@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET
+namespace Lemon
 {
     public struct EntryEvent1
     {
@@ -23,10 +24,10 @@ namespace ET
         
         public static void Start()
         {
-            StartAsync().NoContext();
+            StartAsync().Forget();
         }
         
-        private static async ETTask StartAsync()
+        private static async UniTask StartAsync()
         {
             WinPeriod.Init();
 

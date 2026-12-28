@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public static class RoomSystem
     {
@@ -20,7 +20,7 @@ namespace ET
             self.FixedTimeCounter = new FixedTimeCounter(self.StartTime, 0, LSConstValue.UpdateInterval);
             LSWorld lsWorld = self.LSWorld;
             lsWorld.Frame = frame + 1;
-            lsWorld.AddComponent<LSUnitComponent>();
+            lsWorld.AddNode<LSUnitNode>();
             for (int i = 0; i < unitInfos.Count; ++i)
             {
                 LockStepUnitInfo unitInfo = unitInfos[i];
@@ -33,22 +33,22 @@ namespace ET
         {
             LSWorld lsWorld = self.LSWorld;
             // 设置输入到每个 LSUnit 身上
-            LSUnitComponent unitComponent = lsWorld.GetComponent<LSUnitComponent>();
+            LSUnitNode unitNode = lsWorld.GetNode<LSUnitNode>();
             foreach (var kv in oneFrameInputs.Inputs)
             {
-                LSUnit lsUnit = unitComponent.GetChild<LSUnit>(kv.Key);
+                LSUnit lsUnit = unitNode.GetChild<LSUnit>(kv.Key);
                 if (lsUnit == null)
                 {
                     continue;
                 }
 
-                LSInputComponent lsInputComponent = lsUnit.GetComponent<LSInputComponent>();
-                if (lsInputComponent == null)
+                LSInputNode lsInputNode = lsUnit.GetNode<LSInputNode>();
+                if (lsInputNode == null)
                 {
                     continue;
                 }
 
-                lsInputComponent.LSInput = kv.Value;
+                lsInputNode.LSInput = kv.Value;
             }
 
             if (!self.IsReplay)

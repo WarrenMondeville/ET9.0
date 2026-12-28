@@ -1,4 +1,5 @@
-namespace ET.Server
+using Cysharp.Threading.Tasks;
+namespace Lemon.Server
 {
     /// <summary>
     /// 匹配场景向地图场景申请一个房间（房间跑在独立的 RoomRoot 纤程里）。
@@ -6,7 +7,7 @@ namespace ET.Server
     [MessageHandler(SceneType.LSMap)]
     public class Match2Map_GetRoomHandler: MessageHandler<Scene, Match2Map_GetRoom, Map2Match_GetRoom>
     {
-        protected override async ETTask Run(Scene root, Match2Map_GetRoom request, Map2Match_GetRoom response)
+        protected override async UniTask Run(Scene root, Match2Map_GetRoom request, Map2Match_GetRoom response)
         {
             Scene rootScene = root;
             EntityRef<Scene> rootRef = rootScene;
@@ -18,10 +19,10 @@ namespace ET.Server
             RoomManager2Room_Init roomManager2RoomInit = RoomManager2Room_Init.Create();
             roomManager2RoomInit.PlayerIds.AddRange(request.PlayerIds);
             rootScene = rootRef;
-            await rootScene.GetComponent<MessageSender>().Call(roomRootActorId, roomManager2RoomInit);
+            await rootScene.GetNode<MessageSender>().Call(roomRootActorId, roomManager2RoomInit);
 
             response.ActorId = roomRootActorId;
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

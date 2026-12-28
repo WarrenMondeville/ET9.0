@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 协议层（Source/Server/proto/Model 生成代码 + MessageObject/OpcodeType/MessageSerializer）。
@@ -23,21 +23,21 @@ namespace ET.Tests
         /// </summary>
         private static readonly HashSet<string> InProcessEnvelopeMessages = new()
         {
-            "ET.A2NetInner_Message",
-            "ET.A2NetInner_Request",
-            "ET.A2NetInner_Response",
+            "Lemon.A2NetInner_Message",
+            "Lemon.A2NetInner_Request",
+            "Lemon.A2NetInner_Response",
         };
 
         public MessageTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         [Fact]
         public void MessageTypes_AreDiscoverable()
         {
-            List<Type> messageTypes = EtTestReflection.MessageTypes();
+            List<Type> messageTypes = LemonTestReflection.MessageTypes();
             Assert.True(messageTypes.Count > 100, $"只发现 {messageTypes.Count} 个报文类型，协议生成物是不是没编译进来？");
         }
 
@@ -47,9 +47,9 @@ namespace ET.Tests
             List<string> failures = new();
             int checkedCount = 0;
 
-            foreach (Type type in EtTestReflection.MessageTypes())
+            foreach (Type type in LemonTestReflection.MessageTypes())
             {
-                if (!EtTestReflection.IsMemoryPackable(type))
+                if (!LemonTestReflection.IsMemoryPackable(type))
                 {
                     if (!InProcessEnvelopeMessages.Contains(type.FullName))
                     {
@@ -99,7 +99,7 @@ namespace ET.Tests
         [Fact]
         public void Opcodes_AreUniqueAndNonZero()
         {
-            List<(Type Type, MessageAttribute Attribute)> attributes = EtTestReflection.MessageAttributes();
+            List<(Type Type, MessageAttribute Attribute)> attributes = LemonTestReflection.MessageAttributes();
             Assert.NotEmpty(attributes);
 
             Dictionary<ushort, Type> byOpcode = new();
@@ -147,7 +147,7 @@ namespace ET.Tests
         {
             List<string> failures = new();
 
-            foreach (Type type in EtTestReflection.MessageTypes())
+            foreach (Type type in LemonTestReflection.MessageTypes())
             {
                 if (!typeof (IRequest).IsAssignableFrom(type))
                 {
@@ -168,7 +168,7 @@ namespace ET.Tests
                     continue;
                 }
 
-                Type expected = CodeTypes.Instance.GetType($"ET.{((ResponseTypeAttribute) attrs[0]).Type}");
+                Type expected = CodeTypes.Instance.GetType($"Lemon.{((ResponseTypeAttribute) attrs[0]).Type}");
                 Assert.True(expected != null, $"{type.Name} 的响应类型不存在");
 
                 Type actual = OpcodeType.Instance.GetResponseType(type);
@@ -196,7 +196,7 @@ namespace ET.Tests
             Assert.NotNull(MessageDispatcher.Instance);
 
             // 至少要有 actorlocation 那批 MessageHandler 注册成功（Awake 里任何一条注册失败都会抛）
-            List<Type> handlers = EtTestReflection.ServerModelAssembly.GetTypes()
+            List<Type> handlers = LemonTestReflection.ServerModelAssembly.GetTypes()
                     .Where(t => !t.IsAbstract && typeof (IMHandler).IsAssignableFrom(t))
                     .ToList();
 
@@ -209,7 +209,7 @@ namespace ET.Tests
             // 报文是对象池对象，Dispose/Recycle 之后还能被复用；这里只验证默认实例的基本可用性
             List<string> failures = new();
 
-            foreach (Type type in EtTestReflection.MessageTypes())
+            foreach (Type type in LemonTestReflection.MessageTypes())
             {
                 try
                 {

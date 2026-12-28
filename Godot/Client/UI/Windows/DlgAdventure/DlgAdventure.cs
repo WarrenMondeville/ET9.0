@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgAdventure : Entity, IUILogic
     {
-        public DlgAdventureViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgAdventureViewComponent>();
+        public DlgAdventureViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgAdventureViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -33,8 +34,8 @@ namespace ET.Client
             {
                 return;
             }
-            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesComponent.CurrentScene(this.Root()));
-            NumericComponent numeric = unit?.GetComponent<NumericComponent>();
+            Unit unit = UnitHelper.GetMyUnitFromCurrentScene(CurrentScenesNode.CurrentScene(this.Root()));
+            NumericNode numeric = unit?.GetNode<NumericNode>();
             int unitLevel = numeric?.GetAsInt(NumericType.Level) ?? 0;
             bool isInAdventure = (numeric?.GetAsInt(NumericType.AdventureState) ?? 0) != 0;
             bool canEnter = unitLevel >= config.MinEnterLevel && unitLevel < config.MaxEnterLevel;
@@ -50,7 +51,7 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnStartGameLevelClickHandler(int levelId)
+        public async UniTask OnStartGameLevelClickHandler(int levelId)
         {
             try
             {
@@ -60,8 +61,12 @@ namespace ET.Client
                     Log.Error(errorCode.ToString());
                     return;
                 }
-                this.Root().GetComponent<UIComponent>().HideWindow(WindowID.WindowID_Adventure);
-                CurrentScenesComponent.CurrentScene(this.Root()).GetComponent<AdventureComponent>()?.StartAdventure().NoContext();
+                this.Root().GetNode<UINode>().HideWindow(WindowID.WindowID_Adventure);
+                AdventureNode adventureNode = CurrentScenesNode.CurrentScene(this.Root()).GetNode<AdventureNode>();
+                if (adventureNode != null)
+                {
+                    adventureNode.StartAdventure().Forget();
+                }
             }
             catch (Exception e)
             {

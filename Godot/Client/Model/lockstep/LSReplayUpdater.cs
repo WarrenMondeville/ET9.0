@@ -1,4 +1,4 @@
-namespace ET.Client
+namespace Lemon.Client
 {
     /// <summary>
     /// 录像回放驱动器：按录像里的每帧输入推进 LSWorld。

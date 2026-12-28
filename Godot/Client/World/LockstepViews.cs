@@ -1,9 +1,10 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 using TrueSync;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public enum LSMotionType
     {
@@ -15,17 +16,17 @@ namespace ET.Client
     [Event(SceneType.StateSync)]
     public class AppStartInitFinish_AddLSDebugMatch : AEvent<Scene, EventType.AppStartInitFinish>
     {
-        protected override async ETTask Run(Scene root, EventType.AppStartInitFinish args)
+        protected override async UniTask Run(Scene root, EventType.AppStartInitFinish args)
         {
-            if (root.GetComponent<LSDebugMatchComponent>() == null)
+            if (root.GetNode<LSDebugMatchNode>() == null)
             {
-                root.AddComponent<LSDebugMatchComponent>();
+                root.AddNode<LSDebugMatchNode>();
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
-    public partial class LSDebugMatchComponent : Entity, IAwake, IUpdate, IDestroy
+    public partial class LSDebugMatchNode : Entity, IAwake, IUpdate, IDestroy
     {
         private bool matching;
         private bool mWasPressed;
@@ -50,22 +51,22 @@ namespace ET.Client
             }
 
             Scene root = this.GetParent<Scene>();
-            if (root.GetComponent<Room>() != null)
+            if (root.GetNode<Room>() != null)
             {
                 return;
             }
-            PlayerComponent playerComponent = root.GetComponent<PlayerComponent>();
-            if (root.GetComponent<ClientSenderComponent>() == null || playerComponent == null || playerComponent.MyId == 0)
+            PlayerNode playerNode = root.GetNode<PlayerNode>();
+            if (root.GetNode<ClientSenderNode>() == null || playerNode == null || playerNode.MyId == 0)
             {
                 Log.Warning("[LSDebug] 还没有登录，先登录再按 M");
                 return;
             }
 
             this.matching = true;
-            this.MatchAsync(root).NoContext();
+            this.MatchAsync(root).Forget();
         }
 
-        private async ETTask MatchAsync(Scene root)
+        private async UniTask MatchAsync(Scene root)
         {
             try
             {
@@ -81,7 +82,7 @@ namespace ET.Client
     [Event(SceneType.StateSync)]
     public class LSSceneChangeStart_LoadScene : AEvent<Scene, LSSceneChangeStart>
     {
-        protected override async ETTask Run(Scene root, LSSceneChangeStart args)
+        protected override async UniTask Run(Scene root, LSSceneChangeStart args)
         {
             try
             {
@@ -90,7 +91,7 @@ namespace ET.Client
                 {
                     return;
                 }
-                await GodotSceneService.ChangeSceneAsync(root.GetComponent<ResourcesLoaderComponent>(), room.Name);
+                await GodotSceneService.ChangeSceneAsync(root.GetNode<ResourcesLoaderNode>(), room.Name);
             }
             catch (Exception e)
             {
@@ -100,20 +101,20 @@ namespace ET.Client
     }
 
     [Event(SceneType.StateSync)]
-    public class LSSceneInitFinish_AddComponents : AEvent<Scene, LSSceneInitFinish>
+    public class LSSceneInitFinish_AddNodes : AEvent<Scene, LSSceneInitFinish>
     {
-        protected override async ETTask Run(Scene root, LSSceneInitFinish args)
+        protected override async UniTask Run(Scene root, LSSceneInitFinish args)
         {
-            Room room = root.GetComponent<Room>();
+            Room room = root.GetNode<Room>();
             if (room == null)
             {
                 return;
             }
-            await room.AddComponent<LSUnitViewComponent>().InitAsync();
-            room.AddComponent<LSCameraComponent>();
+            await room.AddNode<LSUnitViewNode>().InitAsync();
+            room.AddNode<LSCameraNode>();
             if (!room.IsReplay)
             {
-                room.AddComponent<LSOperaComponent>();
+                room.AddNode<LSOperaNode>();
             }
         }
     }
@@ -144,7 +145,7 @@ namespace ET.Client
         }
     }
 
-    public partial class LSUnitViewComponent : Entity, IAwake, IDestroy
+    public partial class LSUnitViewNode : Entity, IAwake, IDestroy
     {
         public EntityRef<LSUnitView> myUnitView;
 
@@ -156,14 +157,14 @@ namespace ET.Client
         {
         }
 
-        public async ETTask InitAsync()
+        public async UniTask InitAsync()
         {
             Room room = this.GetParent<Room>();
             EntityRef<Room> roomRef = room;
-            LSUnitComponent lsUnitComponent = room.LSWorld.GetComponent<LSUnitComponent>();
+            LSUnitNode lsUnitNode = room.LSWorld.GetNode<LSUnitNode>();
             Scene root = this.Root();
-            ResourcesLoaderComponent loader = root.GetComponent<ResourcesLoaderComponent>();
-            GlobalComponent global = root.GetComponent<GlobalComponent>();
+            ResourcesLoaderNode loader = root.GetNode<ResourcesLoaderNode>();
+            GlobalNode global = root.GetNode<GlobalNode>();
 
             PackedScene prefab = null;
             const string unitScenePath = "res://Assets/Unit/Unit.tscn";
@@ -174,7 +175,7 @@ namespace ET.Client
 
             foreach (long playerId in room.PlayerIds)
             {
-                LSUnit lsUnit = lsUnitComponent.GetChild<LSUnit>(playerId);
+                LSUnit lsUnit = lsUnitNode.GetChild<LSUnit>(playerId);
                 if (lsUnit == null)
                 {
                     continue;
@@ -201,7 +202,7 @@ namespace ET.Client
                 unitNode.Quaternion = GodotLockstepMath.ToGodot(lsUnit.Rotation);
 
                 LSUnitView view = this.AddChildWithId<LSUnitView, Node3D>(lsUnit.Id, unitNode);
-                view.AddComponent<LSAnimatorComponent>();
+                view.AddNode<LSAnimatorNode>();
             }
         }
     }
@@ -273,17 +274,17 @@ namespace ET.Client
                 return unit;
             }
             LSWorld lsWorld = (this.IScene as Room)?.LSWorld;
-            LSUnitComponent lsUnitComponent = lsWorld?.GetComponent<LSUnitComponent>();
-            if (lsUnitComponent == null)
+            LSUnitNode lsUnitNode = lsWorld?.GetNode<LSUnitNode>();
+            if (lsUnitNode == null)
             {
                 return null;
             }
-            this.Unit = lsUnitComponent.GetChild<LSUnit>(this.Id);
+            this.Unit = lsUnitNode.GetChild<LSUnit>(this.Id);
             return this.Unit;
         }
     }
 
-    public partial class LSCameraComponent : Entity, IAwake, ILateUpdate
+    public partial class LSCameraNode : Entity, IAwake, ILateUpdate
     {
         private Camera3D camera;
         public Node3D Transform => this.camera;
@@ -293,7 +294,7 @@ namespace ET.Client
 
         public void Awake()
         {
-            GlobalComponent global = GlobalComponent.Instance;
+            GlobalNode global = GlobalNode.Instance;
             this.camera = global?.SceneRoot?.GetViewport()?.GetCamera3D();
             if (this.camera != null)
             {
@@ -324,8 +325,8 @@ namespace ET.Client
             {
                 long id = room.IsReplay && room.PlayerIds.Count > 0
                         ? room.PlayerIds[this.index % room.PlayerIds.Count]
-                        : room.Root().GetComponent<PlayerComponent>().MyId;
-                LSUnitView view = room.GetComponent<LSUnitViewComponent>()?.GetChild<LSUnitView>(id);
+                        : room.Root().GetNode<PlayerNode>().MyId;
+                LSUnitView view = room.GetNode<LSUnitViewNode>()?.GetChild<LSUnitView>(id);
                 this.unitView = view;
                 lsUnit = view;
             }
@@ -339,7 +340,7 @@ namespace ET.Client
         }
     }
 
-    public partial class LSOperaComponent : Entity, IAwake, IUpdate
+    public partial class LSOperaNode : Entity, IAwake, IUpdate
     {
         public void Awake()
         {
@@ -350,7 +351,7 @@ namespace ET.Client
             Vector2 v = new Vector2(
                 (Input.IsKeyPressed(Key.D) ? 1f : 0f) - (Input.IsKeyPressed(Key.A) ? 1f : 0f),
                 (Input.IsKeyPressed(Key.W) ? 1f : 0f) - (Input.IsKeyPressed(Key.S) ? 1f : 0f));
-            LSClientUpdater lsClientUpdater = this.GetParent<Room>().GetComponent<LSClientUpdater>();
+            LSClientUpdater lsClientUpdater = this.GetParent<Room>().GetNode<LSClientUpdater>();
             if (lsClientUpdater == null)
             {
                 return;
@@ -368,7 +369,7 @@ namespace ET.Client
     }
 
     /// <summary>Godot 版帧同步动画驱动：当前用占位 Capsule 表现，接口与 Unity 版保持兼容。</summary>
-    public partial class LSAnimatorComponent : Entity, IAwake, IDestroy
+    public partial class LSAnimatorNode : Entity, IAwake, IDestroy
     {
         public LSMotionType MotionType;
         public float MontionSpeed;

@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     /// <summary>
     /// 收到客户端的一帧输入：先按需下发时间调整，再写入房间的帧缓冲。
@@ -8,11 +9,11 @@ namespace ET.Server
     [MessageHandler(SceneType.LSRoomRoot)]
     public class FrameMessageHandler: MessageHandler<Scene, FrameMessage>
     {
-        protected override async ETTask Run(Scene root, FrameMessage message)
+        protected override async UniTask Run(Scene root, FrameMessage message)
         {
             using FrameMessage _ = message; // 让消息回到池
 
-            Room room = root.GetComponent<Room>();
+            Room room = root.GetNode<Room>();
             FrameBuffer frameBuffer = room.FrameBuffer;
             if (message.Frame % (1000 / LSConstValue.UpdateInterval) == 0)
             {
@@ -21,7 +22,7 @@ namespace ET.Server
 
                 Room2C_AdjustUpdateTime room2CAdjustUpdateTime = Room2C_AdjustUpdateTime.Create();
                 room2CAdjustUpdateTime.DiffTime = diffTime;
-                room.Root().GetComponent<MessageLocationSenderComponent>().Get(LocationType.GateSession).Send(message.PlayerId, room2CAdjustUpdateTime);
+                room.Root().GetNode<MessageLocationSenderNode>().Get(LocationType.GateSession).Send(message.PlayerId, room2CAdjustUpdateTime);
             }
 
             if (message.Frame < room.AuthorityFrame) // 小于AuthorityFrame，丢弃
@@ -45,7 +46,7 @@ namespace ET.Server
 
             oneFrameInputs.Inputs[message.PlayerId] = message.Input;
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

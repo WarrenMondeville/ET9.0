@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel;
 
-namespace ET
+namespace Lemon
 {
     public abstract class ProtoObject: Object, ISupportInitialize
     {

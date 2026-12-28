@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
-    /// 数值系统（NumericComponent + 数值变化事件 + NumericWatcherComponent）。
+    /// 数值系统（NumericNode + 数值变化事件 + NumericWatcherNode）。
     ///
     /// 数值是 5 段公式：final = ((base + add) * (100 + pct%) / 100 + finalAdd) * (100 + finalPct%) / 100，
     /// 其中 pct/finalPct 以万分比存储（10000 = 100%）。算错一个括号，战斗数值就整片偏。
@@ -20,31 +21,31 @@ namespace ET.Tests
         {
             public static readonly List<NumbericChange> Events = new();
 
-            protected override ETTask Run(Scene scene, NumbericChange args)
+            protected override UniTask Run(Scene scene, NumbericChange args)
             {
                 Events.Add(args);
-                return ETTask.CompletedTask;
+                return UniTask.CompletedTask;
             }
         }
 
         public NumericTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
             NumbericChangeRecorder.Events.Clear();
         }
 
-        private static NumericComponent CreateNumeric(out Unit unit)
+        private static NumericNode CreateNumeric(out Unit unit)
         {
-            Scene scene = EtTestHost.CreateScene();
-            unit = EtTestHost.CreateUnit(scene, 1013);
-            return unit.AddComponent<NumericComponent>();
+            Scene scene = LemonTestHost.CreateScene();
+            unit = LemonTestHost.CreateUnit(scene, 1013);
+            return unit.AddNode<NumericNode>();
         }
 
         [Fact]
         public void Insert_ComputesFivePartFormula()
         {
-            NumericComponent numeric = CreateNumeric(out _);
+            NumericNode numeric = CreateNumeric(out _);
 
             // 100 base + 20 add = 120
             numeric.Set(NumericType.MaxHpBase, 100);
@@ -67,7 +68,7 @@ namespace ET.Tests
         [Fact]
         public void Pct_IsStoredAsTenThousandths()
         {
-            NumericComponent numeric = CreateNumeric(out _);
+            NumericNode numeric = CreateNumeric(out _);
 
             numeric.Set(NumericType.SpeedBase, 1000);
             numeric.Set(NumericType.Speed, 1.5f);
@@ -79,7 +80,7 @@ namespace ET.Tests
         [Fact]
         public void SettingSameValue_DoesNotRaiseEvent()
         {
-            NumericComponent numeric = CreateNumeric(out _);
+            NumericNode numeric = CreateNumeric(out _);
 
             numeric.Set(NumericType.MaxHpBase, 100);
             int countAfterFirst = NumbericChangeRecorder.Events.Count;
@@ -92,7 +93,7 @@ namespace ET.Tests
         [Fact]
         public void SetNoEvent_DoesNotRaiseEvent()
         {
-            NumericComponent numeric = CreateNumeric(out _);
+            NumericNode numeric = CreateNumeric(out _);
 
             numeric.SetNoEvent(NumericType.MaxHpBase, 500);
 
@@ -103,7 +104,7 @@ namespace ET.Tests
         [Fact]
         public void Insert_RaisesEventWithOldAndNewValue()
         {
-            NumericComponent numeric = CreateNumeric(out Unit unit);
+            NumericNode numeric = CreateNumeric(out Unit unit);
 
             numeric.Set(NumericType.HpBase, 10);
             numeric.Set(NumericType.HpBase, 25);
@@ -119,7 +120,7 @@ namespace ET.Tests
         [Fact]
         public void UnknownNumericType_DefaultsToZero()
         {
-            NumericComponent numeric = CreateNumeric(out _);
+            NumericNode numeric = CreateNumeric(out _);
 
             Assert.Equal(0, numeric.GetAsLong(99999));
             Assert.Equal(0, numeric.GetAsInt(99999));
@@ -127,14 +128,14 @@ namespace ET.Tests
         }
 
         [Fact]
-        public void NumericWatcherComponent_IsRegisteredAndToleratesUnknownType()
+        public void NumericWatcherNode_IsRegisteredAndToleratesUnknownType()
         {
-            Assert.NotNull(NumericWatcherComponent.Instance);
+            Assert.NotNull(NumericWatcherNode.Instance);
 
-            NumericComponent numeric = CreateNumeric(out Unit unit);
+            NumericNode numeric = CreateNumeric(out Unit unit);
 
             // 没有匹配的 watcher 时必须静默返回，不能抛
-            NumericWatcherComponent.Instance.Run(unit, new NumbericChange { Unit = unit, NumericType = 424242, New = 1 });
+            NumericWatcherNode.Instance.Run(unit, new NumbericChange { Unit = unit, NumericType = 424242, New = 1 });
             Assert.Equal(0, numeric.GetAsLong(424242));
         }
     }

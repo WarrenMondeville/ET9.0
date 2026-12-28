@@ -5,7 +5,7 @@ using MemoryPack;
 using MongoDB.Bson.Serialization.Attributes;
 using MongoDB.Bson.Serialization.Options;
 
-namespace ET
+namespace Lemon
 {
     [Flags]
     public enum EntityStatus: byte
@@ -13,7 +13,7 @@ namespace ET
         None = 0,
         IsFromPool = 1,
         IsRegister = 1 << 1,
-        IsComponent = 1 << 2,
+        IsNode = 1 << 2,
         IsNew = 1 << 3,
         IsSerilizeWithParent = 1 << 4,
     }
@@ -32,7 +32,7 @@ namespace ET
             return this.GetType().TypeHandle.Value.ToInt64();
         }
         
-        public virtual long GetComponentLongHashCode(Type type)
+        public virtual long GetNodeLongHashCode(Type type)
         {
             return type.TypeHandle.Value.ToInt64();
         }
@@ -109,18 +109,18 @@ namespace ET
         }
 
         [BsonIgnore]
-        protected bool IsComponent
+        protected bool IsNode
         {
-            get => (this.status & EntityStatus.IsComponent) == EntityStatus.IsComponent;
+            get => (this.status & EntityStatus.IsNode) == EntityStatus.IsNode;
             set
             {
                 if (value)
                 {
-                    this.status |= EntityStatus.IsComponent;
+                    this.status |= EntityStatus.IsNode;
                 }
                 else
                 {
-                    this.status &= ~EntityStatus.IsComponent;
+                    this.status &= ~EntityStatus.IsNode;
                 }
             }
         }
@@ -203,7 +203,7 @@ namespace ET
                 }
 
                 this.parent = value;
-                this.IsComponent = false;
+                this.IsNode = false;
                 this.parent.AddToChildren(this);
 
                 if (this is IScene scene)
@@ -219,9 +219,9 @@ namespace ET
             }
         }
 
-        // 该方法只能在AddComponent中调用，其他人不允许调用
+        // 该方法只能在AddNode中调用，其他人不允许调用
         [BsonIgnore]
-        private Entity ComponentParent
+        private Entity NodeParent
         {
             set
             {
@@ -250,12 +250,12 @@ namespace ET
                         return;
                     }
 
-                    this.parent.RemoveComponentNoDispose(this);
+                    this.parent.RemoveNodeNoDispose(this);
                 }
 
                 this.parent = value;
-                this.IsComponent = true;
-                this.parent.AddToComponents(this);
+                this.IsNode = true;
+                this.parent.AddToNodes(this);
                 
                 if (this is IScene scene)
                 {
@@ -319,13 +319,13 @@ namespace ET
                 this.IsRegister = true;
 
                 // 反序列化出来的需要设置父子关系
-                if (this.components != null)
+                if (this.nodes != null)
                 {
-                    foreach ((long _, Entity component) in this.components)
+                    foreach ((long _, Entity node) in this.nodes)
                     {
-                        component.IsComponent = true;
-                        component.parent = this;
-                        component.IScene = this.iScene;
+                        node.IsNode = true;
+                        node.parent = this;
+                        node.IScene = this.iScene;
                     }
                 }
 
@@ -333,7 +333,7 @@ namespace ET
                 {
                     foreach ((long _, Entity child) in this.children)
                     {
-                        child.IsComponent = false;
+                        child.IsNode = false;
                         child.parent = this;
                         child.IScene = this.iScene;
                     }
@@ -391,25 +391,25 @@ namespace ET
         [MemoryPackInclude]
         [BsonElement]
         [BsonIgnoreIfNull]
-        protected ComponentsCollection components;
+        protected NodesCollection nodes;
 
         [MemoryPackIgnore]
         [BsonIgnore]
-        public ComponentsCollection Components
+        public NodesCollection Nodes
         {
             get
             {
-                return this.components ??= ObjectPool.Fetch<ComponentsCollection>();
+                return this.nodes ??= ObjectPool.Fetch<NodesCollection>();
             }
         }
 
-        public int ComponentsCount()
+        public int NodesCount()
         {
-            if (this.components == null)
+            if (this.nodes == null)
             {
                 return 0;
             }
-            return this.components.Count;
+            return this.nodes.Count;
         }
         
         public int ChildrenCount()
@@ -443,16 +443,16 @@ namespace ET
                 this.children = null;
             }
 
-            // 清理Component
-            if (this.components != null)
+            // 清理Node
+            if (this.nodes != null)
             {
-                foreach (var kv in this.components)
+                foreach (var kv in this.nodes)
                 {
                     kv.Value.Dispose();
                 }
 
-                this.components.Dispose();
-                this.components = null;
+                this.nodes.Dispose();
+                this.nodes = null;
             }
 
             // 触发Destroy事件
@@ -465,9 +465,9 @@ namespace ET
 
             if (this.parent != null && !this.parent.IsDisposed)
             {
-                if (this.IsComponent)
+                if (this.IsNode)
                 {
-                    this.parent.RemoveComponentNoDispose(this);
+                    this.parent.RemoveNodeNoDispose(this);
                 }
                 else
                 {
@@ -487,27 +487,27 @@ namespace ET
             ObjectPool.Recycle(this);
         }
 
-        private void AddToComponents(Entity component)
+        private void AddToNodes(Entity node)
         {
-            this.Components.Add(component.GetLongHashCode(), component);
+            this.Nodes.Add(node.GetLongHashCode(), node);
         }
 
-        private void RemoveComponentNoDispose(Entity component)
+        private void RemoveNodeNoDispose(Entity node)
         {
-            if (this.components == null)
+            if (this.nodes == null)
             {
                 return;
             }
 
-            if (!this.components.Remove(component.GetLongHashCode()))
+            if (!this.nodes.Remove(node.GetLongHashCode()))
             {
                 return;
             }
 
-            if (this.components.Count == 0)
+            if (this.nodes.Count == 0)
             {
-                this.components.Dispose();
-                this.components = null;
+                this.nodes.Dispose();
+                this.nodes = null;
             }
         }
 
@@ -543,272 +543,272 @@ namespace ET
             child.Dispose();
         }
 
-        public void RemoveComponent<K>() where K : Entity
+        public void RemoveNode<K>() where K : Entity
         {
             if (this.IsDisposed)
             {
                 return;
             }
 
-            if (this.components == null)
+            if (this.nodes == null)
             {
                 return;
             }
 
             Type type = typeof (K);
 
-            if (this.components.Remove(this.GetComponentLongHashCode(type), out Entity c))
+            if (this.nodes.Remove(this.GetNodeLongHashCode(type), out Entity c))
             {
                 c.Dispose();
             }
         }
 
-        public void RemoveComponent(Type type)
+        public void RemoveNode(Type type)
         {
             if (this.IsDisposed)
             {
                 return;
             }
             
-            if (this.components == null)
+            if (this.nodes == null)
             {
                 return;
             }
 
-            if (this.components.Remove(this.GetComponentLongHashCode(type), out Entity c))
+            if (this.nodes.Remove(this.GetNodeLongHashCode(type), out Entity c))
             {
                 c.Dispose();
             }
         }
 
-        public K GetComponent<K>() where K : Entity
+        public K GetNode<K>() where K : Entity
         {
-            if (this.components == null)
+            if (this.nodes == null)
             {
                 return null;
             }
 
-            // 如果有IGetComponent接口，则触发GetComponentSystem
-            if (this is IGetComponentSys iGetComponentSys)
+            // 如果有IGetNode接口，则触发GetNodeSystem
+            if (this is IGetNodeSys iGetNodeSys)
             {
-                iGetComponentSys.GetComponentSys(typeof(K));
+                iGetNodeSys.GetNodeSys(typeof(K));
             }
             
-            Entity component;
-            if (!this.components.TryGetValue(this.GetComponentLongHashCode(typeof (K)), out component))
+            Entity node;
+            if (!this.nodes.TryGetValue(this.GetNodeLongHashCode(typeof (K)), out node))
             {
                 return default;
             }
 
-            return (K) component;
+            return (K) node;
         }
 
-        public Entity GetComponent(Type type)
+        public Entity GetNode(Type type)
         {
-            if (this.components == null)
+            if (this.nodes == null)
             {
                 return null;
             }
 
-            // 如果有IGetComponent接口，则触发GetComponentSystem
-            // 这个要在tryget之前调用，因为有可能components没有，但是执行GetComponentSystem后又有了
-            if (this is IGetComponentSys iGetComponentSys)
+            // 如果有IGetNode接口，则触发GetNodeSystem
+            // 这个要在tryget之前调用，因为有可能nodes没有，但是执行GetNodeSystem后又有了
+            if (this is IGetNodeSys iGetNodeSys)
             {
-                iGetComponentSys.GetComponentSys(type);
+                iGetNodeSys.GetNodeSys(type);
             }
             
-            Entity component;
-            if (!this.components.TryGetValue(this.GetComponentLongHashCode(type), out component))
+            Entity node;
+            if (!this.nodes.TryGetValue(this.GetNodeLongHashCode(type), out node))
             {
                 return null;
             }
 
-            return component;
+            return node;
         }
 
         private static Entity Create(Type type, bool isFromPool)
         {
-            Entity component = (Entity) ObjectPool.Fetch(type, isFromPool);
+            Entity node = (Entity) ObjectPool.Fetch(type, isFromPool);
 
-            component.IsFromPool = isFromPool;
-            component.IsNew = true;
-            component.Id = 0;
-            return component;
+            node.IsFromPool = isFromPool;
+            node.IsNew = true;
+            node.Id = 0;
+            return node;
         }
 
-        public Entity AddComponent(Entity component)
+        public Entity AddNode(Entity node)
         {
-            Type type = component.GetType();
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            Type type = node.GetType();
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            component.ComponentParent = this;
+            node.NodeParent = this;
 
-            return component;
+            return node;
         }
 
-        public Entity AddComponent(Type type, bool isFromPool = false)
+        public Entity AddNode(Type type, bool isFromPool = false)
         {
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = this.Id;
-            component.ComponentParent = this;
-            if (component is IAwake awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = this.Id;
+            node.NodeParent = this;
+            if (node is IAwake awake)
             {
                 awake.Awake();
             }
 
-            return component;
+            return node;
         }
 
-        public K AddComponentWithId<K>(long id, bool isFromPool = false) where K : Entity, new()
+        public K AddNodeWithId<K>(long id, bool isFromPool = false) where K : Entity, new()
         {
             Type type = typeof (K);
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = id;
-            component.ComponentParent = this;
-            if (component is IAwake awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = id;
+            node.NodeParent = this;
+            if (node is IAwake awake)
             {
                 awake.Awake();
             }
 
-            return component as K;
+            return node as K;
         }
 
-        public K AddComponentWithId<K, P1>(long id, P1 p1, bool isFromPool = false) where K : Entity, IAwake<P1>, new()
+        public K AddNodeWithId<K, P1>(long id, P1 p1, bool isFromPool = false) where K : Entity, IAwake<P1>, new()
         {
             Type type = typeof (K);
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = id;
-            component.ComponentParent = this;
-            if (component is IAwake<P1> awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = id;
+            node.NodeParent = this;
+            if (node is IAwake<P1> awake)
             {
                 awake.Awake(p1);
             }
 
-            return component as K;
+            return node as K;
         }
 
-        public K AddComponentWithId<K, P1, P2>(long id, P1 p1, P2 p2, bool isFromPool = false) where K : Entity, IAwake<P1, P2>, new()
+        public K AddNodeWithId<K, P1, P2>(long id, P1 p1, P2 p2, bool isFromPool = false) where K : Entity, IAwake<P1, P2>, new()
         {
             Type type = typeof (K);
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = id;
-            component.ComponentParent = this;
-            if (component is IAwake<P1, P2> awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = id;
+            node.NodeParent = this;
+            if (node is IAwake<P1, P2> awake)
             {
                 awake.Awake(p1, p2);
             }
 
-            return component as K;
+            return node as K;
         }
 
-        public K AddComponentWithId<K, P1, P2, P3>(long id, P1 p1, P2 p2, P3 p3, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3>, new()
+        public K AddNodeWithId<K, P1, P2, P3>(long id, P1 p1, P2 p2, P3 p3, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3>, new()
         {
             Type type = typeof (K);
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = id;
-            component.ComponentParent = this;
-            if (component is IAwake<P1, P2, P3> awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = id;
+            node.NodeParent = this;
+            if (node is IAwake<P1, P2, P3> awake)
             {
                 awake.Awake(p1, p2, p3);
             }
 
-            return component as K;
+            return node as K;
         }
 
-        public K AddComponentWithId<K, P1, P2, P3, P4>(long id, P1 p1, P2 p2, P3 p3, P4 p4, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4>, new()
+        public K AddNodeWithId<K, P1, P2, P3, P4>(long id, P1 p1, P2 p2, P3 p3, P4 p4, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4>, new()
         {
             Type type = typeof (K);
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = id;
-            component.ComponentParent = this;
-            if (component is IAwake<P1, P2, P3, P4> awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = id;
+            node.NodeParent = this;
+            if (node is IAwake<P1, P2, P3, P4> awake)
             {
                 awake.Awake(p1, p2, p3, p4);
             }
 
-            return component as K;
+            return node as K;
         }
 
-        public K AddComponentWithId<K, P1, P2, P3, P4, P5>(long id, P1 p1, P2 p2, P3 p3, P4 p4, P5 p5, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4, P5>, new()
+        public K AddNodeWithId<K, P1, P2, P3, P4, P5>(long id, P1 p1, P2 p2, P3 p3, P4 p4, P5 p5, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4, P5>, new()
         {
             Type type = typeof (K);
-            if (this.components != null && this.components.ContainsKey(this.GetComponentLongHashCode(type)))
+            if (this.nodes != null && this.nodes.ContainsKey(this.GetNodeLongHashCode(type)))
             {
-                throw new Exception($"entity already has component: {type.FullName}");
+                throw new Exception($"entity already has node: {type.FullName}");
             }
 
-            Entity component = Create(type, isFromPool);
-            component.Id = id;
-            component.ComponentParent = this;
-            if (component is IAwake<P1, P2, P3, P4, P5> awake)
+            Entity node = Create(type, isFromPool);
+            node.Id = id;
+            node.NodeParent = this;
+            if (node is IAwake<P1, P2, P3, P4, P5> awake)
             {
                 awake.Awake(p1, p2, p3, p4, p5);
             }
 
-            return component as K;
+            return node as K;
         }
 
-        public K AddComponent<K>(bool isFromPool = false) where K : Entity, new()
+        public K AddNode<K>(bool isFromPool = false) where K : Entity, new()
         {
-            return this.AddComponentWithId<K>(this.Id, isFromPool);
+            return this.AddNodeWithId<K>(this.Id, isFromPool);
         }
 
-        public K AddComponent<K, P1>(P1 p1, bool isFromPool = false) where K : Entity, IAwake<P1>, new()
+        public K AddNode<K, P1>(P1 p1, bool isFromPool = false) where K : Entity, IAwake<P1>, new()
         {
-            return this.AddComponentWithId<K, P1>(this.Id, p1, isFromPool);
+            return this.AddNodeWithId<K, P1>(this.Id, p1, isFromPool);
         }
 
-        public K AddComponent<K, P1, P2>(P1 p1, P2 p2, bool isFromPool = false) where K : Entity, IAwake<P1, P2>, new()
+        public K AddNode<K, P1, P2>(P1 p1, P2 p2, bool isFromPool = false) where K : Entity, IAwake<P1, P2>, new()
         {
-            return this.AddComponentWithId<K, P1, P2>(this.Id, p1, p2, isFromPool);
+            return this.AddNodeWithId<K, P1, P2>(this.Id, p1, p2, isFromPool);
         }
 
-        public K AddComponent<K, P1, P2, P3>(P1 p1, P2 p2, P3 p3, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3>, new()
+        public K AddNode<K, P1, P2, P3>(P1 p1, P2 p2, P3 p3, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3>, new()
         {
-            return this.AddComponentWithId<K, P1, P2, P3>(this.Id, p1, p2, p3, isFromPool);
+            return this.AddNodeWithId<K, P1, P2, P3>(this.Id, p1, p2, p3, isFromPool);
         }
 
-        public K AddComponent<K, P1, P2, P3, P4>(P1 p1, P2 p2, P3 p3, P4 p4, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4>, new()
+        public K AddNode<K, P1, P2, P3, P4>(P1 p1, P2 p2, P3 p3, P4 p4, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4>, new()
         {
-            return this.AddComponentWithId<K, P1, P2, P3, P4>(this.Id, p1, p2, p3, p4, isFromPool);
+            return this.AddNodeWithId<K, P1, P2, P3, P4>(this.Id, p1, p2, p3, p4, isFromPool);
         }
 
-        public K AddComponent<K, P1, P2, P3, P4, P5>(P1 p1, P2 p2, P3 p3, P4 p4, P5 p5, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4, P5>, new()
+        public K AddNode<K, P1, P2, P3, P4, P5>(P1 p1, P2 p2, P3 p3, P4 p4, P5 p5, bool isFromPool = false) where K : Entity, IAwake<P1, P2, P3, P4, P5>, new()
         {
-            return this.AddComponentWithId<K, P1, P2, P3, P4, P5>(this.Id, p1, p2, p3, p4, p5, isFromPool);
+            return this.AddNodeWithId<K, P1, P2, P3, P4, P5>(this.Id, p1, p2, p3, p4, p5, isFromPool);
         }
 
         public Entity AddChild(Entity entity)
@@ -820,168 +820,168 @@ namespace ET
         public T AddChild<T>(bool isFromPool = false) where T : Entity
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = IdGenerater.Instance.GenerateId();
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = IdGenerater.Instance.GenerateId();
+            node.Parent = this;
 
-            if (component is IAwake awake)
+            if (node is IAwake awake)
             {
                 awake.Awake();
             }
-            return component;
+            return node;
         }
 
         public T AddChild<T, A>(A a, bool isFromPool = false) where T : Entity, IAwake<A>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = IdGenerater.Instance.GenerateId();
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = IdGenerater.Instance.GenerateId();
+            node.Parent = this;
 
-            if (component is IAwake<A> awake)
+            if (node is IAwake<A> awake)
             {
                 awake.Awake(a);
             }
-            return component;
+            return node;
         }
 
         public T AddChild<T, A, B>(A a, B b, bool isFromPool = false) where T : Entity, IAwake<A, B>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = IdGenerater.Instance.GenerateId();
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = IdGenerater.Instance.GenerateId();
+            node.Parent = this;
 
-            if (component is IAwake<A, B> awake)
+            if (node is IAwake<A, B> awake)
             {
                 awake.Awake(a, b);
             }
-            return component;
+            return node;
         }
 
         public T AddChild<T, A, B, C>(A a, B b, C c, bool isFromPool = false) where T : Entity, IAwake<A, B, C>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = IdGenerater.Instance.GenerateId();
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = IdGenerater.Instance.GenerateId();
+            node.Parent = this;
 
-            if (component is IAwake<A, B, C> awake)
+            if (node is IAwake<A, B, C> awake)
             {
                 awake.Awake(a, b, c);
             }
-            return component;
+            return node;
         }
 
         public T AddChild<T, A, B, C, D>(A a, B b, C c, D d, bool isFromPool = false) where T : Entity, IAwake<A, B, C, D>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = IdGenerater.Instance.GenerateId();
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = IdGenerater.Instance.GenerateId();
+            node.Parent = this;
 
-            if (component is IAwake<A, B, C, D> awake)
+            if (node is IAwake<A, B, C, D> awake)
             {
                 awake.Awake(a, b, c, d);
             }
-            return component;
+            return node;
         }
 
         public T AddChild<T, A, B, C, D, E>(A a, B b, C c, D d, E e, bool isFromPool = false) where T : Entity, IAwake<A, B, C, D, E>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = IdGenerater.Instance.GenerateId();
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = IdGenerater.Instance.GenerateId();
+            node.Parent = this;
 
-            if (component is IAwake<A, B, C, D, E> awake)
+            if (node is IAwake<A, B, C, D, E> awake)
             {
                 awake.Awake(a, b, c, d, e);
             }
-            return component;
+            return node;
         }
 
         public T AddChildWithId<T>(long id, bool isFromPool = false) where T : Entity
         {
             Type type = typeof (T);
-            T component = Entity.Create(type, isFromPool) as T;
-            component.Id = id;
-            component.Parent = this;
-            if (component is IAwake awake)
+            T node = Entity.Create(type, isFromPool) as T;
+            node.Id = id;
+            node.Parent = this;
+            if (node is IAwake awake)
             {
                 awake.Awake();
             }
-            return component;
+            return node;
         }
 
         public T AddChildWithId<T, A>(long id, A a, bool isFromPool = false) where T : Entity, IAwake<A>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = id;
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = id;
+            node.Parent = this;
 
-            if (component is IAwake<A> awake)
+            if (node is IAwake<A> awake)
             {
                 awake.Awake(a);
             }
-            return component;
+            return node;
         }
 
         public T AddChildWithId<T, A, B>(long id, A a, B b, bool isFromPool = false) where T : Entity, IAwake<A, B>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = id;
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = id;
+            node.Parent = this;
 
-            if (component is IAwake<A, B> awake)
+            if (node is IAwake<A, B> awake)
             {
                 awake.Awake(a, b);
             }
-            return component;
+            return node;
         }
 
         public T AddChildWithId<T, A, B, C>(long id, A a, B b, C c, bool isFromPool = false) where T : Entity, IAwake<A, B, C>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = id;
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = id;
+            node.Parent = this;
 
-            if (component is IAwake<A, B, C> awake)
+            if (node is IAwake<A, B, C> awake)
             {
                 awake.Awake(a, b, c);
             }
-            return component;
+            return node;
         }
 
         public T AddChildWithId<T, A, B, C, D>(long id, A a, B b, C c, D d, bool isFromPool = false) where T : Entity, IAwake<A, B, C, D>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = id;
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = id;
+            node.Parent = this;
 
-            if (component is IAwake<A, B, C, D> awake)
+            if (node is IAwake<A, B, C, D> awake)
             {
                 awake.Awake(a, b, c, d);
             }
-            return component;
+            return node;
         }
 
         public T AddChildWithId<T, A, B, C, D, E>(long id, A a, B b, C c, D d, E e, bool isFromPool = false) where T : Entity, IAwake<A, B, C, D, E>
         {
             Type type = typeof (T);
-            T component = (T) Entity.Create(type, isFromPool);
-            component.Id = id;
-            component.Parent = this;
+            T node = (T) Entity.Create(type, isFromPool);
+            node.Id = id;
+            node.Parent = this;
 
-            if (component is IAwake<A, B, C, D, E> awake)
+            if (node is IAwake<A, B, C, D, E> awake)
             {
                 awake.Awake(a, b, c, d, e);
             }
-            return component;
+            return node;
         }
 
         public override void BeginInit()
@@ -1002,9 +1002,9 @@ namespace ET
                 iSerialize.Serialize();
             }
             
-            if (this.components != null && this.components.Count != 0)
+            if (this.nodes != null && this.nodes.Count != 0)
             {
-                foreach ((long _, Entity entity) in this.components)
+                foreach ((long _, Entity entity) in this.nodes)
                 {
                     entity.BeginInit();
                 }

@@ -3,7 +3,7 @@
 using System.Collections.Generic;
 using System.IO;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static partial class MapMessageHelper
     {
@@ -26,7 +26,7 @@ namespace ET.Server
             (message as MessageObject).IsFromPool = false;
             Dictionary<long, EntityRef<AOIEntity>> dict = unit.GetBeSeePlayers();
             // 网络底层做了优化，同一个消息不会多次序列化
-            MessageLocationSenderOneType oneTypeMessageLocationType = unit.Root().GetComponent<MessageLocationSenderComponent>().Get(LocationType.GateSession);
+            MessageLocationSenderOneType oneTypeMessageLocationType = unit.Root().GetNode<MessageLocationSenderNode>().Get(LocationType.GateSession);
             foreach (AOIEntity u in dict.Values)
             {
                 oneTypeMessageLocationType.Send(u.Unit.Id, message);
@@ -35,7 +35,7 @@ namespace ET.Server
         
         public static void SendToClient(Unit unit, IMessage message)
         {
-            unit.Root().GetComponent<MessageLocationSenderComponent>().Get(LocationType.GateSession).Send(unit.Id, message);
+            unit.Root().GetNode<MessageLocationSenderNode>().Get(LocationType.GateSession).Send(unit.Id, message);
         }
         
         /// <summary>
@@ -43,7 +43,7 @@ namespace ET.Server
         /// </summary>
         public static void Send(Scene root, ActorId actorId, IMessage message)
         {
-            root.GetComponent<MessageSender>().Send(actorId, message);
+            root.GetNode<MessageSender>().Send(actorId, message);
         }
     }
 }

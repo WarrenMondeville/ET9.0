@@ -1,25 +1,26 @@
+using Cysharp.Threading.Tasks;
 using System.Threading.Tasks;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Event(SceneType.Current)]
-    public class SceneChangeFinishEvent_StartAdventure:AEvent<Scene, ET.EventType.SceneChangeFinish>
+    public class SceneChangeFinishEvent_StartAdventure:AEvent<Scene, Lemon.EventType.SceneChangeFinish>
     {
-        protected override async ETTask Run(Scene scene, ET.EventType.SceneChangeFinish a)
+        protected override async UniTask Run(Scene scene, Lemon.EventType.SceneChangeFinish a)
         {
             await RunAsync(a);
         }
 
-        private static async ETTask RunAsync(ET.EventType.SceneChangeFinish a)
+        private static async UniTask RunAsync(Lemon.EventType.SceneChangeFinish a)
         {
             Unit unit = UnitHelper.GetMyUnitFromCurrentScene(a.CurrentScene);
-            if (unit.GetComponent<NumericComponent>().GetAsInt(NumericType.AdventureState) == 0)//不在冒险闯关环节
+            if (unit.GetNode<NumericNode>().GetAsInt(NumericType.AdventureState) == 0)//不在冒险闯关环节
             {
                 return;
             }
 
-            await a.ClientScene.Root().GetComponent<TimerComponent>().WaitAsync(3000);
-            a.CurrentScene.GetComponent<AdventureComponent>().StartAdventure().NoContext();
+            await a.ClientScene.Root().GetNode<TimerNode>().WaitAsync(3000);
+            a.CurrentScene.GetNode<AdventureNode>().StartAdventure().Forget();
         }
 
 

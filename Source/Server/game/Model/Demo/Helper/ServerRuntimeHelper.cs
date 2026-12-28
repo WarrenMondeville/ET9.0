@@ -1,10 +1,11 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static class ServerRuntimeHelper
     {
-        public static async ETTask Disconnect(this Session self)
+        public static async UniTask Disconnect(this Session self)
         {
             if (self == null || self.IsDisposed)
             {
@@ -12,10 +13,10 @@ namespace ET.Server
             }
 
             long instanceId = self.InstanceId;
-            TimerComponent timerComponent = self.Root().GetComponent<TimerComponent>();
-            if (timerComponent != null)
+            TimerNode timerNode = self.Root().GetNode<TimerNode>();
+            if (timerNode != null)
             {
-                await timerComponent.WaitAsync(1000);
+                await timerNode.WaitAsync(1000);
             }
 
             if (self.IsDisposed || self.InstanceId != instanceId)
@@ -33,13 +34,13 @@ namespace ET.Server
                 return null;
             }
 
-            NetComponent netComponent = root.GetComponent<NetComponent>();
-            if (netComponent == null)
+            NetNode netNode = root.GetNode<NetNode>();
+            if (netNode == null)
             {
                 return null;
             }
 
-            foreach (Entity entity in netComponent.Children.Values)
+            foreach (Entity entity in netNode.Children.Values)
             {
                 if (entity is Session session && session.InstanceId == instanceId)
                 {

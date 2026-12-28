@@ -2,7 +2,7 @@ using System;
 using System.Net;
 using System.Net.Sockets;
 
-namespace ET
+namespace Lemon
 {
     public static class EndPointHelper
     {

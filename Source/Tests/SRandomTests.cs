@@ -1,7 +1,7 @@
 using System;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 战斗/掉落用的确定性随机：同种子必须同序列，否则回放与帧同步会漂移。

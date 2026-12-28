@@ -1,7 +1,7 @@
 using Godot;
 using Unity.Mathematics;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     /// <summary>
     /// 模型坐标（Unity 左手系：+Z 前）与 Godot 坐标（右手系：-Z 前）之间的唯一转换点。
@@ -14,7 +14,7 @@ namespace ET.Client
             return new Vector3(p.x, p.y, -p.z);
         }
 
-        public static float3 ToET(Vector3 p)
+        public static float3 ToLemon(Vector3 p)
         {
             return new float3(p.X, p.Y, -p.Z);
         }

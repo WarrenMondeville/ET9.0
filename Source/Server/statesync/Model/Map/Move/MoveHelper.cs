@@ -1,14 +1,15 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 using Unity.Mathematics;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static partial class MoveHelper
     {
         // 可以多次调用，多次调用的话会取消上一次的协程
-        public static async ETTask FindPathMoveToAsync(this Unit unit, float3 target)
+        public static async UniTask FindPathMoveToAsync(this Unit unit, float3 target)
         {
-            float speed = unit.GetComponent<NumericComponent>().GetAsFloat(NumericType.Speed);
+            float speed = unit.GetNode<NumericNode>().GetAsFloat(NumericType.Speed);
             if (speed < 0.01)
             {
                 unit.SendStop(2);
@@ -16,7 +17,7 @@ namespace ET.Server
             }
 
             M2C_PathfindingResult m2CPathfindingResult = M2C_PathfindingResult.Create();
-            unit.GetComponent<PathfindingComponent>().Find(unit.Position, target, m2CPathfindingResult.Points);
+            unit.GetNode<PathfindingNode>().Find(unit.Position, target, m2CPathfindingResult.Points);
 
             if (m2CPathfindingResult.Points.Count < 2)
             {
@@ -28,9 +29,9 @@ namespace ET.Server
             m2CPathfindingResult.Id = unit.Id;
             MapMessageHelper.Broadcast(unit, m2CPathfindingResult);
 
-            MoveComponent moveComponent = unit.GetComponent<MoveComponent>();
+            MoveNode moveNode = unit.GetNode<MoveNode>();
             
-            bool ret = await moveComponent.MoveToAsync(m2CPathfindingResult.Points, speed);
+            bool ret = await moveNode.MoveToAsync(m2CPathfindingResult.Points, speed);
             if (ret) // 如果返回false，说明被其它移动取消了，这时候不需要通知客户端stop
             {
                 unit.SendStop(0);
@@ -39,7 +40,7 @@ namespace ET.Server
 
         public static void Stop(this Unit unit, int error)
         {
-            unit.GetComponent<MoveComponent>().Stop(error == 0);
+            unit.GetNode<MoveNode>().Stop(error == 0);
             unit.SendStop(error);
         }
 

@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using TrueSync;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 帧同步模块的启动注册。
     ///
     /// TrueSync 的 FP/TSVector/TSQuaternion 是自定义结构体，Bson（Entity.ToBson / ToJson 日志）需要
-    /// StructBsonSerialize 才能正确读写；这些类型编译在 ET.Model 里，不能放在 ET.Core 的
+    /// StructBsonSerialize 才能正确读写；这些类型编译在 Lemon.Model 里，不能放在 Lemon.Core 的
     /// MongoRegister.Init 中，只能在这里注册。
     ///
     /// 注册是进程级的，而每个 Scene 都会发布 EntryEvent1（测试里会创建很多 Scene），
@@ -17,7 +18,7 @@ namespace ET
     {
         private static bool registered;
 
-        protected override async ETTask Run(Scene root, EntryEvent1 args)
+        protected override async UniTask Run(Scene root, EntryEvent1 args)
         {
             if (!registered)
             {
@@ -25,7 +26,7 @@ namespace ET
                 registered = true;
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
 
         private static void RegisterBsonStructs()

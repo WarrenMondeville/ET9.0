@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_GetRoleHandler: MessageSessionHandler<C2A_GetRoles, A2C_GetRoles>
     {
-        protected override async ETTask Run(Session session, C2A_GetRoles request, A2C_GetRoles response)
+        protected override async UniTask Run(Session session, C2A_GetRoles request, A2C_GetRoles response)
         {
             if (session.Root().SceneType != SceneType.Account)
             {
@@ -15,26 +16,29 @@ namespace ET.Server
                 return;
             }
 
-            if (session.GetComponent<SessionLockingComponent>() != null)
+            if (session.GetNode<SessionLockingNode>() != null)
             {
                 response.Error = ErrorCode.ERR_RequestRepeatedly;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            string token = session.Root().GetComponent<TokenComponent>().Get(request.AccountId);
+            string token = session.Root().GetNode<TokenNode>().Get(request.AccountId);
             if (token == null || token != request.Token)
             {
                 response.Error = ErrorCode.ERR_TokenError;
-                session?.Disconnect().NoContext();
+                if (session != null)
+                {
+                    session.Disconnect().Forget();
+                }
                 return;
             }
 
-            using (session.AddComponent<SessionLockingComponent>())
+            using (session.AddNode<SessionLockingNode>())
             {
-                using (await session.Root().GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.CreateRole, request.AccountId))
+                using (await session.Root().GetNode<CoroutineLockNode>().Wait(CoroutineLockType.CreateRole, request.AccountId))
                 {
-                    var roleInfos = await session.Root().GetComponent<DBManagerComponent>().GetZoneDB(session.Zone()).Query<RoleInfo>(d =>
+                    var roleInfos = await session.Root().GetNode<DBManagerNode>().GetZoneDB(session.Zone()).Query<RoleInfo>(d =>
                             d.AccountId == request.AccountId && d.ServerId == request.ServerId && d.State == (int) RoleInfoState.Normal);
 
                     if (roleInfos == null && roleInfos.Count == 0)

@@ -2,35 +2,37 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 
-namespace ET
+namespace Lemon
 {
     public readonly struct RpcInfo
     {
         public Type RequestType { get; }
         
-        private readonly ETTask<IResponse> tcs;
+        private readonly UniTaskCompletionSource<IResponse> tcs;
 
         public RpcInfo(Type requestType)
         {
             this.RequestType = requestType;
             
-            this.tcs = ETTask<IResponse>.Create(true);
+            this.tcs = new UniTaskCompletionSource<IResponse>();
         }
 
         public void SetResult(IResponse response)
         {
-            this.tcs.SetResult(response);
+            this.tcs.TrySetResult(response);
         }
 
         public void SetException(Exception exception)
         {
-            this.tcs.SetException(exception);
+            this.tcs.TrySetException(exception);
         }
 
-        public async ETTask<IResponse> Wait()
+        public UniTask<IResponse> Wait()
         {
-            return await this.tcs;
+            return this.tcs.Task;
         }
     }
 
@@ -105,7 +107,12 @@ namespace ET
             action.SetResult(response);
         }
 
-        public async ETTask<IResponse> Call(IRequest request)
+        public async UniTask<IResponse> Call(IRequest request)
+        {
+            return await this.Call(request, CancellationToken.None);
+        }
+
+        private async UniTask<IResponse> Call(IRequest request, CancellationToken cancellationToken)
         {
             int rpcId = ++this.RpcId;
             RpcInfo rpcInfo = new(request.GetType());
@@ -128,23 +135,49 @@ namespace ET
                 action.SetResult(response);
             }
 
-            ETCancellationToken cancellationToken = await ETTaskHelper.GetContextAsync<ETCancellationToken>();
+            CancellationTokenRegistration registration = cancellationToken.Register(CancelAction);
             IResponse ret;
             try
             {
-                cancellationToken?.Add(CancelAction);
                 ret = await rpcInfo.Wait();
             }
             finally
             {
-                cancellationToken?.Remove(CancelAction);
+                registration.Dispose();
             }
             return ret;
         }
 
-        public async ETTask<IResponse> Call(IRequest request, int timeout)
+        public async UniTask<IResponse> Call(IRequest request, int timeout)
         {
-            return await this.Call(request).TimeoutAsync(timeout);
+            CancellationTokenSource cts = new();
+            CancellationToken token = cts.Token;
+
+            async UniTask TimeoutAsync()
+            {
+                if (timeout <= 0)
+                {
+                    return;
+                }
+
+                await Fiber.Instance.Root.GetNode<TimerNode>().WaitAsync(timeout);
+                if (token.IsCancellationRequested)
+                {
+                    return;
+                }
+                cts.Cancel();
+            }
+
+            TimeoutAsync().Forget();
+            try
+            {
+                return await this.Call(request, token);
+            }
+            finally
+            {
+                cts.Cancel();
+                cts.Dispose();
+            }
         }
 
         public void Send(IMessage message)

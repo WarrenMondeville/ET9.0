@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
     public abstract class MessageObject: ProtoObject, IMessage, IPool
     {

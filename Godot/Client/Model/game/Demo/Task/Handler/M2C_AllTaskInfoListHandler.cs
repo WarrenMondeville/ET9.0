@@ -1,16 +1,17 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [MessageHandler(SceneType.StateSync)]
     public class M2C_AllTaskInfoListHandler:MessageHandler<Scene, M2C_AllTaskInfoList>
     {
-        protected override async ETTask Run(Scene scene, M2C_AllTaskInfoList message)
+        protected override async UniTask Run(Scene scene, M2C_AllTaskInfoList message)
         {
             foreach (TaskInfoProto proto in message.TaskInfoProtoLis)
             {
-                scene.Root().GetComponent<TaskComponent>().AddOrUpdateTaskInfo(proto);
+                scene.Root().GetNode<TaskNode>().AddOrUpdateTaskInfo(proto);
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

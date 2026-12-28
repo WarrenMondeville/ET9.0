@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     // 不需要返回消息
     public interface IMessage

@@ -1,5 +1,5 @@
 using System;
-namespace ET.Client
+namespace Lemon.Client
 {
     public enum ProductionConsumType
     {

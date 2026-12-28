@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class GodotFiles
     {

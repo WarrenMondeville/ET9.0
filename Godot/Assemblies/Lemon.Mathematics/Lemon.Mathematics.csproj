@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Lemon.Mathematics</AssemblyName>
+    <RootNamespace>Lemon</RootNamespace>
+    <DefineConstants>$(DefineConstants);DOTNET;UNITY_DOTSPLAYER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(RepoRoot)Source\ThirdParty\Unity.Mathematics\**\*.cs" Link="Unity.Mathematics\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -1,5 +1,5 @@
 syntax = "proto3";
-package ET;
+package Lemon;
 
 // 帧同步（cn.etetet.lockstep 移植）客户端/网关消息。
 // 注意：RouterSync / C2G_EnterMap / G2C_EnterMap / G2C_Test / C2M_TransferMap / M2C_TransferMap

@@ -1,28 +1,29 @@
+using Cysharp.Threading.Tasks;
 using System;
-using ET.EventType;
+using Lemon.EventType;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Event(SceneType.StateSync)]
     public class UpdateChatInfoEvent_RefreshUI : AEvent<Scene, UpdateChatInfo>
     {
-        protected override async ETTask Run(Scene scene, UpdateChatInfo a)
+        protected override async UniTask Run(Scene scene, UpdateChatInfo a)
         {
-            UIComponent ui = a.ClientScene.GetComponent<UIComponent>();
+            UINode ui = a.ClientScene.GetNode<UINode>();
             if (ui != null && ui.IsWindowVisible(WindowID.WindowID_Chat))
             {
                 ui.GetDlgLogic<DlgChat>(true)?.Refresh();
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
     [Event(SceneType.StateSync)]
-    public class LoginFinish_CreateLobbyUI : AEvent<Scene, ET.EventType.LoginFinish>
+    public class LoginFinish_CreateLobbyUI : AEvent<Scene, Lemon.EventType.LoginFinish>
     {
-        protected override async ETTask Run(Scene scene, ET.EventType.LoginFinish a)
+        protected override async UniTask Run(Scene scene, Lemon.EventType.LoginFinish a)
         {
-            UIComponent ui = a.ClientScene.GetComponent<UIComponent>();
+            UINode ui = a.ClientScene.GetNode<UINode>();
             ui.HideWindow(WindowID.WindowID_Login);
             await ui.ShowWindowAsync(WindowID.WindowID_Lobby);
         }
@@ -31,9 +32,9 @@ namespace ET.Client
     [Event(SceneType.StateSync)]
     public class MakeQueueOverEvent_ShowRedDot : AEvent<Scene, MakeQueueOver>
     {
-        protected override async ETTask Run(Scene scene, MakeQueueOver a)
+        protected override async UniTask Run(Scene scene, MakeQueueOver a)
         {
-            ForgeComponent forge = a.ClientScene.GetComponent<ForgeComponent>();
+            ForgeNode forge = a.ClientScene.GetNode<ForgeNode>();
             if (forge != null && forge.IsExistMakeQueueOver())
             {
                 RedDotHelper.ShowRedDotNode(a.ClientScene, "Forge");
@@ -42,16 +43,16 @@ namespace ET.Client
             {
                 RedDotHelper.HideRedDotNode(a.ClientScene, "Forge");
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
     [Event(SceneType.StateSync)]
     public class UpdateTaskInfoEvent_ShowRedDot : AEvent<Scene, UpdateTaskInfo>
     {
-        protected override async ETTask Run(Scene scene, UpdateTaskInfo a)
+        protected override async UniTask Run(Scene scene, UpdateTaskInfo a)
         {
-            TaskComponent task = a.ClientScene.GetComponent<TaskComponent>();
+            TaskNode task = a.ClientScene.GetNode<TaskNode>();
             if (task != null && task.IsExistTaskComplete())
             {
                 RedDotHelper.ShowRedDotNode(a.ClientScene, "Task");
@@ -60,12 +61,12 @@ namespace ET.Client
             {
                 RedDotHelper.HideRedDotNode(a.ClientScene, "Task");
             }
-            UIComponent ui = a.ClientScene.GetComponent<UIComponent>();
+            UINode ui = a.ClientScene.GetNode<UINode>();
             if (ui != null && ui.IsWindowVisible(WindowID.WindowID_Task))
             {
                 ui.GetDlgLogic<DlgTask>(true)?.Refresh();
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
@@ -74,15 +75,15 @@ namespace ET.Client
     {
         public void Run(Unit unit, NumbericChange args)
         {
-            NumericComponent numericComponent = unit.GetComponent<NumericComponent>();
-            if (numericComponent == null)
+            NumericNode numericNode = unit.GetNode<NumericNode>();
+            if (numericNode == null)
             {
                 return;
             }
 
             if (args.NumericType == NumericType.Exp)
             {
-                int unitLevel = numericComponent.GetAsInt(NumericType.Level);
+                int unitLevel = numericNode.GetAsInt(NumericType.Level);
                 if (PlayerLevelConfigCategory.Instance.Contain(unitLevel))
                 {
                     long needExp = PlayerLevelConfigCategory.Instance.Get(unitLevel).NeedExp;
@@ -109,7 +110,7 @@ namespace ET.Client
                 }
             }
 
-            UIComponent ui = unit.Root().GetComponent<UIComponent>();
+            UINode ui = unit.Root().GetNode<UINode>();
             if (ui != null && ui.IsWindowVisible(WindowID.WindowID_RoleInfo))
             {
                 ui.GetDlgLogic<DlgRoleInfo>(true)?.Refresh();

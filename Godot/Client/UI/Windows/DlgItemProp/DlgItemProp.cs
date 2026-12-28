@@ -1,15 +1,16 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgItemProp : Entity, IUILogic
     {
         public long itemId;
         public ItemContainerType ItemContainerType;
 
-        public DlgItemPropViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgItemPropViewComponent>();
+        public DlgItemPropViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgItemPropViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -32,7 +33,7 @@ namespace ET.Client
             {
                 return;
             }
-            EquipInfoComponent equipInfo = itemEntity.GetComponent<EquipInfoComponent>();
+            EquipInfoNode equipInfo = itemEntity.GetNode<EquipInfoNode>();
             if (equipInfo == null || index < 0 || index >= equipInfo.EntryList.Count)
             {
                 return;
@@ -48,7 +49,7 @@ namespace ET.Client
             item.Find<Label>("E_Des")?.SetText($"{config.Name}:{value}");
         }
 
-        public async ETTask RefreshInfo(Item item, ItemContainerType type)
+        public async UniTask RefreshInfo(Item item, ItemContainerType type)
         {
             if (item == null)
             {
@@ -69,13 +70,13 @@ namespace ET.Client
             this.View.SellButton.SetVisible(type == ItemContainerType.Bag);
             this.View.AttrsList.SetVisible(true, 0);
 
-            EquipInfoComponent equipInfo = item.GetComponent<EquipInfoComponent>();
+            EquipInfoNode equipInfo = item.GetNode<EquipInfoNode>();
             int count = equipInfo?.EntryList.Count ?? 0;
             this.View.AttrsList.SetVisible(true, count);
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
 
-        public async ETTask OnSellItemHandler()
+        public async UniTask OnSellItemHandler()
         {
             try
             {
@@ -93,7 +94,7 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnEquipItemHandler()
+        public async UniTask OnEquipItemHandler()
         {
             try
             {
@@ -111,7 +112,7 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnUnEquipItemHandler()
+        public async UniTask OnUnEquipItemHandler()
         {
             try
             {
@@ -131,7 +132,7 @@ namespace ET.Client
 
         private void CloseAndRefresh()
         {
-            UIComponent ui = this.Root().GetComponent<UIComponent>();
+            UINode ui = this.Root().GetNode<UINode>();
             ui.HideWindow(WindowID.WindowID_ItemProp);
             DlgBag bag = ui.GetDlgLogic<DlgBag>(true);
             bag?.Refresh();
@@ -139,7 +140,7 @@ namespace ET.Client
             if (roleInfo != null)
             {
                 roleInfo.Refresh();
-                roleInfo.RefreshEquipshowItems().NoContext();
+                roleInfo.RefreshEquipshowItems().Forget();
             }
         }
     }

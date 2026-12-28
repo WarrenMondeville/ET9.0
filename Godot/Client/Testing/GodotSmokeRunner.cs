@@ -1,11 +1,12 @@
+using Cysharp.Threading.Tasks;
 using System;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class GodotSmokeRunner
     {
-        public static async ETTask RunAsync(Scene root)
+        public static async UniTask RunAsync(Scene root)
         {
             int exitCode = 1;
             try
@@ -25,7 +26,7 @@ namespace ET.Client
                     return;
                 }
 
-                ServerInfosComponent serverInfos = root.GetComponent<ServerInfosComponent>();
+                ServerInfosNode serverInfos = root.GetNode<ServerInfosNode>();
                 if (serverInfos.ServerInfoList.Count == 0)
                 {
                     GD.PrintErr("[GodotSmoke] no server info");
@@ -41,7 +42,7 @@ namespace ET.Client
                     return;
                 }
 
-                RoleInfosComponent roleInfos = root.GetComponent<RoleInfosComponent>();
+                RoleInfosNode roleInfos = root.GetNode<RoleInfosNode>();
                 if (roleInfos.RoleInfos.Count == 0)
                 {
                     string roleName = "GodotSmokeFi";
@@ -53,7 +54,7 @@ namespace ET.Client
                     }
                 }
 
-                roleInfos = root.GetComponent<RoleInfosComponent>();
+                roleInfos = root.GetNode<RoleInfosNode>();
                 if (roleInfos.RoleInfos.Count == 0)
                 {
                     GD.PrintErr("[GodotSmoke] no role after create");

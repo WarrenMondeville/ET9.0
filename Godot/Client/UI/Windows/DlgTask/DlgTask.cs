@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgTask : Entity, IUILogic
     {
-        public DlgTaskViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgTaskViewComponent>();
+        public DlgTaskViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgTaskViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -22,13 +23,13 @@ namespace ET.Client
 
         public void Refresh()
         {
-            int count = this.Root().GetComponent<TaskComponent>().GetTaskInfoCount();
+            int count = this.Root().GetNode<TaskNode>().GetTaskInfoCount();
             this.View.TaskList.SetVisible(true, count);
         }
 
         public void OnTaskItemLoopHandler(Control item, int index)
         {
-            TaskInfo taskInfo = this.Root().GetComponent<TaskComponent>().GetTaskInfoByIndex(index);
+            TaskInfo taskInfo = this.Root().GetNode<TaskNode>().GetTaskInfoByIndex(index);
             if (taskInfo == null)
             {
                 return;
@@ -52,7 +53,7 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnReciveRewardHandler(int id)
+        public async UniTask OnReciveRewardHandler(int id)
         {
             try
             {

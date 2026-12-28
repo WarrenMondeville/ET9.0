@@ -1,6 +1,6 @@
 using System;
 
-namespace ET
+namespace Lemon
 {
 	[AttributeUsage(AttributeTargets.Class)]
 	public class BaseAttribute: Attribute

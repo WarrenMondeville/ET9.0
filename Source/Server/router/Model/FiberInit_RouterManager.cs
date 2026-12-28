@@ -1,18 +1,19 @@
+using Cysharp.Threading.Tasks;
 using System.Net;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [Invoke(SceneType.RouterManager)]
-    public class FiberInit_RouterManager: AInvokeHandler<FiberInit, ETTask>
+    public class FiberInit_RouterManager: AInvokeHandler<FiberInit, UniTask>
     {
-        public override async ETTask Handle(FiberInit fiberInit)
+        public override async UniTask Handle(FiberInit fiberInit)
         {
             Scene root = fiberInit.Fiber.Root;
-            root.AddComponent<TimerComponent>();
+            root.AddNode<TimerNode>();
             StartSceneConfig startSceneConfig = StartSceneConfigCategory.Instance.Get((int)root.Id);
-            root.AddComponent<HttpComponent, string>($"http://*:{startSceneConfig.Port}/");
+            root.AddNode<HttpNode, string>($"http://*:{startSceneConfig.Port}/");
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

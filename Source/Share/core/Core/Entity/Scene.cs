@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
     public class Scene: Entity, IScene
     {

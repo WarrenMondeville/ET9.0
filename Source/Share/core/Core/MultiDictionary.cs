@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public class MultiDictionary<T, M, N>: Dictionary<T, Dictionary<M, N>>
     {

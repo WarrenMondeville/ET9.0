@@ -4,7 +4,7 @@ using System.IO;
 using System.Net;
 using System.Net.Sockets;
 
-namespace ET
+namespace Lemon
 {
 	public class KChannel : AChannel
 	{

@@ -5,7 +5,7 @@ using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
     public class StructBsonSerialize<TValue>: StructSerializerBase<TValue> where TValue : struct
     {

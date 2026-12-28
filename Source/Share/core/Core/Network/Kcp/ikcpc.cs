@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using static ET.IQUEUEHEAD;
-using static ET.KCPBASIC;
+using static Lemon.IQUEUEHEAD;
+using static Lemon.KCPBASIC;
 
 #pragma warning disable CS8600
 #pragma warning disable CS8602
@@ -11,7 +11,7 @@ using static ET.KCPBASIC;
 // ReSharper disable InconsistentNaming
 // ReSharper disable ConvertIfStatementToSwitchStatement
 
-namespace ET
+namespace Lemon
 {
     internal static unsafe class IKCP
     {

@@ -1,7 +1,7 @@
 using System.Text;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 字符串/编码工具：配置与协议链路里大量使用，容易出现编码回归。

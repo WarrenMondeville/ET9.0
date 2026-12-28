@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 帧同步房间。客户端挂在客户端根场景上，服务端挂在 RoomRoot 纤程的根场景上。

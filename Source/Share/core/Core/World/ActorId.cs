@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using MemoryPack;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
     [MemoryPackable]
     [StructLayout(LayoutKind.Sequential, Pack = 1)]

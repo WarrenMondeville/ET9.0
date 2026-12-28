@@ -1,15 +1,16 @@
+using Cysharp.Threading.Tasks;
 using System;
 
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Gate)]
     public class C2G_LoginGateHandler : MessageSessionHandler<C2G_LoginGate, G2C_LoginGate>
     {
-        protected override async ETTask Run(Session session, C2G_LoginGate request, G2C_LoginGate response)
+        protected override async UniTask Run(Session session, C2G_LoginGate request, G2C_LoginGate response)
         {
             Scene root = session.Root();
-            string account = root.GetComponent<GateSessionKeyComponent>().Get(request.Key);
+            string account = root.GetNode<GateSessionKeyNode>().Get(request.Key);
             if (account == null)
             {
                 response.Error = ErrorCode.ERR_ConnectGateKeyError;
@@ -17,23 +18,23 @@ namespace ET.Server
                 return;
             }
             
-            session.RemoveComponent<SessionAcceptTimeoutComponent>();
+            session.RemoveNode<SessionAcceptTimeoutNode>();
 
-            PlayerComponent playerComponent = root.GetComponent<PlayerComponent>();
-            Player player = playerComponent.GetByAccount(account);
+            PlayerNode playerNode = root.GetNode<PlayerNode>();
+            Player player = playerNode.GetByAccount(account);
             if (player == null)
             {
-                player = playerComponent.AddChild<Player, string>(account);
-                playerComponent.Add(player);
-                PlayerSessionComponent playerSessionComponent = player.AddComponent<PlayerSessionComponent>();
-                playerSessionComponent.AddComponent<MailBoxComponent, int>(MailBoxType.GateSession);
-                await playerSessionComponent.Root().GetComponent<LocationProxyComponent>().AddLocation(playerSessionComponent, LocationType.GateSession);
+                player = playerNode.AddChild<Player, string>(account);
+                playerNode.Add(player);
+                PlayerSessionNode playerSessionNode = player.AddNode<PlayerSessionNode>();
+                playerSessionNode.AddNode<MailBoxNode, int>(MailBoxType.GateSession);
+                await playerSessionNode.Root().GetNode<LocationProxyNode>().AddLocation(playerSessionNode, LocationType.GateSession);
 			
-                player.AddComponent<MailBoxComponent, int>(MailBoxType.UnOrderedMessage);
-                await player.Root().GetComponent<LocationProxyComponent>().AddLocation(player, LocationType.Player);
+                player.AddNode<MailBoxNode, int>(MailBoxType.UnOrderedMessage);
+                await player.Root().GetNode<LocationProxyNode>().AddLocation(player, LocationType.Player);
 			
-                session.AddComponent<SessionPlayerComponent>().Player = player;
-                playerSessionComponent.Session = session;
+                session.AddNode<SessionPlayerNode>().Player = player;
+                playerSessionNode.Session = session;
             }
             else
             {
@@ -41,7 +42,7 @@ namespace ET.Server
             }
 
             response.PlayerId = player.Id;
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

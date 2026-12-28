@@ -29,8 +29,8 @@ Godot/Assets/Config/Bytes/
 Godot/Tools/__pycache__/
 Godot/Tests/**/*.uid
 __pycache__/
-/ET-Godot.sln
-/ET-Godot.sln.*
+/Lemon-Godot.sln
+/Lemon-Godot.sln.*
 
 # misc
 .DS_Store

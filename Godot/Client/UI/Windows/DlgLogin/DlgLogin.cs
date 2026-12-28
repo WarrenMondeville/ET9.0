@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgLogin : Entity, IUILogic
     {
-        public DlgLoginViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgLoginViewComponent>();
+        public DlgLoginViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgLoginViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -25,7 +26,7 @@ namespace ET.Client
         {
         }
 
-        private async ETTask OnLoginClickHandler()
+        private async UniTask OnLoginClickHandler()
         {
             try
             {
@@ -48,7 +49,7 @@ namespace ET.Client
                     return;
                 }
 
-                UIComponent ui = this.Root().GetComponent<UIComponent>();
+                UINode ui = this.Root().GetNode<UINode>();
                 ui.HideWindow(WindowID.WindowID_Login);
                 await ui.ShowWindowAsync(WindowID.WindowID_Server);
             }

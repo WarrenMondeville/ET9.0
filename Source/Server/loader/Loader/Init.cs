@@ -3,8 +3,9 @@
 using System;
 using System.Threading;
 using CommandLine;
+using Cysharp.Threading.Tasks;
 
-namespace ET
+namespace Lemon
 {
     public class Init
     {
@@ -24,7 +25,7 @@ namespace ET
 				
                 World.Instance.AddSingleton<Logger>().Log = new NLogger(Options.Instance.SceneName, Options.Instance.Process, 0);
 				
-                ETTask.ExceptionHandler += Log.Error;
+                UniTaskScheduler.UnobservedTaskException += Log.Error;
                 World.Instance.AddSingleton<TimeInfo>();
                 World.Instance.AddSingleton<FiberManager>();
 

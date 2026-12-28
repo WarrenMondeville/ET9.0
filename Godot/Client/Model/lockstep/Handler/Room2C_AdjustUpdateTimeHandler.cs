@@ -1,11 +1,12 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [MessageHandler(SceneType.StateSync)]
     public class Room2C_AdjustUpdateTimeHandler: MessageHandler<Scene, Room2C_AdjustUpdateTime>
     {
-        protected override async ETTask Run(Scene root, Room2C_AdjustUpdateTime message)
+        protected override async UniTask Run(Scene root, Room2C_AdjustUpdateTime message)
         {
-            Room room = root.GetComponent<Room>();
+            Room room = root.GetNode<Room>();
             int newInterval = (1000 + (message.DiffTime - LSConstValue.UpdateInterval)) * LSConstValue.UpdateInterval / 1000;
 
             if (newInterval < 40)
@@ -19,7 +20,7 @@ namespace ET.Client
             }
 
             room.FixedTimeCounter.ChangeInterval(newInterval, room.PredictionFrame);
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

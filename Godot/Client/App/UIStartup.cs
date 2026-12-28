@@ -1,48 +1,49 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Event(SceneType.StateSync)]
-    public class AfterCreateClientScene_AddComponent : AEvent<Scene, EventType.AfterCreateClientScene>
+    public class AfterCreateClientScene_AddNode : AEvent<Scene, EventType.AfterCreateClientScene>
     {
-        protected override async ETTask Run(Scene scene, EventType.AfterCreateClientScene args)
+        protected override async UniTask Run(Scene scene, EventType.AfterCreateClientScene args)
         {
-            scene.AddComponent<UIEventComponent>();
-            scene.AddComponent<UIComponent>();
-            scene.AddComponent<ResourcesLoaderComponent>();
-            scene.AddComponent<UIPathComponent>();
-            RedDotComponent redDotComponent = scene.AddComponent<RedDotComponent>();
-            redDotComponent.AddRedDotNode("Root", "Role", false);
-            redDotComponent.AddRedDotNode("Root", "Forge", false);
-            redDotComponent.AddRedDotNode("Root", "Task", false);
-            redDotComponent.AddRedDotNode("Root", "UpLevelButton", false);
-            redDotComponent.AddRedDotNode("Root", "AddAttribute", false);
+            scene.AddNode<UIEventNode>();
+            scene.AddNode<UINode>();
+            scene.AddNode<ResourcesLoaderNode>();
+            scene.AddNode<UIPathNode>();
+            RedDotNode redDotNode = scene.AddNode<RedDotNode>();
+            redDotNode.AddRedDotNode("Root", "Role", false);
+            redDotNode.AddRedDotNode("Root", "Forge", false);
+            redDotNode.AddRedDotNode("Root", "Task", false);
+            redDotNode.AddRedDotNode("Root", "UpLevelButton", false);
+            redDotNode.AddRedDotNode("Root", "AddAttribute", false);
 
-            await scene.GetComponent<UIComponent>().ShowWindowAsync(WindowID.WindowID_Login);
+            await scene.GetNode<UINode>().ShowWindowAsync(WindowID.WindowID_Login);
         }
     }
 
     [Event(SceneType.Current)]
-    public class AfterCreateCurrentScene_AddComponent : AEvent<Scene, AfterCreateCurrentScene>
+    public class AfterCreateCurrentScene_AddNode : AEvent<Scene, AfterCreateCurrentScene>
     {
-        protected override async ETTask Run(Scene scene, AfterCreateCurrentScene args)
+        protected override async UniTask Run(Scene scene, AfterCreateCurrentScene args)
         {
-            scene.AddComponent<ResourcesLoaderComponent>();
-            await ETTask.CompletedTask;
+            scene.AddNode<ResourcesLoaderNode>();
+            await UniTask.CompletedTask;
         }
     }
 
     [Event(SceneType.StateSync)]
-    public class SceneChangeStart_AddComponent : AEvent<Scene, EventType.SceneChangeStart>
+    public class SceneChangeStart_AddNode : AEvent<Scene, EventType.SceneChangeStart>
     {
-        protected override async ETTask Run(Scene root, EventType.SceneChangeStart args)
+        protected override async UniTask Run(Scene root, EventType.SceneChangeStart args)
         {
             try
             {
-                Scene currentScene = CurrentScenesComponent.CurrentScene(root);
-                ResourcesLoaderComponent resourcesLoaderComponent = currentScene.GetComponent<ResourcesLoaderComponent>();
-                await GodotSceneService.ChangeSceneAsync(resourcesLoaderComponent, currentScene.Name);
-                currentScene.AddComponent<OperaComponent>();
+                Scene currentScene = CurrentScenesNode.CurrentScene(root);
+                ResourcesLoaderNode resourcesLoaderNode = currentScene.GetNode<ResourcesLoaderNode>();
+                await GodotSceneService.ChangeSceneAsync(resourcesLoaderNode, currentScene.Name);
+                currentScene.AddNode<OperaNode>();
             }
             catch (Exception e)
             {
@@ -54,11 +55,11 @@ namespace ET.Client
     [Event(SceneType.Current)]
     public class SceneChangeFinishEvent_ShowMain : AEvent<Scene, EventType.SceneChangeFinish>
     {
-        protected override async ETTask Run(Scene scene, EventType.SceneChangeFinish args)
+        protected override async UniTask Run(Scene scene, EventType.SceneChangeFinish args)
         {
-            UIComponent uiComponent = args.ClientScene.GetComponent<UIComponent>();
-            uiComponent.ClearAllWindow();
-            await uiComponent.ShowWindowAsync(WindowID.WindowID_Main);
+            UINode uiNode = args.ClientScene.GetNode<UINode>();
+            uiNode.ClearAllWindow();
+            await uiNode.ShowWindowAsync(WindowID.WindowID_Main);
         }
     }
 }

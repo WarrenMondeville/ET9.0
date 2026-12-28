@@ -1,21 +1,22 @@
+using Cysharp.Threading.Tasks;
 using System.Net;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [Invoke(SceneType.Location)]
-    public class FiberInit_Location: AInvokeHandler<FiberInit, ETTask>
+    public class FiberInit_Location: AInvokeHandler<FiberInit, UniTask>
     {
-        public override async ETTask Handle(FiberInit fiberInit)
+        public override async UniTask Handle(FiberInit fiberInit)
         {
             Scene root = fiberInit.Fiber.Root;
-            root.AddComponent<MailBoxComponent, int>(MailBoxType.UnOrderedMessage);
-            root.AddComponent<TimerComponent>();
-            root.AddComponent<CoroutineLockComponent>();
-            root.AddComponent<ProcessInnerSender>();
-            root.AddComponent<MessageSender>();
-            root.AddComponent<LocationManagerComoponent>();
+            root.AddNode<MailBoxNode, int>(MailBoxType.UnOrderedMessage);
+            root.AddNode<TimerNode>();
+            root.AddNode<CoroutineLockNode>();
+            root.AddNode<ProcessInnerSender>();
+            root.AddNode<MessageSender>();
+            root.AddNode<LocationManagerComoponent>();
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

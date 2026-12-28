@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Collections;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 
-namespace ET
+namespace Lemon
 {
     public static class WaitTypeError
     {
@@ -30,11 +32,11 @@ namespace ET
     
     public class ResultCallback<K>: Object, IDestroyRun where K : struct, IWaitType
     {
-        private ETTask<K> tcs;
+        private UniTaskCompletionSource<K> tcs;
 
         public ResultCallback()
         {
-            this.tcs = ETTask<K>.Create(true);
+            this.tcs = new UniTaskCompletionSource<K>();
         }
 
         public bool IsDisposed
@@ -45,20 +47,20 @@ namespace ET
             }
         }
 
-        public ETTask<K> Task => this.tcs;
+        public UniTask<K> Task => this.tcs.Task;
 
         public void SetResult(K k)
         {
             var t = tcs;
             this.tcs = null;
-            t.SetResult(k);
+            t.TrySetResult(k);
         }
 
         public void SetResult()
         {
             var t = tcs;
             this.tcs = null;
-            t.SetResult(new K() { Error = WaitTypeError.Destroy });
+            t.TrySetResult(new K() { Error = WaitTypeError.Destroy });
         }
     }
 
@@ -79,28 +81,26 @@ namespace ET
             }
         }
 
-        public async ETTask<T> Wait<T>() where T : struct, IWaitType
+        public async UniTask<T> Wait<T>(CancellationToken cancellationToken = default) where T : struct, IWaitType
         {
             ResultCallback<T> tcs = new ResultCallback<T>();
-            ETTask<T> waitTask = tcs.Task;
-            // 先登记再等待上下文，避免 Notify 先到导致通知丢失（例如 EnterGame 的响应晚于场景切换完成）。
+            UniTask<T> waitTask = tcs.Task;
+            // 先登记再等待，避免 Notify 先到导致通知丢失（例如 EnterGame 的响应晚于场景切换完成）。
             this.tcss.Add(typeof(T), tcs);
-            ETCancellationToken cancellationToken = null;
             void CancelAction()
             {
                 this.Notify(new T() { Error = WaitTypeError.Cancel });
             }
 
+            CancellationTokenRegistration registration = cancellationToken.Register(CancelAction);
             T ret;
             try
             {
-                cancellationToken = await ETTaskHelper.GetContextAsync<ETCancellationToken>();
-                cancellationToken?.Add(CancelAction);
                 ret = await waitTask;
             }
             finally
             {
-                cancellationToken?.Remove(CancelAction);
+                registration.Dispose();
                 if (this.tcss.TryGetValue(typeof(T), out object current) && ReferenceEquals(current, tcs))
                 {
                     this.tcss.Remove(typeof(T));

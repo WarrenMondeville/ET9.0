@@ -1,6 +1,6 @@
 using Godot;
 
-namespace ET
+namespace Lemon
 {
     public static class Define
     {

@@ -1,14 +1,14 @@
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class DamageCalculateHelper
     {
         public static int CalculateDamageValue(Unit attackUnit, Unit targetUnit, ref SRandom random)
         {
-            int damage = attackUnit.GetComponent<NumericComponent>().GetAsInt(NumericType.DamageValue);
-            int doge = targetUnit.GetComponent<NumericComponent>().GetAsInt(NumericType.DogeValue);
-            int armor = targetUnit.GetComponent<NumericComponent>().GetAsInt(NumericType.ArmorValue);
+            int damage = attackUnit.GetNode<NumericNode>().GetAsInt(NumericType.DamageValue);
+            int doge = targetUnit.GetNode<NumericNode>().GetAsInt(NumericType.DogeValue);
+            int armor = targetUnit.GetNode<NumericNode>().GetAsInt(NumericType.ArmorValue);
             
             //随机 0-100% 根据敏捷值进行闪避
             int rate = random.Range(0,1000000);

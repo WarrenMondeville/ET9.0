@@ -1,11 +1,12 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_GetRealmKeyHandler: MessageSessionHandler<C2A_GetRealmKey, A2C_GetReamKey>
     {
-        protected override async ETTask Run(Session session, C2A_GetRealmKey request, A2C_GetReamKey response)
+        protected override async UniTask Run(Session session, C2A_GetRealmKey request, A2C_GetReamKey response)
         {
             Scene root = session.Root();
             if (root.SceneType != SceneType.Account)
@@ -15,32 +16,32 @@ namespace ET.Server
                 return;
             }
 
-            if (session.GetComponent<SessionLockingComponent>() != null)
+            if (session.GetNode<SessionLockingNode>() != null)
             {
                 response.Error = ErrorCode.ERR_RequestRepeatedly;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            string token = root.GetComponent<TokenComponent>().Get(request.AccountId);
+            string token = root.GetNode<TokenNode>().Get(request.AccountId);
             if (token == null || token != request.Token)
             {
                 response.Error = ErrorCode.ERR_TokenError;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            using (session.AddComponent<SessionLockingComponent>())
+            using (session.AddNode<SessionLockingNode>())
             {
-                using (await root.GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.LoginAccount, request.AccountId))
+                using (await root.GetNode<CoroutineLockNode>().Wait(CoroutineLockType.LoginAccount, request.AccountId))
                 {
                     StartSceneConfig startSceneConfig = RealmGateAddressHelper.GetRealm(request.ServerId);
-                    R2A_GetRealmKey r2AGetRealmKey = (R2A_GetRealmKey) await root.GetComponent<MessageSender>().Call(
+                    R2A_GetRealmKey r2AGetRealmKey = (R2A_GetRealmKey) await root.GetNode<MessageSender>().Call(
                         startSceneConfig.ActorId, A2R_GetRealmKey.Create().With(__m => { __m.AccountId = request.AccountId; }));
                     if (r2AGetRealmKey.Error != ErrorCode.ERR_Success)
                     {
                         response.Error = r2AGetRealmKey.Error;
-                        session.Disconnect().NoContext();
+                        session.Disconnect().Forget();
                         return;
                     }
 
@@ -48,7 +49,7 @@ namespace ET.Server
                     response.RealmAddress = startSceneConfig.OuterIPPort.ToString();
                 }
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

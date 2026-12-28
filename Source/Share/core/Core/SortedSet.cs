@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.Serialization;
 
-namespace ET
+namespace Lemon
 {
     // A binary search tree is a red-black tree if it satisfies the following red-black properties:
     // 1. Every node is either red or black

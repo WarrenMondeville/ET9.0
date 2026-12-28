@@ -1,21 +1,22 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
 	[MessageHandler(SceneType.StateSync)]
 	public class M2C_RemoveUnitsHandler: MessageHandler<Scene, M2C_RemoveUnits>
 	{
-		protected override async ETTask Run(Scene root, M2C_RemoveUnits message)
+		protected override async UniTask Run(Scene root, M2C_RemoveUnits message)
 		{	
-			UnitComponent unitComponent = CurrentScenesComponent.CurrentScene(root)?.GetComponent<UnitComponent>();
-			if (unitComponent == null)
+			UnitNode unitNode = CurrentScenesNode.CurrentScene(root)?.GetNode<UnitNode>();
+			if (unitNode == null)
 			{
 				return;
 			}
 			foreach (long unitId in message.Units)
 			{
-				unitComponent.Remove(unitId);
+				unitNode.Remove(unitId);
 			}
 
-			await ETTask.CompletedTask;
+			await UniTask.CompletedTask;
 		}
 	}
 }

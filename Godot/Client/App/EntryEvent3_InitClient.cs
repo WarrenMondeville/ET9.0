@@ -1,28 +1,29 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Event(SceneType.StateSync)]
     public class EntryEvent3_InitClient : AEvent<Scene, EntryEvent3>
     {
-        protected override async ETTask Run(Scene root, EntryEvent3 args)
+        protected override async UniTask Run(Scene root, EntryEvent3 args)
         {
-            root.AddComponent<GlobalComponent>();
-            root.AddComponent<PlayerComponent>();
-            root.AddComponent<CurrentScenesComponent>();
-            root.AddComponent<AccountInfoComponent>();
-            root.AddComponent<ServerInfosComponent>();
-            root.AddComponent<RoleInfosComponent>();
-            root.AddComponent<AdventureComponent>();
-            root.AddComponent<BagComponent>();
-            root.AddComponent<ChatComponent>();
-            root.AddComponent<EquipmentsComponent>();
-            root.AddComponent<ForgeComponent>();
-            root.AddComponent<RankComponent>();
-            root.AddComponent<TaskComponent>();
+            root.AddNode<GlobalNode>();
+            root.AddNode<PlayerNode>();
+            root.AddNode<CurrentScenesNode>();
+            root.AddNode<AccountInfoNode>();
+            root.AddNode<ServerInfosNode>();
+            root.AddNode<RoleInfosNode>();
+            root.AddNode<AdventureNode>();
+            root.AddNode<BagNode>();
+            root.AddNode<ChatNode>();
+            root.AddNode<EquipmentsNode>();
+            root.AddNode<ForgeNode>();
+            root.AddNode<RankNode>();
+            root.AddNode<TaskNode>();
 
-            EventSystem.Instance.Publish(root, new ET.EventType.AfterCreateClientScene() { ClientScene = root });
-            await EventSystem.Instance.PublishAsync(root, new ET.EventType.AppStartInitFinish() { ClientScene = root });
+            EventSystem.Instance.Publish(root, new Lemon.EventType.AfterCreateClientScene() { ClientScene = root });
+            await EventSystem.Instance.PublishAsync(root, new Lemon.EventType.AppStartInitFinish() { ClientScene = root });
 
             if (GodotBootConfig.Smoke == "ui")
             {

@@ -1,4 +1,4 @@
-namespace ET.Client
+namespace Lemon.Client
 {
     /// <summary>
     /// UI 窗口 ID。约定：枚举值 WindowID_Xxx、窗口场景 Assets/UI/Dlg/DlgXxx.tscn、事件处理类 [AUIEvent(WindowID_Xxx)] 三处保持一致。

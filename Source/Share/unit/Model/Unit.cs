@@ -2,7 +2,7 @@ using System.Diagnostics;
 using MongoDB.Bson.Serialization.Attributes;
 using Unity.Mathematics;
 
-namespace ET
+namespace Lemon
 {
     [DebuggerDisplay("ViewName,nq")]
     public partial class Unit: Entity, IAwake<int>

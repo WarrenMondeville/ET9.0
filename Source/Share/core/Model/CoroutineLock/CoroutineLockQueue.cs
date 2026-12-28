@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public partial class CoroutineLockQueue: Entity, IAwake<long>, IDestroy
     {
@@ -32,7 +33,7 @@ namespace ET
             this.isStart = false;
         }
 
-        public async ETTask<CoroutineLock> Wait(int time)
+        public async UniTask<CoroutineLock> Wait(int time)
         {
             CoroutineLock coroutineLock = null;
             if (!this.isStart)
@@ -47,7 +48,7 @@ namespace ET
             if (time > 0)
             {
                 long tillTime = TimeInfo.Instance.ClientFrameTime() + time;
-                this.Root().GetComponent<TimerComponent>().NewOnceTimer(tillTime, TimerCoreInvokeType.CoroutineTimeout, waitCoroutineLock);
+                this.Root().GetNode<TimerNode>().NewOnceTimer(tillTime, TimerCoreInvokeType.CoroutineTimeout, waitCoroutineLock);
             }
             coroutineLock = await waitCoroutineLock.Wait();
             return coroutineLock;

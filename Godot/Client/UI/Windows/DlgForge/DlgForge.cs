@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgForge : Entity, IUILogic
     {
-        public DlgForgeViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgForgeViewComponent>();
+        public DlgForgeViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgForgeViewNode>();
         public long MakeQueueTimer;
         public ForgeQueueWidget Queue1 { get; private set; }
         public ForgeQueueWidget Queue2 { get; private set; }
@@ -22,10 +23,10 @@ namespace ET.Client
 
         public void ShowWindow(Entity contextData = null)
         {
-            this.Refresh().NoContext();
+            this.Refresh().Forget();
         }
 
-        public async ETTask Refresh()
+        public async UniTask Refresh()
         {
             await this.RefreshMakeQueue();
             if (this.IsDisposed)
@@ -36,22 +37,22 @@ namespace ET.Client
             this.RefreshMaterialCount();
         }
 
-        public async ETTask RefreshMakeQueue()
+        public async UniTask RefreshMakeQueue()
         {
-            ForgeComponent forge = this.Root().GetComponent<ForgeComponent>();
+            ForgeNode forge = this.Root().GetNode<ForgeNode>();
             await this.Queue1.Refresh(forge.GetProductionByIndex(0));
             await this.Queue2.Refresh(forge.GetProductionByIndex(1));
-            this.Root().GetComponent<TimerComponent>().Remove(ref this.MakeQueueTimer);
+            this.Root().GetNode<TimerNode>().Remove(ref this.MakeQueueTimer);
             int count = forge.GetMakingProductionQueueCount();
             if (count > 0)
             {
-                this.MakeQueueTimer = this.Root().GetComponent<TimerComponent>().NewOnceTimer(TimeInfo.Instance.ServerNow() + 1000, TimerInvokeType.MakeQueueUI, this);
+                this.MakeQueueTimer = this.Root().GetNode<TimerNode>().NewOnceTimer(TimeInfo.Instance.ServerNow() + 1000, TimerInvokeType.MakeQueueUI, this);
             }
         }
 
         public void RefreshProduction()
         {
-            NumericComponent numeric = UnitHelper.GetMyUnitNumericComponent(CurrentScenesComponent.CurrentScene(this.Root()));
+            NumericNode numeric = UnitHelper.GetMyUnitNumericNode(CurrentScenesNode.CurrentScene(this.Root()));
             if (numeric == null)
             {
                 return;
@@ -63,7 +64,7 @@ namespace ET.Client
 
         public void RefreshMaterialCount()
         {
-            NumericComponent numeric = UnitHelper.GetMyUnitNumericComponent(CurrentScenesComponent.CurrentScene(this.Root()));
+            NumericNode numeric = UnitHelper.GetMyUnitNumericNode(CurrentScenesNode.CurrentScene(this.Root()));
             if (numeric == null)
             {
                 return;
@@ -74,7 +75,7 @@ namespace ET.Client
 
         public void OnProductionRefreshHandler(Control item, int index)
         {
-            NumericComponent numeric = UnitHelper.GetMyUnitNumericComponent(CurrentScenesComponent.CurrentScene(this.Root()));
+            NumericNode numeric = UnitHelper.GetMyUnitNumericNode(CurrentScenesNode.CurrentScene(this.Root()));
             if (numeric == null)
             {
                 return;
@@ -100,7 +101,7 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnStartproductionhandler(int productionConfigId)
+        public async UniTask OnStartproductionhandler(int productionConfigId)
         {
             try
             {

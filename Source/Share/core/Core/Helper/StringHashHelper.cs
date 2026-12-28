@@ -1,7 +1,7 @@
 using System;
 using System.Text;
 
-namespace ET
+namespace Lemon
 {
     public static class StringHashHelper
     {

@@ -2,7 +2,7 @@ using System;
 using MongoDB.Bson.Serialization.Attributes;
 using TrueSync;
 
-namespace ET
+namespace Lemon
 {
     public static class LSWorldSystem
     {
@@ -77,19 +77,19 @@ namespace ET
             return LSEntityTypeHash.Get(this.GetType());
         }
 
-        public override long GetComponentLongHashCode(Type type)
+        public override long GetNodeLongHashCode(Type type)
         {
             return LSEntityTypeHash.Get(type);
         }
 
-        public new K AddComponent<K>(bool isFromPool = false) where K : LSEntity, new()
+        public new K AddNode<K>(bool isFromPool = false) where K : LSEntity, new()
         {
-            return this.AddComponentWithId<K>(this.GetId(), isFromPool);
+            return this.AddNodeWithId<K>(this.GetId(), isFromPool);
         }
 
-        public new K AddComponent<K, P1>(P1 p1, bool isFromPool = false) where K : LSEntity, IAwake<P1>, new()
+        public new K AddNode<K, P1>(P1 p1, bool isFromPool = false) where K : LSEntity, IAwake<P1>, new()
         {
-            return this.AddComponentWithId<K, P1>(this.GetId(), p1, isFromPool);
+            return this.AddNodeWithId<K, P1>(this.GetId(), p1, isFromPool);
         }
 
         public new T AddChild<T>(bool isFromPool = false) where T : LSEntity

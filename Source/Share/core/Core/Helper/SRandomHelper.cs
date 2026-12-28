@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     //
     // @brief: 自定义随机数

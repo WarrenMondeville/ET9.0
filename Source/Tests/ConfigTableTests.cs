@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 配表加载。
@@ -19,13 +20,13 @@ namespace ET.Tests
     {
         public ConfigTableTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         private static object GetCategory(Type categoryType)
         {
-            object category = EtTestReflection.GetSingletonInstance(categoryType);
+            object category = LemonTestReflection.GetSingletonInstance(categoryType);
             Assert.True(category != null, $"配置表 {categoryType.Name} 没有加载（Singleton.Instance 为空）");
             return category;
         }
@@ -33,8 +34,8 @@ namespace ET.Tests
         [Fact]
         public void ConfigBytes_EveryConfigTableHasData()
         {
-            Dictionary<Type, byte[]> bytes = EtTestHost.GetConfigBytes();
-            List<Type> configTypes = EtTestReflection.ConfigCategoryTypes();
+            Dictionary<Type, byte[]> bytes = LemonTestHost.GetConfigBytes();
+            List<Type> configTypes = LemonTestReflection.ConfigCategoryTypes();
 
             Assert.NotEmpty(configTypes);
             Assert.Equal(configTypes.Count, bytes.Count);
@@ -49,12 +50,12 @@ namespace ET.Tests
         [Fact]
         public void EveryConfigCategory_IsLoadedAsSingleton()
         {
-            List<Type> configTypes = EtTestReflection.ConfigCategoryTypes();
+            List<Type> configTypes = LemonTestReflection.ConfigCategoryTypes();
             List<string> missing = new();
 
             foreach (Type configType in configTypes)
             {
-                if (EtTestReflection.GetSingletonInstance(configType) == null)
+                if (LemonTestReflection.GetSingletonInstance(configType) == null)
                 {
                     missing.Add(configType.Name);
                 }
@@ -68,10 +69,10 @@ namespace ET.Tests
         {
             List<string> bad = new();
 
-            foreach (Type configType in EtTestReflection.ConfigCategoryTypes())
+            foreach (Type configType in LemonTestReflection.ConfigCategoryTypes())
             {
                 object category = GetCategory(configType);
-                IDictionary rows = EtTestReflection.GetRows(category);
+                IDictionary rows = LemonTestReflection.GetRows(category);
 
                 Assert.True(rows != null, $"{configType.Name}.GetAll() 返回 null");
                 Assert.True(rows.Count > 0, $"{configType.Name} 一行都没有");
@@ -135,7 +136,7 @@ namespace ET.Tests
         [Fact]
         public void ConfigMongoRoundTrip_KeepsAllRowsAndValues()
         {
-            foreach (Type configType in EtTestReflection.ConfigCategoryTypes())
+            foreach (Type configType in LemonTestReflection.ConfigCategoryTypes())
             {
                 // StartSceneConfigCategory 有已知缺陷，单独一条用例覆盖（见 KnownIssue_...）
                 if (configType == typeof (StartSceneConfigCategory))
@@ -144,7 +145,7 @@ namespace ET.Tests
                 }
 
                 object category = GetCategory(configType);
-                IDictionary rows = EtTestReflection.GetRows(category);
+                IDictionary rows = LemonTestReflection.GetRows(category);
 
                 byte[] bytes = MongoHelper.Serialize(category);
                 Assert.True(bytes.Length > 0, $"{configType.Name} 序列化后为空");
@@ -152,7 +153,7 @@ namespace ET.Tests
                 object clone = MongoHelper.Deserialize(configType, bytes, 0, bytes.Length);
                 Assert.NotNull(clone);
 
-                IDictionary clonedRows = EtTestReflection.GetRows(clone);
+                IDictionary clonedRows = LemonTestReflection.GetRows(clone);
                 Assert.Equal(rows.Count, clonedRows.Count);
             }
         }
@@ -163,7 +164,7 @@ namespace ET.Tests
             // 缺陷 CFG-1：StartSceneConfig 的 ActorId / Type 是 EndInit 里算出来的公开字段，
             // 没标 [BsonIgnore]，于是 Serialize(ToBson) 会把 ActorId 写进 BSON；
             // 而 ActorId 是 struct 且没有注册 BSON 序列化器，反序列化直接抛
-            // "Value class ET.ActorId cannot be deserialized"。
+            // "Value class Lemon.ActorId cannot be deserialized"。
             //
             // 为什么现在没炸：Config/Bytes 下现成的 .bytes 是导出器生成的，里面根本没有 ActorId 这个元素
             // （实测 1736 字节，不含 "ActorId"），加载路径只是"读"，不经过"写 → 读"。
@@ -181,14 +182,14 @@ namespace ET.Tests
         [Fact]
         public void KnownIssue_ServerConfigLoaderReload_SignatureMismatch()
         {
-            // 缺陷 CFG-2：共享层 ConfigLoader.Reload 用 `Invoke<GetOneConfigBytes, ETTask<byte[]>>` 取字节，
-            // 客户端 GetOneConfigBytes 返回 ETTask<byte[]>（对得上），
+            // 缺陷 CFG-2：共享层 ConfigLoader.Reload 用 `Invoke<GetOneConfigBytes, UniTask<byte[]>>` 取字节，
+            // 客户端 GetOneConfigBytes 返回 UniTask<byte[]>（对得上），
             // 服务端 Source/Server/statesync/Model/ConfigLoaderInvoker.cs 返回的是裸 byte[]，于是：
-            //   Invoke error6, not AInvokeHandler: 0 ET.ConfigLoader+GetOneConfigBytes ETTask`1[Byte[]]
+            //   Invoke error6, not AInvokeHandler: 0 Lemon.ConfigLoader+GetOneConfigBytes UniTask`1[Byte[]]
             // 后果：服务端控制台命令 ReloadConfig（ReloadConfigConsoleHandler）必然失败，热更配表不可用。
-            // 修法：把服务端那个 handler 的返回类型改成 ETTask<byte[]>（未改动，等确认）。
+            // 修法：把服务端那个 handler 的返回类型改成 UniTask<byte[]>（未改动，等确认）。
             Exception exception = Assert.ThrowsAny<Exception>(
-                    () => EtTestHost.RunSync(ConfigLoader.Instance.Reload(typeof (UnitConfig))));
+                    () => LemonTestHost.RunSync(ConfigLoader.Instance.Reload(typeof (UnitConfig))));
 
             Assert.Contains("Invoke error6", exception.Message);
         }
@@ -206,7 +207,7 @@ namespace ET.Tests
 
             object category = MongoHelper.Deserialize(typeof (UnitConfigCategory), bytes, 0, bytes.Length);
             Assert.NotNull(category);
-            Assert.Equal(13, EtTestReflection.GetRows(category).Count);
+            Assert.Equal(13, LemonTestReflection.GetRows(category).Count);
         }
 
         [Fact]
@@ -215,7 +216,7 @@ namespace ET.Tests
             int before = UnitConfigCategory.Instance.GetAll().Count;
 
             // 全量重载走的是 GetAllConfigBytes + LoadAsync（和启动同一条路径），不经过有缺陷的 Reload(Type)
-            EtTestHost.RunSync(ConfigLoader.Instance.LoadAsync());
+            LemonTestHost.RunSync(ConfigLoader.Instance.LoadAsync());
 
             Assert.Equal(before, UnitConfigCategory.Instance.GetAll().Count);
             Assert.Equal("Knight", UnitConfigCategory.Instance.Get(1001).PrefabName);
@@ -224,8 +225,8 @@ namespace ET.Tests
         [Fact]
         public void ConfigLoad_ProducesNoErrorLog()
         {
-            Assert.True(EtTestHost.Log.GetErrors().Length == 0,
-                    "加载配表期间产生了 Error 日志:\n" + string.Join("\n", EtTestHost.Log.GetErrors().Take(5)));
+            Assert.True(LemonTestHost.Log.GetErrors().Length == 0,
+                    "加载配表期间产生了 Error 日志:\n" + string.Join("\n", LemonTestHost.Log.GetErrors().Take(5)));
         }
     }
 }

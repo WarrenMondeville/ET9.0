@@ -1,9 +1,10 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [MessageHandler(SceneType.StateSync)]
     public class M2C_AllItemsListHander: MessageHandler<Scene, M2C_AllItemList>
     {
-        protected override async ETTask Run(Scene scene, M2C_AllItemList message)
+        protected override async UniTask Run(Scene scene, M2C_AllItemList message)
         {
             ItemHelper.Clear(scene.Root(), (ItemContainerType) message.ContainerType);
             for (int i = 0; i < message.ItemInfoList.Count; i++)
@@ -12,7 +13,7 @@ namespace ET.Client
                 ItemHelper.AddItem(scene.Root(), message.ItemInfoList[i], (ItemContainerType) message.ContainerType);
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

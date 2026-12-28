@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgRoles : Entity, IUILogic
     {
-        public DlgRolesViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgRolesViewComponent>();
+        public DlgRolesViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgRolesViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -24,7 +25,7 @@ namespace ET.Client
 
         public void RefreshRoleItems()
         {
-            RoleInfosComponent roleInfos = this.Root().GetComponent<RoleInfosComponent>();
+            RoleInfosNode roleInfos = this.Root().GetNode<RoleInfosNode>();
             if (roleInfos.CurrentRoleId == 0 && roleInfos.RoleInfos.Count > 0)
             {
                 roleInfos.CurrentRoleId = roleInfos.RoleInfos[0].Entity.Id;
@@ -34,7 +35,7 @@ namespace ET.Client
 
         public void OnRoleListRefreshHandler(Control item, int index)
         {
-            RoleInfosComponent roleInfos = this.Root().GetComponent<RoleInfosComponent>();
+            RoleInfosNode roleInfos = this.Root().GetNode<RoleInfosNode>();
             if (index < 0 || index >= roleInfos.RoleInfos.Count)
             {
                 return;
@@ -56,7 +57,7 @@ namespace ET.Client
             });
         }
 
-        public async ETTask OnCreateRoleClickHandler()
+        public async UniTask OnCreateRoleClickHandler()
         {
             string name = this.View.InputRoleName?.Text ?? "";
             if (string.IsNullOrWhiteSpace(name))
@@ -82,9 +83,9 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnDeleteRoleClickHandler()
+        public async UniTask OnDeleteRoleClickHandler()
         {
-            RoleInfosComponent roleInfos = this.Root().GetComponent<RoleInfosComponent>();
+            RoleInfosNode roleInfos = this.Root().GetNode<RoleInfosNode>();
             if (roleInfos.CurrentRoleId == 0)
             {
                 this.View.Status?.SetText("请选择要删除的角色");
@@ -109,9 +110,9 @@ namespace ET.Client
             }
         }
 
-        public async ETTask OnConfirmClickHandler()
+        public async UniTask OnConfirmClickHandler()
         {
-            RoleInfosComponent roleInfos = this.Root().GetComponent<RoleInfosComponent>();
+            RoleInfosNode roleInfos = this.Root().GetNode<RoleInfosNode>();
             if (roleInfos.CurrentRoleId == 0)
             {
                 this.View.Status?.SetText("请选择角色");

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace ET
+namespace Lemon
 {
     public partial class ForgeProductionConfigCategory
     {

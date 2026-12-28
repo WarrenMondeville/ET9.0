@@ -1,10 +1,11 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class ChatHelper
     {
-        public static async ETTask<int> SendMessage(Scene scene, string message)
+        public static async UniTask<int> SendMessage(Scene scene, string message)
         {
             if (string.IsNullOrEmpty(message))
             {
@@ -16,7 +17,7 @@ namespace ET.Client
             try
             {
                 chat2CSendChatInfo =
-                        await scene.GetComponent<ClientSenderComponent>().Call(C2Chat_SendChatInfo.Create().With(__m => { __m.ChatMessage = message; })) as
+                        await scene.GetNode<ClientSenderNode>().Call(C2Chat_SendChatInfo.Create().With(__m => { __m.ChatMessage = message; })) as
                                 Chat2C_SendChatInfo;
             }
             catch (Exception e)

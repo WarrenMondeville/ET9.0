@@ -3,7 +3,7 @@ using System;
 using System.IO;
 using NLog;
 
-namespace ET
+namespace Lemon
 {
     [Invoke]
     public class LogInvoker_NLog: AInvokeHandler<LogInvoker, ILog>

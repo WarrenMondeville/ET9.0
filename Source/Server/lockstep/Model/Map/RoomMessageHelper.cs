@@ -1,4 +1,4 @@
-namespace ET.Server
+namespace Lemon.Server
 {
     public static class RoomMessageHelper
     {
@@ -7,10 +7,10 @@ namespace ET.Server
             // 广播的消息不能被池回收
             (message as MessageObject).IsFromPool = false;
 
-            RoomServerComponent roomServerComponent = room.GetComponent<RoomServerComponent>();
+            RoomServerNode roomServerNode = room.GetNode<RoomServerNode>();
 
-            MessageLocationSenderComponent messageLocationSenderComponent = room.Root().GetComponent<MessageLocationSenderComponent>();
-            foreach (var kv in roomServerComponent.Children)
+            MessageLocationSenderNode messageLocationSenderNode = room.Root().GetNode<MessageLocationSenderNode>();
+            foreach (var kv in roomServerNode.Children)
             {
                 RoomPlayer roomPlayer = kv.Value as RoomPlayer;
 
@@ -19,7 +19,7 @@ namespace ET.Server
                     continue;
                 }
 
-                messageLocationSenderComponent.Get(LocationType.GateSession).Send(roomPlayer.Id, message);
+                messageLocationSenderNode.Get(LocationType.GateSession).Send(roomPlayer.Id, message);
             }
         }
     }

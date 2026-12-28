@@ -1,8 +1,9 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Net;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public partial class ProcessOuterSender: Entity, IAwake<IPEndPoint>, IUpdate, IDestroy
     {
@@ -75,15 +76,15 @@ namespace ET.Server
                 case ILocationRequest:
                 case IRequest:
                 {
-                    CallInner().NoContext();
+                    CallInner().Forget();
                     break;
 
-                    async ETTask CallInner()
+                    async UniTask CallInner()
                     {
                         IRequest req = (IRequest)message;
                         int rpcId = req.RpcId;
                         // 注意这里都不能抛异常，因为这里只是中转消息
-                        IResponse res = await fiber.Root.GetComponent<ProcessInnerSender>().Call(actorId, req, false);
+                        IResponse res = await fiber.Root.GetNode<ProcessInnerSender>().Call(actorId, req, false);
                         // 注意这里的response会在该协程执行完之后由ProcessInnerSender dispose。
                         actorId.Process = fromProcess;
                         res.RpcId = rpcId;
@@ -93,7 +94,7 @@ namespace ET.Server
                 }
                 default:
                 {
-                    fiber.Root.GetComponent<ProcessInnerSender>().Send(actorId, (IMessage)message);
+                    fiber.Root.GetNode<ProcessInnerSender>().Send(actorId, (IMessage)message);
                     break;
                 }
             }
@@ -116,7 +117,7 @@ namespace ET.Server
         {
             Session session = this.AddChildWithId<Session, AService>(channelId, this.AService);
             session.RemoteAddress = ipEndPoint;
-            //session.AddComponent<SessionIdleCheckerComponent, int, int, int>(NetThreadComponent.checkInteral, NetThreadComponent.recvMaxIdleTime, NetThreadComponent.sendMaxIdleTime);
+            //session.AddNode<SessionIdleCheckerNode, int, int, int>(NetThreadNode.checkInteral, NetThreadNode.recvMaxIdleTime, NetThreadNode.sendMaxIdleTime);
         }
 
         private Session CreateInner(long channelId, IPEndPoint ipEndPoint)
@@ -125,8 +126,8 @@ namespace ET.Server
             session.RemoteAddress = ipEndPoint;
             this.AService.Create(channelId, session.RemoteAddress);
 
-            //session.AddComponent<InnerPingComponent>();
-            //session.AddComponent<SessionIdleCheckerComponent, int, int, int>(NetThreadComponent.checkInteral, NetThreadComponent.recvMaxIdleTime, NetThreadComponent.sendMaxIdleTime);
+            //session.AddNode<InnerPingNode>();
+            //session.AddNode<SessionIdleCheckerNode, int, int, int>(NetThreadNode.checkInteral, NetThreadNode.recvMaxIdleTime, NetThreadNode.sendMaxIdleTime);
 
             return session;
         }
@@ -184,7 +185,7 @@ namespace ET.Server
             return ++this.RpcId;
         }
 
-        public async ETTask<IResponse> Call(ActorId actorId, IRequest iRequest, bool needException = true)
+        public async UniTask<IResponse> Call(ActorId actorId, IRequest iRequest, bool needException = true)
         {
             if (actorId == default)
             {
@@ -202,9 +203,9 @@ namespace ET.Server
 
             this.SendInner(actorId, iRequest as MessageObject);
 
-            async ETTask Timeout()
+            async UniTask Timeout()
             {
-                await fiber.Root.GetComponent<TimerComponent>().WaitAsync(ProcessOuterSender.TIMEOUT_TIME);
+                await fiber.Root.GetNode<TimerNode>().WaitAsync(ProcessOuterSender.TIMEOUT_TIME);
                 if (!this.requestCallback.Remove(rpcId, out MessageSenderStruct action))
                 {
                     return;
@@ -221,7 +222,7 @@ namespace ET.Server
                 }
             }
 
-            Timeout().NoContext();
+            Timeout().Forget();
 
             long beginTime = TimeInfo.Instance.ServerFrameTime();
 

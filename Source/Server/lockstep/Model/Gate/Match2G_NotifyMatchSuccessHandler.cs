@@ -1,14 +1,15 @@
-namespace ET.Server
+using Cysharp.Threading.Tasks;
+namespace Lemon.Server
 {
     [MessageHandler(SceneType.Gate)]
     public class Match2G_NotifyMatchSuccessHandler: MessageHandler<Player, Match2G_NotifyMatchSuccess>
     {
-        protected override async ETTask Run(Player player, Match2G_NotifyMatchSuccess message)
+        protected override async UniTask Run(Player player, Match2G_NotifyMatchSuccess message)
         {
-            player.AddComponent<PlayerRoomComponent>().RoomActorId = message.ActorId;
+            player.AddNode<PlayerRoomNode>().RoomActorId = message.ActorId;
 
-            player.GetComponent<PlayerSessionComponent>().Session.Send(message);
-            await ETTask.CompletedTask;
+            player.GetNode<PlayerSessionNode>().Session.Send(message);
+            await UniTask.CompletedTask;
         }
     }
 }

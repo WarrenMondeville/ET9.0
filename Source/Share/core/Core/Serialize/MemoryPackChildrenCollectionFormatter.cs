@@ -5,7 +5,7 @@ using MemoryPack;
 using MemoryPack.Formatters;
 
 #nullable enable
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 替换默认的SortedDictionaryFormatter

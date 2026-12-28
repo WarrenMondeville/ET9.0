@@ -1,23 +1,23 @@
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public class EntitySystem
     {
         private readonly Queue<EntityRef<Entity>> updateQueue = new();
         private readonly Queue<EntityRef<Entity>> lateUpdateQueue = new();
 
-        public virtual void RegisterSystem(Entity component)
+        public virtual void RegisterSystem(Entity node)
         {
-            if (component is IUpdate)
+            if (node is IUpdate)
             {
-                this.updateQueue.Enqueue(component);
+                this.updateQueue.Enqueue(node);
             }
 
-            if (component is ILateUpdate)
+            if (node is ILateUpdate)
             {
-                this.lateUpdateQueue.Enqueue(component);
+                this.lateUpdateQueue.Enqueue(node);
             }
         }
 
@@ -26,26 +26,26 @@ namespace ET
             int count = this.updateQueue.Count;
             while (count-- > 0)
             {
-                Entity component = this.updateQueue.Dequeue();
-                if (component == null)
+                Entity node = this.updateQueue.Dequeue();
+                if (node == null)
                 {
                     continue;
                 }
 
-                if (component.IsDisposed)
+                if (node.IsDisposed)
                 {
                     continue;
                 }
 
-                this.updateQueue.Enqueue(component);
+                this.updateQueue.Enqueue(node);
 
                 try
                 {
-                    ((IUpdate)component).Update();
+                    ((IUpdate)node).Update();
                 }
                 catch (Exception e)
                 {
-                    throw new Exception($"entity system update fail: {component.GetType().FullName}", e);
+                    throw new Exception($"entity system update fail: {node.GetType().FullName}", e);
                 }
             }
         }
@@ -55,26 +55,26 @@ namespace ET
             int count = this.lateUpdateQueue.Count;
             while (count-- > 0)
             {
-                Entity component = this.lateUpdateQueue.Dequeue();
-                if (component == null)
+                Entity node = this.lateUpdateQueue.Dequeue();
+                if (node == null)
                 {
                     continue;
                 }
 
-                if (component.IsDisposed)
+                if (node.IsDisposed)
                 {
                     continue;
                 }
 
-                this.lateUpdateQueue.Enqueue(component);
+                this.lateUpdateQueue.Enqueue(node);
 
                 try
                 {
-                    ((ILateUpdate)component).LateUpdate();
+                    ((ILateUpdate)node).LateUpdate();
                 }
                 catch (Exception e)
                 {
-                    throw new Exception($"entity system late update fail: {component.GetType().FullName}", e);
+                    throw new Exception($"entity system late update fail: {node.GetType().FullName}", e);
                 }
             }
         }

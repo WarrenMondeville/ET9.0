@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using MongoDB.Bson.Serialization.Attributes;
 
-namespace ET
+namespace Lemon
 {
     public class PackagesLock
     {
@@ -32,7 +32,7 @@ namespace ET
     
     public static class PackageHelper
     {
-        public static PackagesLock LoadEtPackagesLock(string unityDir)
+        public static PackagesLock LoadLemonPackagesLock(string unityDir)
         {
             string s = File.ReadAllText(Path.Combine(unityDir, "Packages/packages-lock.json"));
 

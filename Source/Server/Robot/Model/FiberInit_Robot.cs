@@ -1,18 +1,19 @@
-namespace ET.Client
+using Cysharp.Threading.Tasks;
+namespace Lemon.Client
 {
     [Invoke(SceneType.Robot)]
-    public class FiberInit_Robot: AInvokeHandler<FiberInit, ETTask>
+    public class FiberInit_Robot: AInvokeHandler<FiberInit, UniTask>
     {
-        public override async ETTask Handle(FiberInit fiberInit)
+        public override async UniTask Handle(FiberInit fiberInit)
         {
             Scene root = fiberInit.Fiber.Root;
-            root.AddComponent<MailBoxComponent, int>(MailBoxType.UnOrderedMessage);
-            root.AddComponent<TimerComponent>();
-            root.AddComponent<CoroutineLockComponent>();
-            root.AddComponent<ProcessInnerSender>();
-            root.AddComponent<PlayerComponent>();
-            root.AddComponent<CurrentScenesComponent>();
-            root.AddComponent<ObjectWait>();
+            root.AddNode<MailBoxNode, int>(MailBoxType.UnOrderedMessage);
+            root.AddNode<TimerNode>();
+            root.AddNode<CoroutineLockNode>();
+            root.AddNode<ProcessInnerSender>();
+            root.AddNode<PlayerNode>();
+            root.AddNode<CurrentScenesNode>();
+            root.AddNode<ObjectWait>();
             
             root.SceneType = SceneType.StateSync;
 
@@ -20,7 +21,7 @@ namespace ET.Client
             await LoginHelper.LoginByRouterAsync(root, "127.0.0.1:10101", root.Name, "");
             await EnterMapHelper.EnterMapAsync(root);
             
-            root.AddComponent<AIComponent, int>(1);
+            root.AddNode<AINode, int>(1);
         }
     }
 }

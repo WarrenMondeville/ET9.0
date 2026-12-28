@@ -5,7 +5,7 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.Loader;
 
-namespace ET
+namespace Lemon
 {
     public class CodeLoader: Singleton<CodeLoader>, ISingletonAwake
     {
@@ -24,7 +24,7 @@ namespace ET
             Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
             foreach (Assembly ass in assemblies)
             {
-                if (ass.GetName().Name == "ET.Model")
+                if (ass.GetName().Name == "Lemon.Model")
                 {
                     this.assembly = ass;
                     break;
@@ -40,7 +40,7 @@ namespace ET
             }
             World.Instance.AddSingleton<CodeTypes, Assembly[]>(codeAssemblies.ToArray());
 
-            IStaticMethod start = new StaticMethod(this.assembly, "ET.Entry", "Start");
+            IStaticMethod start = new StaticMethod(this.assembly, "Lemon.Entry", "Start");
             start.Run();
         }
 
@@ -48,17 +48,17 @@ namespace ET
         {
             assemblyLoadContext?.Unload();
             GC.Collect();
-            assemblyLoadContext = new AssemblyLoadContext("ET.Robot", true);
-            const string robotDll = "./Bin/ET.Robot.dll";
+            assemblyLoadContext = new AssemblyLoadContext("Lemon.Robot", true);
+            const string robotDll = "./Bin/Lemon.Robot.dll";
             if (File.Exists(robotDll))
             {
-                this.robotAssembly = LoadAssembly(assemblyLoadContext, robotDll, "./Bin/ET.Robot.pdb");
-                Log.Info("ET.Robot loaded, robot module enabled");
+                this.robotAssembly = LoadAssembly(assemblyLoadContext, robotDll, "./Bin/Lemon.Robot.pdb");
+                Log.Info("Lemon.Robot loaded, robot module enabled");
             }
             else
             {
                 this.robotAssembly = null;
-                Log.Warning("ET.Robot.dll not found, robot module disabled");
+                Log.Warning("Lemon.Robot.dll not found, robot module disabled");
             }
         }
 

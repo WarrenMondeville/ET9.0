@@ -1,4 +1,4 @@
-# ET9.0 — AI / 协作者入口
+# Lemon9.0 — AI / 协作者入口
 
 请先阅读 [Agent.md](Agent.md)。
 

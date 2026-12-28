@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgRoleInfo : Entity, IUILogic
     {
-        public DlgRoleInfoViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgRoleInfoViewComponent>();
+        public DlgRoleInfoViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgRoleInfoViewNode>();
         public ES_AttributeItem AttributeItem0 { get; private set; }
         public ES_AttributeItem AttributeItem1 { get; private set; }
         public ES_AttributeItem AttributeItem2 { get; private set; }
@@ -60,10 +61,10 @@ namespace ET.Client
         public void ShowWindow(Entity contextData = null)
         {
             this.Refresh();
-            this.RefreshEquipshowItems().NoContext();
+            this.RefreshEquipshowItems().Forget();
         }
 
-        public async ETTask RefreshEquipshowItems()
+        public async UniTask RefreshEquipshowItems()
         {
             await this.EquipHead.RefreshShowItem(EquipPosition.Head);
             await this.EquipClothes.RefreshShowItem(EquipPosition.Clothes);
@@ -75,20 +76,20 @@ namespace ET.Client
 
         public void Refresh()
         {
-            Scene currentScene = CurrentScenesComponent.CurrentScene(this.Root());
-            NumericComponent numericComponent = UnitHelper.GetMyUnitNumericComponent(currentScene);
-            if (numericComponent == null)
+            Scene currentScene = CurrentScenesNode.CurrentScene(this.Root());
+            NumericNode numericNode = UnitHelper.GetMyUnitNumericNode(currentScene);
+            if (numericNode == null)
             {
                 Log.Warning("DlgRoleInfo refresh skipped: my unit numeric not ready");
                 return;
             }
-            this.View.PowerText.SetText($"战力值: {numericComponent.GetAsLong(NumericType.CombatEffectiveness)}");
-            this.View.AttributePointText.SetText(numericComponent.GetAsInt(NumericType.AttributePoint).ToString());
+            this.View.PowerText.SetText($"战力值: {numericNode.GetAsLong(NumericType.CombatEffectiveness)}");
+            this.View.AttributePointText.SetText(numericNode.GetAsInt(NumericType.AttributePoint).ToString());
 
-            this.AttributeItem0.Refresh($"力量: {numericComponent.GetAsLong(NumericType.Power)}");
-            this.AttributeItem1.Refresh($"体力: {numericComponent.GetAsLong(NumericType.PhysicStrength)}");
-            this.AttributeItem2.Refresh($"敏捷: {numericComponent.GetAsLong(NumericType.Agile)}");
-            this.AttributeItem3.Refresh($"精神: {numericComponent.GetAsLong(NumericType.Spirit)}");
+            this.AttributeItem0.Refresh($"力量: {numericNode.GetAsLong(NumericType.Power)}");
+            this.AttributeItem1.Refresh($"体力: {numericNode.GetAsLong(NumericType.PhysicStrength)}");
+            this.AttributeItem2.Refresh($"敏捷: {numericNode.GetAsLong(NumericType.Agile)}");
+            this.AttributeItem3.Refresh($"精神: {numericNode.GetAsLong(NumericType.Spirit)}");
 
             int count = PlayerNumericConfigCategory.Instance.GetShowConfigCount();
             this.View.AttrsList.SetVisible(true, count);
@@ -97,16 +98,16 @@ namespace ET.Client
         public void OnAttrbuteItemRefreshHandler(Control item, int index)
         {
             PlayerNumericConfig config = PlayerNumericConfigCategory.Instance.GetConfigByIndex(index);
-            NumericComponent numericComponent = UnitHelper.GetMyUnitNumericComponent(CurrentScenesComponent.CurrentScene(this.Root()));
-            if (config == null || numericComponent == null)
+            NumericNode numericNode = UnitHelper.GetMyUnitNumericNode(CurrentScenesNode.CurrentScene(this.Root()));
+            if (config == null || numericNode == null)
             {
                 return;
             }
-            string value = numericComponent.GetAsLong(config.Id) + (config.isPercent == 0 ? "" : "%");
+            string value = numericNode.GetAsLong(config.Id) + (config.isPercent == 0 ? "" : "%");
             item.Find<Label>("E_attrdes")?.SetText($"{config.Name}:{value}");
         }
 
-        public async ETTask OnUpRoleLevelHandler()
+        public async UniTask OnUpRoleLevelHandler()
         {
             await NumericHelper.RequestUpRoleLevel(this.Root());
             this.Refresh();

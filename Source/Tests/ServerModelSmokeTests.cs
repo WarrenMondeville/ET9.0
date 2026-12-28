@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 服务端 Model 的"体检"用例：不针对具体业务，而是保证整块程序集是可用的。
@@ -18,14 +18,14 @@ namespace ET.Tests
     {
         public ServerModelSmokeTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         [Fact]
         public void ServerModelAssembly_LoadsWithoutTypeLoadErrors()
         {
-            Assembly assembly = EtTestReflection.ServerModelAssembly;
+            Assembly assembly = LemonTestReflection.ServerModelAssembly;
             Type[] types;
 
             try
@@ -55,7 +55,7 @@ namespace ET.Tests
             // [CodeProcess] 单例在初始化时就 Awake 了，这里确认关键几个都在
             Assert.NotNull(EventSystem.Instance);
             Assert.NotNull(MessageDispatcher.Instance);
-            Assert.NotNull(NumericWatcherComponent.Instance);
+            Assert.NotNull(NumericWatcherNode.Instance);
             Assert.NotNull(OpcodeType.Instance);
             Assert.NotNull(ObjectPool.Instance);
             Assert.NotNull(IdGenerater.Instance);
@@ -116,10 +116,10 @@ namespace ET.Tests
         }
 
         [Fact]
-        public void EtTestHost_LoadsEveryConfigTableFromDisk()
+        public void LemonTestHost_LoadsEveryConfigTableFromDisk()
         {
             // 兜底：如果 Config/Bytes 没生成或路径变了，这条会红，而不是让别的用例莫名其妙失败
-            Dictionary<Type, byte[]> bytes = EtTestHost.GetConfigBytes();
+            Dictionary<Type, byte[]> bytes = LemonTestHost.GetConfigBytes();
 
             Assert.NotEmpty(bytes);
             Assert.All(bytes, kv => Assert.True(kv.Value.Length > 0, $"{kv.Key.Name}.bytes 为空"));
@@ -128,7 +128,7 @@ namespace ET.Tests
         [Fact]
         public void BootProducesNoErrorLog()
         {
-            string[] errors = EtTestHost.Log.GetErrors();
+            string[] errors = LemonTestHost.Log.GetErrors();
             Assert.True(errors.Length == 0, "启动/加载期间产生 Error 日志:\n" + string.Join("\n", errors.Take(5)));
         }
     }

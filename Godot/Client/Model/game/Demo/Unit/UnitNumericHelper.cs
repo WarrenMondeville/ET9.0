@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     public static class UnitNumericHelper
     {
@@ -9,13 +9,13 @@ namespace ET
                 return false;
             }
 
-            NumericComponent numericComponent = unit.GetComponent<NumericComponent>();
-            if (numericComponent == null)
+            NumericNode numericNode = unit.GetNode<NumericNode>();
+            if (numericNode == null)
             {
                 return false;
             }
 
-            return numericComponent.GetAsInt(NumericType.IsAlive) == 1;
+            return numericNode.GetAsInt(NumericType.IsAlive) == 1;
         }
 
         public static void SetAlive(this Unit unit, bool isAlive)
@@ -25,13 +25,13 @@ namespace ET
                 return;
             }
 
-            NumericComponent numericComponent = unit.GetComponent<NumericComponent>();
-            if (numericComponent == null)
+            NumericNode numericNode = unit.GetNode<NumericNode>();
+            if (numericNode == null)
             {
                 return;
             }
 
-            numericComponent.Set(NumericType.IsAlive, isAlive? 1 : 0);
+            numericNode.Set(NumericType.IsAlive, isAlive? 1 : 0);
         }
     }
 }

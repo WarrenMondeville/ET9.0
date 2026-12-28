@@ -1,6 +1,6 @@
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class ItemHelper
     {
@@ -8,17 +8,17 @@ namespace ET.Client
         {
             if (itemContainerType == ItemContainerType.Bag)
             {
-                var bagComponent = zoneScene.GetComponent<BagComponent>();
-                var item = bagComponent.AddChildWithId<Item,int>( itemInfo.ItemUid ,itemInfo.ItemConfigId);
+                var bagNode = zoneScene.GetNode<BagNode>();
+                var item = bagNode.AddChildWithId<Item,int>( itemInfo.ItemUid ,itemInfo.ItemConfigId);
                 item?.FromMessage(itemInfo);
                 
-                zoneScene.GetComponent<BagComponent>().AddItem(item);
+                zoneScene.GetNode<BagNode>().AddItem(item);
             }else if (itemContainerType == ItemContainerType.Equip)
             {
-                var equipComponent = zoneScene.GetComponent<EquipmentsComponent>();
-                var item = equipComponent.AddChildWithId<Item,int>( itemInfo.ItemUid ,itemInfo.ItemConfigId);
+                var equipNode = zoneScene.GetNode<EquipmentsNode>();
+                var item = equipNode.AddChildWithId<Item,int>( itemInfo.ItemUid ,itemInfo.ItemConfigId);
                 item?.FromMessage(itemInfo);
-                zoneScene.GetComponent<EquipmentsComponent>().AddEquipItem(item);
+                zoneScene.GetNode<EquipmentsNode>().AddEquipItem(item);
             }
         }
 
@@ -27,10 +27,10 @@ namespace ET.Client
             Item item = GetItem(zoneScene, itemInfoItemUid, messageContainerType);
             if (messageContainerType== ItemContainerType.Bag)
             {
-                zoneScene.GetComponent<BagComponent>().RemoveItem(item);
+                zoneScene.GetNode<BagNode>().RemoveItem(item);
             }else if (messageContainerType==ItemContainerType.Equip)
             {
-                zoneScene.GetComponent<EquipmentsComponent>().UnEquipItem(item);
+                zoneScene.GetNode<EquipmentsNode>().UnEquipItem(item);
             }
         }
 
@@ -38,11 +38,11 @@ namespace ET.Client
         {
             if (type==ItemContainerType.Bag)
             {
-                zoneScene?.GetComponent<BagComponent>()?.Clear();
+                zoneScene?.GetNode<BagNode>()?.Clear();
             }
             else if (type == ItemContainerType.Equip)
             {
-                zoneScene?.GetComponent<EquipmentsComponent>()?.Clear();
+                zoneScene?.GetNode<EquipmentsNode>()?.Clear();
             }
         }
 
@@ -51,10 +51,10 @@ namespace ET.Client
             Item item = null;
             if (messageContainerType== ItemContainerType.Bag)
             {
-                item = zoneScene.GetComponent<BagComponent>().GetItemById(itemId);
+                item = zoneScene.GetNode<BagNode>().GetItemById(itemId);
             }else if (messageContainerType==ItemContainerType.Equip)
             {
-                item = zoneScene.GetComponent<EquipmentsComponent>().GetItemById(itemId);
+                item = zoneScene.GetNode<EquipmentsNode>().GetItemById(itemId);
             }
             return item;
         }

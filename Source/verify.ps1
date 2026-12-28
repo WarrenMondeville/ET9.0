@@ -5,7 +5,7 @@
     [switch]$SkipBuild
 )
 
-# ET9.0 verify script: server/tools tests, Godot client model tests, Godot build and text hygiene.
+# Lemon9.0 verify script: server/tools tests, Godot client model tests, Godot build and text hygiene.
 $ErrorActionPreference = "Stop"
 $sourceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $sourceRoot
@@ -73,20 +73,20 @@ function Test-Encoding {
     if ($badEol.Count -eq 0) { Ok "no mixed line endings" } else { $badEol | Select-Object -First 30 | ForEach-Object { Fail $_ }; Fail "EOL issues: $($badEol.Count)" }
 }
 
-Step "ET9.0 verify (scope=$Scope)"
+Step "Lemon9.0 verify (scope=$Scope)"
 Write-Host "repo: $repoRoot"
 & dotnet --version
 
 if (-not $SkipBuild) {
-    if ($Scope -in @("All", "Server")) { Invoke-Build "Source/Server/App/ET.App.csproj" }
+    if ($Scope -in @("All", "Server")) { Invoke-Build "Source/Server/App/Lemon.App.csproj" }
     if ($Scope -in @("All", "Tools")) {
-        Invoke-Build "Source/Tools/excel/ET.ExcelExporter.csproj"
-        Invoke-Build "Source/Tools/proto/ET.Proto2CS.csproj"
+        Invoke-Build "Source/Tools/excel/Lemon.ExcelExporter.csproj"
+        Invoke-Build "Source/Tools/proto/Lemon.Proto2CS.csproj"
     }
-    if ($Scope -in @("All", "Tests")) { Invoke-DotnetTest "Source/Tests/ET.Tests.csproj" $repoRoot }
+    if ($Scope -in @("All", "Tests")) { Invoke-DotnetTest "Source/Tests/Lemon.Tests.csproj" $repoRoot }
     if ($Scope -in @("All", "ClientModel")) {
         & (Join-Path $PSScriptRoot "sync-godot-assets.ps1") -RepoRoot $repoRoot
-        Invoke-DotnetTest "Tests/ET.ClientModel.Tests/ET.ClientModel.Tests.csproj" (Join-Path $repoRoot "Godot")
+        Invoke-DotnetTest "Tests/Lemon.ClientModel.Tests/Lemon.ClientModel.Tests.csproj" (Join-Path $repoRoot "Godot")
     }
     if ($Scope -in @("All", "GodotBuild")) {
         & (Join-Path $PSScriptRoot "build-godot.ps1") -GodotHome $GodotHome

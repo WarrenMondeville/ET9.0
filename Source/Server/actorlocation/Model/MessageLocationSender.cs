@@ -1,7 +1,7 @@
 using System.IO;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     // 知道对方的Id，使用这个类发actor消息
     public partial class MessageLocationSender: Entity, IAwake, IDestroy

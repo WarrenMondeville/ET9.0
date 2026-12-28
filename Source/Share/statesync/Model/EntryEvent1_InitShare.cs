@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using Unity.Mathematics;
 
-namespace ET
+namespace Lemon
 {
     [Event(SceneType.StateSync)]
     public class EntryEvent1_InitShare: AEvent<Scene, EntryEvent1>
@@ -9,13 +10,13 @@ namespace ET
         // MongoDB 对同一类型重复 RegisterSerializer 会抛异常，所以只注册一次。
         private static bool bsonStructsRegistered;
 
-        protected override async ETTask Run(Scene root, EntryEvent1 args)
+        protected override async UniTask Run(Scene root, EntryEvent1 args)
         {
-            root.AddComponent<TimerComponent>();
-            root.AddComponent<CoroutineLockComponent>();
-            root.AddComponent<ObjectWait>();
-            root.AddComponent<MailBoxComponent, int>(MailBoxType.UnOrderedMessage);
-            root.AddComponent<ProcessInnerSender>();
+            root.AddNode<TimerNode>();
+            root.AddNode<CoroutineLockNode>();
+            root.AddNode<ObjectWait>();
+            root.AddNode<MailBoxNode, int>(MailBoxType.UnOrderedMessage);
+            root.AddNode<ProcessInnerSender>();
 
             if (!bsonStructsRegistered)
             {
@@ -26,7 +27,7 @@ namespace ET
                 bsonStructsRegistered = true;
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

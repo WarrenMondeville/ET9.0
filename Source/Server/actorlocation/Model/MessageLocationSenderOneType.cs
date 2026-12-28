@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using MongoDB.Bson;
 using System.IO;
 using System;
-namespace ET.Server
+namespace Lemon.Server
 {
     
     public partial class MessageLocationSenderOneType: Entity, IAwake, IDestroy
@@ -30,17 +31,17 @@ namespace ET.Server
         {
             // 每10s扫描一次过期的actorproxy进行回收,过期时间是2分钟
             // 可能由于bug或者进程挂掉，导致ActorLocationSender发送的消息没有确认，结果无法自动删除，每一分钟清理一次这种ActorLocationSender
-            this.CheckTimer = this.Root().GetComponent<TimerComponent>().NewRepeatedTimer(10 * 1000, TimerInvokeType.MessageLocationSenderChecker, this);
+            this.CheckTimer = this.Root().GetNode<TimerNode>().NewRepeatedTimer(10 * 1000, TimerInvokeType.MessageLocationSenderChecker, this);
         }
 
         public void Destroy()
         {
-            this.Root().GetComponent<TimerComponent>()?.Remove(ref this.CheckTimer);
+            this.Root().GetNode<TimerNode>()?.Remove(ref this.CheckTimer);
         }
 
         private void Check()
         {
-            using ListComponent<long> list = ListComponent<long>.Create();
+            using ListNode<long> list = ListNode<long>.Create();
 
             long timeNow = TimeInfo.Instance.ServerNow();
             foreach ((long key, Entity value) in this.Children)
@@ -91,10 +92,10 @@ namespace ET.Server
         // 发送过去找不到actor不会重试,用此方法，你得保证actor提前注册好了location
         public void Send(long entityId, IMessage message)
         {
-            this.SendInner(entityId, message).NoContext();
+            this.SendInner(entityId, message).Forget();
         }
 
-        private async ETTask SendInner(long entityId, IMessage message)
+        private async UniTask SendInner(long entityId, IMessage message)
         {
             MessageLocationSender messageLocationSender = this.GetOrCreate(entityId);
 
@@ -102,7 +103,7 @@ namespace ET.Server
 
             long instanceId = messageLocationSender.InstanceId;
 
-            using (await root.GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.MessageLocationSender, entityId))
+            using (await root.GetNode<CoroutineLockNode>().Wait(CoroutineLockType.MessageLocationSender, entityId))
             {
                 if (messageLocationSender.InstanceId != instanceId)
                 {
@@ -111,7 +112,7 @@ namespace ET.Server
 
                 if (messageLocationSender.ActorId == default)
                 {
-                    messageLocationSender.ActorId = await root.GetComponent<LocationProxyComponent>().Get((int)this.Id, messageLocationSender.Id);
+                    messageLocationSender.ActorId = await root.GetNode<LocationProxyNode>().Get((int)this.Id, messageLocationSender.Id);
                     if (messageLocationSender.InstanceId != instanceId)
                     {
                         throw new RpcException(ErrorCode.ERR_ActorLocationSenderTimeout2, $"{message}");
@@ -119,13 +120,13 @@ namespace ET.Server
                 }
 
                 messageLocationSender.LastSendOrRecvTime = TimeInfo.Instance.ServerNow();
-                root.GetComponent<MessageSender>().Send(messageLocationSender.ActorId, message);
+                root.GetNode<MessageSender>().Send(messageLocationSender.ActorId, message);
             }
         }
 
         // 发给不会改变位置的actorlocation用这个，这种actor消息不会阻塞发送队列，性能更高，发送过去找不到actor不会重试
         // 发送过去找不到actor不会重试,用此方法，你得保证actor提前注册好了location
-        public async ETTask<IResponse> Call(long entityId, IRequest request)
+        public async UniTask<IResponse> Call(long entityId, IRequest request)
         {
             MessageLocationSender messageLocationSender = this.GetOrCreate(entityId);
 
@@ -133,7 +134,7 @@ namespace ET.Server
 
             long instanceId = messageLocationSender.InstanceId;
 
-            using (await root.GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.MessageLocationSender, entityId))
+            using (await root.GetNode<CoroutineLockNode>().Wait(CoroutineLockType.MessageLocationSender, entityId))
             {
                 if (messageLocationSender.InstanceId != instanceId)
                 {
@@ -142,7 +143,7 @@ namespace ET.Server
 
                 if (messageLocationSender.ActorId == default)
                 {
-                    messageLocationSender.ActorId = await root.GetComponent<LocationProxyComponent>().Get((int)this.Id, messageLocationSender.Id);
+                    messageLocationSender.ActorId = await root.GetNode<LocationProxyNode>().Get((int)this.Id, messageLocationSender.Id);
                     if (messageLocationSender.InstanceId != instanceId)
                     {
                         throw new RpcException(ErrorCode.ERR_ActorLocationSenderTimeout2, $"{request}");
@@ -151,22 +152,22 @@ namespace ET.Server
             }
 
             messageLocationSender.LastSendOrRecvTime = TimeInfo.Instance.ServerNow();
-            return await root.GetComponent<MessageSender>().Call(messageLocationSender.ActorId, request);
+            return await root.GetNode<MessageSender>().Call(messageLocationSender.ActorId, request);
         }
 
         public void Send(long entityId, ILocationMessage message)
         {
-            this.Call(entityId, message).NoContext();
+            this.Call(entityId, message).Forget();
         }
 
-        public async ETTask<IResponse> Call(long entityId, ILocationRequest iRequest)
+        public async UniTask<IResponse> Call(long entityId, ILocationRequest iRequest)
         {
             MessageLocationSender messageLocationSender = this.GetOrCreate(entityId);
 
             Scene root = this.Root();
             Type iRequestType = iRequest.GetType();
             long actorLocationSenderInstanceId = messageLocationSender.InstanceId;
-            using (await root.GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.MessageLocationSender, entityId))
+            using (await root.GetNode<CoroutineLockNode>().Wait(CoroutineLockType.MessageLocationSender, entityId))
             {
                 if (messageLocationSender.InstanceId != actorLocationSenderInstanceId)
                 {
@@ -190,7 +191,7 @@ namespace ET.Server
             }
         }
 
-        private async ETTask<IResponse> CallInner(MessageLocationSender messageLocationSender, IRequest iRequest)
+        private async UniTask<IResponse> CallInner(MessageLocationSender messageLocationSender, IRequest iRequest)
         {
             int failTimes = 0;
             long instanceId = messageLocationSender.InstanceId;
@@ -203,7 +204,7 @@ namespace ET.Server
             {
                 if (messageLocationSender.ActorId == default)
                 {
-                    messageLocationSender.ActorId = await root.GetComponent<LocationProxyComponent>().Get((int)this.Id, messageLocationSender.Id);
+                    messageLocationSender.ActorId = await root.GetNode<LocationProxyNode>().Get((int)this.Id, messageLocationSender.Id);
                     if (messageLocationSender.InstanceId != instanceId)
                     {
                         throw new RpcException(ErrorCode.ERR_ActorLocationSenderTimeout2, $"{iRequest}");
@@ -214,7 +215,7 @@ namespace ET.Server
                 {
                     return MessageHelper.CreateResponse(requestType, 0, ErrorCode.ERR_NotFoundActor);
                 }
-                IResponse response = await root.GetComponent<MessageSender>().Call(messageLocationSender.ActorId, iRequest, needException: false);
+                IResponse response = await root.GetNode<MessageSender>().Call(messageLocationSender.ActorId, iRequest, needException: false);
 
                 if (messageLocationSender.InstanceId != instanceId)
                 {
@@ -237,7 +238,7 @@ namespace ET.Server
                         }
 
                         // 等待0.5s再发送
-                        await root.GetComponent<TimerComponent>().WaitAsync(500);
+                        await root.GetNode<TimerNode>().WaitAsync(500);
                         if (messageLocationSender.InstanceId != instanceId)
                         {
                             throw new RpcException(ErrorCode.ERR_ActorLocationSenderTimeout4, $"{requestType.FullName}");
@@ -265,7 +266,7 @@ namespace ET.Server
     }
     
     
-    public partial class MessageLocationSenderComponent: Entity, IAwake
+    public partial class MessageLocationSenderNode: Entity, IAwake
     {
         public long CheckTimer;
 

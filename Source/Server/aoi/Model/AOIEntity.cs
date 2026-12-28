@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Unity.Mathematics;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public partial class AOIEntity: Entity, IAwake<int, float3>, IDestroy
     {
@@ -50,12 +50,12 @@ namespace ET.Server
         public void Awake(int distance, float3 pos)
         {
             this.ViewDistance = distance;
-            this.Scene().GetComponent<AOIManagerComponent>().Add(this, pos.x, pos.z);
+            this.Scene().GetNode<AOIManagerNode>().Add(this, pos.x, pos.z);
         }
 
         public void Destroy()
         {
-            this.Scene().GetComponent<AOIManagerComponent>()?.Remove(this);
+            this.Scene().GetNode<AOIManagerNode>()?.Remove(this);
             this.ViewDistance = 0;
             this.SeeUnits.Clear();
             this.SeePlayers.Clear();

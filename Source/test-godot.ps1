@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     把客户端 Model/协议/配表用例集中到
-    Godot/Tests/ET.ClientModel.Tests（net10.0 + NUnit）。测试前先同步客户端配表字节到
+    Godot/Tests/Lemon.ClientModel.Tests（net10.0 + NUnit）。测试前先同步客户端配表字节到
     Godot/Assets/Config/Bytes/c，再由测试工程复制到输出目录 TestData 下运行。
 #>
 param(
@@ -19,7 +19,7 @@ if (-not $SkipSync) {
 
 Push-Location (Join-Path $repoRoot "Godot")
 try {
-    & dotnet test "Tests\ET.ClientModel.Tests\ET.ClientModel.Tests.csproj" --nologo
+    & dotnet test "Tests\Lemon.ClientModel.Tests\Lemon.ClientModel.Tests.csproj" --nologo
     if ($LASTEXITCODE -ne 0) {
         throw "Godot client model tests failed (exit code $LASTEXITCODE)"
     }

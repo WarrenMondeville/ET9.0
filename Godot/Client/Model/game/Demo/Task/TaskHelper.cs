@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class TaskHelper
     {
-        public static async ETTask<int> GetTaskReward(Scene zoneScene, int id)
+        public static async UniTask<int> GetTaskReward(Scene zoneScene, int id)
         {
-            TaskInfo taskInfo = zoneScene.GetComponent<TaskComponent>().GetTaskInfoById(id);
+            TaskInfo taskInfo = zoneScene.GetNode<TaskNode>().GetTaskInfoById(id);
             if (taskInfo == null || taskInfo.IsDisposed)
             {
                 return ErrorCode.ERR_NoTaskInfoExsit;
@@ -21,7 +22,7 @@ namespace ET.Client
             try
             {
                 m2CRecieveTaskreward =
-                        await zoneScene.GetComponent<ClientSenderComponent>().Call(C2M_RecieveTaskreward.Create().With(__m => { __m.TaskConfigId = id; })) as
+                        await zoneScene.GetNode<ClientSenderNode>().Call(C2M_RecieveTaskreward.Create().With(__m => { __m.TaskConfigId = id; })) as
                                 M2C_RecieveTaskreward;
             }
             catch (Exception e)
@@ -30,7 +31,7 @@ namespace ET.Client
                 return ErrorCode.ERR_NetWorkError;
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
             return 0;
         }
     }

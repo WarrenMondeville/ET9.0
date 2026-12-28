@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// LSWorld 的帧更新队列。按 id 排序后依次调用 ILSUpdate.LSUpdate()，

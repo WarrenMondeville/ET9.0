@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
 	/// <summary>
 	/// 每个Config的基类

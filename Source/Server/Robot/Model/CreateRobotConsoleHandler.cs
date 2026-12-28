@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using CommandLine;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [ConsoleHandler(ConsoleMode.CreateRobot)]
     public class CreateRobotConsoleHandler: IConsoleHandler
     {
-        public async ETTask Run(Fiber fiber, ModeContex contex, string content)
+        public async UniTask Run(Fiber fiber, ModeContex contex, string content)
         {
             switch (content)
             {
@@ -23,22 +24,22 @@ namespace ET.Server
                             .WithNotParsed(error => throw new Exception($"CreateRobotArgs error!"))
                             .WithParsed(o => { options = o; });
 
-                    RobotManagerComponent robotManagerComponent =
-                            fiber.Root.GetComponent<RobotManagerComponent>() ?? fiber.Root.AddComponent<RobotManagerComponent>();
+                    RobotManagerNode robotManagerNode =
+                            fiber.Root.GetNode<RobotManagerNode>() ?? fiber.Root.AddNode<RobotManagerNode>();
 
                     // 创建机器人
-                    TimerComponent timerComponent = fiber.Root.GetComponent<TimerComponent>();
+                    TimerNode timerNode = fiber.Root.GetNode<TimerNode>();
                     for (int i = 0; i < options.Num; ++i)
                     {
-                        await robotManagerComponent.NewRobot($"Robot_{i}");
+                        await robotManagerNode.NewRobot($"Robot_{i}");
                         Log.Console($"create robot {i}");
-                        await timerComponent.WaitAsync(2000);
+                        await timerNode.WaitAsync(2000);
                     }
                     break;
                 }
             }
-            contex.Parent.RemoveComponent<ModeContex>();
-            await ETTask.CompletedTask;
+            contex.Parent.RemoveNode<ModeContex>();
+            await UniTask.CompletedTask;
         }
     }
 }

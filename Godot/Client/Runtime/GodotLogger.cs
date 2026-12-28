@@ -2,7 +2,7 @@ using System;
 using System.Runtime.CompilerServices;
 using Godot;
 
-namespace ET
+namespace Lemon
 {
     [Invoke]
     public class LogInvoker_Godot : AInvokeHandler<LogInvoker, ILog>

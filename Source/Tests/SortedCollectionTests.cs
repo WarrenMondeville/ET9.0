@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
-    /// ET 自带的 SortedDictionary / SortedSet 常用于配置与实体集合；
+    /// Lemon 自带的 SortedDictionary / SortedSet 常用于配置与实体集合；
     /// 这两条用例覆盖“有序遍历”和“只读遍历”两个最容易回归的行为。
     /// </summary>
     public class SortedCollectionTests

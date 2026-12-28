@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        Lemon9.0 单元测试工程（net10.0 + xUnit）。
+
+        覆盖范围：
+          1. 共享核心 Source/Share/*/Core —— 直接引用 Source/Tools/core/Lemon.Core.csproj；
+          2. 服务端 Model（Source/Share/*/Model + Source/Server/*/Model）—— 引用 Source/Server/Lemon.Model.csproj，
+             由 Infrastructure/LemonTestHost.cs 拉起一个进程内 World（等价 Init.Start + Entry.StartAsync，不开网络），
+             跑配表加载、协议序列化、消息分发、AOI、数值、移动、实体生命周期等用例。
+
+        客户端模型/协议/配表测试在 Godot/Tests/Lemon.ClientModel.Tests（net10.0 + NUnit）单独运行
+        （加载需要 Unity 安装目录下的参考程序集），并且与服务端程序集同名 Lemon.Model，无法在同一个测试工程里共存；
+        客户端要接进来需要单独开 Lemon.Tests.Client 工程。
+        Unity/编辑器相关逻辑仍走 Source/verify.ps1 + 手动 Play。
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>disable</Nullable>
+        <LangVersion>12</LangVersion>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <RootNamespace>Lemon.Tests</RootNamespace>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+        <DefineConstants>DOTNET</DefineConstants>
+        <Optimize>false</Optimize>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+        <DefineConstants>DOTNET</DefineConstants>
+        <Optimize>true</Optimize>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+        <PackageReference Include="xunit" Version="2.9.3" />
+        <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Tools\core\Lemon.Core.csproj" />
+        <!-- 服务端 Model：被测主体（配表、协议、AOI、数值、实体逻辑都在这里） -->
+        <ProjectReference Include="..\Server\Lemon.Model.csproj" />
+    </ItemGroup>
+
+</Project>

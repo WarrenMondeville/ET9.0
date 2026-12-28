@@ -1,11 +1,12 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageHandler(SceneType.Gate)]
     public class R2G_GetLogingateKeyHandler: MessageHandler<Scene, R2G_GetLoginGateKey, G2R_GetLoginGateKey>
     {
-        protected override async ETTask Run(Scene scene, R2G_GetLoginGateKey request, G2R_GetLoginGateKey response)
+        protected override async UniTask Run(Scene scene, R2G_GetLoginGateKey request, G2R_GetLoginGateKey response)
         {
             if (scene.SceneType != SceneType.Gate)
             {
@@ -15,10 +16,10 @@ namespace ET.Server
             }
 
             string key = TimeInfo.Instance.ServerNow().ToString() + RandomGenerator.RandInt64().ToString();
-            scene.GetComponent<GateSessionKeyComponent>().Remove(request.AccountId);
-            scene.GetComponent<GateSessionKeyComponent>().Add(request.AccountId, key);
+            scene.GetNode<GateSessionKeyNode>().Remove(request.AccountId);
+            scene.GetNode<GateSessionKeyNode>().Add(request.AccountId, key);
             response.GateSessionKey = key.ToString();
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

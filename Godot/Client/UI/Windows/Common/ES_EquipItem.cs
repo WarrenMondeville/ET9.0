@@ -1,8 +1,9 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class ES_EquipItem : Entity, IAwake<Control>, IDestroy
     {
@@ -23,14 +24,14 @@ namespace ET.Client
             this.root?.Find<BaseButton>("E_Quality")?.AddListenerAsync(() => this.OnSelectedHandler(pos));
         }
 
-        private async ETTask OnSelectedHandler(EquipPosition pos)
+        private async UniTask OnSelectedHandler(EquipPosition pos)
         {
-            Item item = this.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
+            Item item = this.Root().GetNode<EquipmentsNode>().GetEquipItemByPosition(pos);
             if (item == null)
             {
                 return;
             }
-            UIComponent ui = this.Root().GetComponent<UIComponent>();
+            UINode ui = this.Root().GetNode<UINode>();
             await ui.ShowWindowAsync(WindowID.WindowID_ItemProp);
             DlgItemProp dlgItemProp = ui.GetDlgLogic<DlgItemProp>();
             if (dlgItemProp != null)
@@ -39,20 +40,20 @@ namespace ET.Client
             }
         }
 
-        public async ETTask RefreshShowItem(EquipPosition pos)
+        public async UniTask RefreshShowItem(EquipPosition pos)
         {
-            Item item = this.Root().GetComponent<EquipmentsComponent>().GetEquipItemByPosition(pos);
+            Item item = this.Root().GetNode<EquipmentsNode>().GetEquipItemByPosition(pos);
             this.root?.Find<TextureRect>("E_Icon")?.SetIcon(item != null ? item.Config.Icon : null);
             this.root?.Find<BaseButton>("E_Quality")?.SetTooltipText(item != null ? item.Config.Name : "");
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
 
-        public async ETTask RefreshShowItem(int configId)
+        public async UniTask RefreshShowItem(int configId)
         {
             ItemConfig config = ItemConfigCategory.Instance.Get(configId);
             this.root?.Find<TextureRect>("E_Icon")?.SetIcon(config != null ? config.Icon : null);
             this.root?.Find<BaseButton>("E_Quality")?.SetTooltipText(config != null ? config.Name : "");
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

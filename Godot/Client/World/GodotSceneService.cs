@@ -1,16 +1,17 @@
+using Cysharp.Threading.Tasks;
 using System;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class GodotSceneService
     {
-        public static async ETTask ChangeSceneAsync(ResourcesLoaderComponent loader, string sceneName)
+        public static async UniTask ChangeSceneAsync(ResourcesLoaderNode loader, string sceneName)
         {
-            GlobalComponent global = GlobalComponent.Instance;
+            GlobalNode global = GlobalNode.Instance;
             if (global == null)
             {
-                Log.Error("GlobalComponent is null when changing godot scene");
+                Log.Error("GlobalNode is null when changing godot scene");
                 return;
             }
 

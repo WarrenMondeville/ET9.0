@@ -1,7 +1,7 @@
 using MongoDB.Bson.Serialization.Attributes;
 using TrueSync;
 
-namespace ET
+namespace Lemon
 {
     public partial class LSUnit: LSEntity, ISerializeToEntity
     {

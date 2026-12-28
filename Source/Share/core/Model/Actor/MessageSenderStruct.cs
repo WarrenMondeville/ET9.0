@@ -1,7 +1,8 @@
 using System;
 using System.IO;
+using Cysharp.Threading.Tasks;
 
-namespace ET
+namespace Lemon
 {
     // 知道对方的instanceId，使用这个类发actor消息
     public readonly struct MessageSenderStruct
@@ -10,7 +11,7 @@ namespace ET
         
         public Type RequestType { get; }
         
-        private readonly ETTask<IResponse> tcs;
+        private readonly UniTaskCompletionSource<IResponse> tcs;
 
         public bool NeedException { get; }
         
@@ -20,23 +21,23 @@ namespace ET
             
             this.RequestType = requestType;
             
-            this.tcs = ETTask<IResponse>.Create(true);
+            this.tcs = new UniTaskCompletionSource<IResponse>();
             this.NeedException = needException;
         }
         
         public void SetResult(IResponse response)
         {
-            this.tcs.SetResult(response);
+            this.tcs.TrySetResult(response);
         }
         
         public void SetException(Exception exception)
         {
-            this.tcs.SetException(exception);
+            this.tcs.TrySetException(exception);
         }
 
-        public async ETTask<IResponse> Wait()
+        public UniTask<IResponse> Wait()
         {
-            return await this.tcs;
+            return this.tcs.Task;
         }
 
         public void Run(IResponse response)

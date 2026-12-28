@@ -1,13 +1,14 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Threading.Tasks;
-using ET.EventType;
+using Lemon.EventType;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static class ForgeHelper
     {
         //请求开始生产物品
-        public static async ETTask<int> StartProduction(Scene scene, int productionId)
+        public static async UniTask<int> StartProduction(Scene scene, int productionId)
         {
             //判定生成配方是否存在
             if (!ForgeProductionConfigCategory.Instance.Contain(productionId))
@@ -17,7 +18,7 @@ namespace ET.Client
             
             //判定生产材料数量是否满足
             var config = ForgeProductionConfigCategory.Instance.Get(productionId);
-            int materialCount = UnitHelper.GetMyUnitNumericComponent(CurrentScenesComponent.CurrentScene(scene)).GetAsInt(config.ConsumId);
+            int materialCount = UnitHelper.GetMyUnitNumericNode(CurrentScenesNode.CurrentScene(scene)).GetAsInt(config.ConsumId);
             if (materialCount<config.ConsumeCount)
             {
                 return ErrorCode.ERR_ConsumNotEnough;
@@ -26,7 +27,7 @@ namespace ET.Client
             M2C_StartProduction msg = null;
             try
             {
-                msg = await scene.GetComponent<ClientSenderComponent>().Call(C2M_StartProduction.Create().With(__m => { __m.ConfigId = productionId; })) as M2C_StartProduction;
+                msg = await scene.GetNode<ClientSenderNode>().Call(C2M_StartProduction.Create().With(__m => { __m.ConfigId = productionId; })) as M2C_StartProduction;
             }
             catch (Exception e)
             {
@@ -39,14 +40,14 @@ namespace ET.Client
                 return msg.Error;
             }
 
-            scene.GetComponent<ForgeComponent>().AddOrUpdateProductionQueue(msg.ProductionProto);
+            scene.GetNode<ForgeNode>().AddOrUpdateProductionQueue(msg.ProductionProto);
             return ErrorCode.ERR_Success;
         }
 
         //请求获取生产好的物品
         public static async Task<int> RecievedProductionItem(Scene zoneScene, long productionId)
         {
-            if (zoneScene.GetComponent<BagComponent>().IsMaxLoad())
+            if (zoneScene.GetNode<BagNode>().IsMaxLoad())
             {
                 return ErrorCode.ERR_BagmaxLoadError;
             }
@@ -54,7 +55,7 @@ namespace ET.Client
             M2C_ReceiveProduction msg = null;
             try
             {
-                msg = await zoneScene.GetComponent<ClientSenderComponent>().Call(C2M_ReceiveProduction.Create().With(__m => { __m.ProductionId = productionId; })) as M2C_ReceiveProduction;
+                msg = await zoneScene.GetNode<ClientSenderNode>().Call(C2M_ReceiveProduction.Create().With(__m => { __m.ProductionId = productionId; })) as M2C_ReceiveProduction;
             }
             catch (Exception e)
             {
@@ -66,7 +67,7 @@ namespace ET.Client
             {
                 return msg.Error;
             }
-            zoneScene.GetComponent<ForgeComponent>().AddOrUpdateProductionQueue(msg.ProductionProto);
+            zoneScene.GetNode<ForgeNode>().AddOrUpdateProductionQueue(msg.ProductionProto);
             
             return msg.Error;
         }

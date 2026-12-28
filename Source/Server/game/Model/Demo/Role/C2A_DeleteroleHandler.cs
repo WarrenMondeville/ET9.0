@@ -1,11 +1,12 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_DeleteroleHandler : MessageSessionHandler<C2A_DeletRole, A2C_DeletRole>
     {
-        protected override async ETTask Run(Session session, C2A_DeletRole request, A2C_DeletRole response)
+        protected override async UniTask Run(Session session, C2A_DeletRole request, A2C_DeletRole response)
         {
             if (session.Root().SceneType != SceneType.Account)
             {
@@ -14,26 +15,29 @@ namespace ET.Server
                 return;
             }
 
-            if (session.GetComponent<SessionLockingComponent>() != null)
+            if (session.GetNode<SessionLockingNode>() != null)
             {
                 response.Error = ErrorCode.ERR_RequestRepeatedly;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
 
-            string token = session.Root().GetComponent<TokenComponent>().Get(request.AccountId);
+            string token = session.Root().GetNode<TokenNode>().Get(request.AccountId);
             if (token == null || token != request.Token)
             {
                 response.Error = ErrorCode.ERR_TokenError;
-                session?.Disconnect().NoContext();
+                if (session != null)
+                {
+                    session.Disconnect().Forget();
+                }
                 return;
             }
 
-            using (session.AddComponent<SessionLockingComponent>())
+            using (session.AddNode<SessionLockingNode>())
             {
-                using (await session.Root().GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.CreateRole, request.AccountId))
+                using (await session.Root().GetNode<CoroutineLockNode>().Wait(CoroutineLockType.CreateRole, request.AccountId))
                 {
-                    var roleInfos = await session.Root().GetComponent<DBManagerComponent>().GetZoneDB(session.Zone()).Query<RoleInfo>(
+                    var roleInfos = await session.Root().GetNode<DBManagerNode>().GetZoneDB(session.Zone()).Query<RoleInfo>(
                         d => d.Id == request.RoleInfoId && d.ServerId == request.ServerId);
 
                     if (roleInfos == null || roleInfos.Count == 0)
@@ -46,12 +50,12 @@ namespace ET.Server
                     session.AddChild(roleInfo);
                     roleInfo.State = (int) RoleInfoState.Freeze;
 
-                    await session.Root().GetComponent<DBManagerComponent>().GetZoneDB(session.Zone()).Save(roleInfo);
+                    await session.Root().GetNode<DBManagerNode>().GetZoneDB(session.Zone()).Save(roleInfo);
                     response.DeletedRoleInfoId = roleInfo.Id;
                     roleInfo?.Dispose();
                 }
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

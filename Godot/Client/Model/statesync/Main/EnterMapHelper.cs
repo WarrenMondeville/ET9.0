@@ -1,18 +1,19 @@
+using Cysharp.Threading.Tasks;
 using System;
 
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static partial class EnterMapHelper
     {
-        public static async ETTask EnterMapAsync(Scene root)
+        public static async UniTask EnterMapAsync(Scene root)
         {
             try
             {
-                ObjectWait objectWait = root.GetComponent<ObjectWait>();
+                ObjectWait objectWait = root.GetNode<ObjectWait>();
                 // 先登记等待，避免场景切换完成通知早于 EnterMap 响应到达造成丢唤醒。
-                ETTask<Wait_SceneChangeFinish> sceneChangeFinishTask = objectWait.Wait<Wait_SceneChangeFinish>();
-                G2C_EnterMap g2CEnterMap = await root.GetComponent<ClientSenderComponent>().Call(C2G_EnterMap.Create()) as G2C_EnterMap;
+                UniTask<Wait_SceneChangeFinish> sceneChangeFinishTask = objectWait.Wait<Wait_SceneChangeFinish>();
+                G2C_EnterMap g2CEnterMap = await root.GetNode<ClientSenderNode>().Call(C2G_EnterMap.Create()) as G2C_EnterMap;
                 if (g2CEnterMap == null || g2CEnterMap.Error != ErrorCode.ERR_Success)
                 {
                     objectWait.Notify(new Wait_SceneChangeFinish() { Error = WaitTypeError.Cancel });
@@ -26,7 +27,7 @@ namespace ET.Client
             {
                 Log.Error(e);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

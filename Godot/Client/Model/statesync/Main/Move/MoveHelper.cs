@@ -1,38 +1,39 @@
 using System.Collections.Generic;
 using System.Numerics;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using Unity.Mathematics;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static partial class MoveHelper
     {
         // 可以多次调用，多次调用的话会取消上一次的协程
-        public static async ETTask<int> MoveToAsync(this Unit unit, float3 targetPos)
+        public static async UniTask<int> MoveToAsync(this Unit unit, float3 targetPos, CancellationToken cancellationToken = default)
         {
             C2M_PathfindingResult msg = C2M_PathfindingResult.Create();
             msg.Position = targetPos;
-            unit.Root().GetComponent<ClientSenderComponent>().Send(msg);
+            unit.Root().GetNode<ClientSenderNode>().Send(msg);
 
-            ObjectWait objectWait = unit.GetComponent<ObjectWait>();
+            ObjectWait objectWait = unit.GetNode<ObjectWait>();
             
             // 要取消上一次的移动协程
             objectWait.Notify(new Wait_UnitStop() { Error = WaitTypeError.Cancel });
             
             // 一直等到unit发送stop
-            Wait_UnitStop waitUnitStop = await objectWait.Wait<Wait_UnitStop>();
-            ETCancellationToken cancellationToken = await ETTaskHelper.GetContextAsync<ETCancellationToken>();
-            if (cancellationToken.IsCancel())
+            Wait_UnitStop waitUnitStop = await objectWait.Wait<Wait_UnitStop>(cancellationToken);
+            if (cancellationToken.IsCancellationRequested)
             {
                 return WaitTypeError.Cancel;
             }
             return waitUnitStop.Error;
         }
         
-        public static async ETTask MoveToAsync(this Unit unit, List<float3> path)
+        public static async UniTask MoveToAsync(this Unit unit, List<float3> path)
         {
-            float speed = unit.GetComponent<NumericComponent>().GetAsFloat(NumericType.Speed);
-            MoveComponent moveComponent = unit.GetComponent<MoveComponent>();
-            await moveComponent.MoveToAsync(path, speed);
+            float speed = unit.GetNode<NumericNode>().GetAsFloat(NumericType.Speed);
+            MoveNode moveNode = unit.GetNode<MoveNode>();
+            await moveNode.MoveToAsync(path, speed);
         }
     }
 }

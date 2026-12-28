@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     /// <summary>
     /// 服务端下发的权威帧输入：和本地预测对比，不一致就回滚重算。
@@ -8,10 +9,10 @@ namespace ET.Client
     [MessageHandler(SceneType.StateSync)]
     public class OneFrameInputsHandler: MessageHandler<Scene, OneFrameInputs>
     {
-        protected override async ETTask Run(Scene root, OneFrameInputs input)
+        protected override async UniTask Run(Scene root, OneFrameInputs input)
         {
             using OneFrameInputs _ = input;
-            Room room = root.GetComponent<Room>();
+            Room room = root.GetNode<Room>();
 
             Log.Debug($"OneFrameInputs: {room.AuthorityFrame + 1} input count: {input.Inputs.Count}");
 
@@ -48,7 +49,7 @@ namespace ET.Client
                 }
             }
 
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

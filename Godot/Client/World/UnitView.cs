@@ -1,10 +1,11 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
-    public partial class GodotUnitComponent : Entity, IAwake<Node3D>, IDestroy
+    public partial class GodotUnitNode : Entity, IAwake<Node3D>, IDestroy
     {
         public Node3D Node { get; set; }
 
@@ -41,7 +42,7 @@ namespace ET.Client
         private static readonly HashSet<string> LoopAnimations = new HashSet<string> { "Idle", "Run", "Walk", "Stand" };
         private static Material skinMaterial;
 
-        public static async ETTask SetupAsync(Node3D unitNode, ResourcesLoaderComponent loader)
+        public static async UniTask SetupAsync(Node3D unitNode, ResourcesLoaderNode loader)
         {
             if (unitNode == null || !GodotObject.IsInstanceValid(unitNode))
             {
@@ -164,11 +165,11 @@ namespace ET.Client
     [Event(SceneType.Current)]
     public class AfterUnitCreate_CreateUnitView : AEvent<Scene, AfterUnitCreate>
     {
-        protected override async ETTask Run(Scene scene, AfterUnitCreate args)
+        protected override async UniTask Run(Scene scene, AfterUnitCreate args)
         {
             Unit unit = args.Unit;
             Node3D node = null;
-            ResourcesLoaderComponent loader = scene.GetComponent<ResourcesLoaderComponent>();
+            ResourcesLoaderNode loader = scene.GetNode<ResourcesLoaderNode>();
             const string unitScenePath = "res://Assets/Unit/Unit.tscn";
             if (loader != null && ResourceLoader.Exists(unitScenePath))
             {
@@ -184,7 +185,7 @@ namespace ET.Client
                 node = CreateFallbackUnit(unit);
             }
 
-            GlobalComponent global = scene.Root().GetComponent<GlobalComponent>();
+            GlobalNode global = scene.Root().GetNode<GlobalNode>();
             global.UnitRoot.AddChild(node);
             node.Name = $"Unit_{unit.Id}";
             if (node.FindChild("Skeleton3D", true, false) != null)
@@ -194,7 +195,7 @@ namespace ET.Client
             node.Position = GodotMath.ToGodot(unit.Position);
             node.Quaternion = GodotMath.ToGodot(unit.Rotation);
             await GodotUnitAnimation.SetupAsync(node, loader);
-            unit.AddComponent<GodotUnitComponent, Node3D>(node);
+            unit.AddNode<GodotUnitNode, Node3D>(node);
         }
 
         private static Node3D CreateFallbackUnit(Unit unit)
@@ -216,56 +217,56 @@ namespace ET.Client
     [Event(SceneType.Current)]
     public class ChangePosition_SyncGodotNode : AEvent<Scene, ChangePosition>
     {
-        protected override async ETTask Run(Scene scene, ChangePosition args)
+        protected override async UniTask Run(Scene scene, ChangePosition args)
         {
-            GodotUnitComponent component = args.Unit.GetComponent<GodotUnitComponent>();
-            if (component != null && component.Node != null && GodotObject.IsInstanceValid(component.Node))
+            GodotUnitNode unitNode = args.Unit.GetNode<GodotUnitNode>();
+            if (unitNode != null && unitNode.Node != null && GodotObject.IsInstanceValid(unitNode.Node))
             {
-                component.Node.Position = GodotMath.ToGodot(args.Unit.Position);
+                unitNode.Node.Position = GodotMath.ToGodot(args.Unit.Position);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
     [Event(SceneType.Current)]
     public class ChangeRotation_SyncGodotNode : AEvent<Scene, ChangeRotation>
     {
-        protected override async ETTask Run(Scene scene, ChangeRotation args)
+        protected override async UniTask Run(Scene scene, ChangeRotation args)
         {
-            GodotUnitComponent component = args.Unit.GetComponent<GodotUnitComponent>();
-            if (component != null && component.Node != null && GodotObject.IsInstanceValid(component.Node))
+            GodotUnitNode unitNode = args.Unit.GetNode<GodotUnitNode>();
+            if (unitNode != null && unitNode.Node != null && GodotObject.IsInstanceValid(unitNode.Node))
             {
-                component.Node.Quaternion = GodotMath.ToGodot(args.Unit.Rotation);
+                unitNode.Node.Quaternion = GodotMath.ToGodot(args.Unit.Rotation);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
     [Event(SceneType.Current)]
     public class MoveStart_PlayGodotRun : AEvent<Scene, MoveStart>
     {
-        protected override async ETTask Run(Scene scene, MoveStart args)
+        protected override async UniTask Run(Scene scene, MoveStart args)
         {
-            Node3D node = args.Unit.GetComponent<GodotUnitComponent>()?.Node;
+            Node3D node = args.Unit.GetNode<GodotUnitNode>()?.Node;
             if (node != null && GodotObject.IsInstanceValid(node))
             {
                 GodotUnitAnimation.Play(node, "Run", 1f, true);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 
     [Event(SceneType.Current)]
     public class MoveStop_PlayGodotIdle : AEvent<Scene, MoveStop>
     {
-        protected override async ETTask Run(Scene scene, MoveStop args)
+        protected override async UniTask Run(Scene scene, MoveStop args)
         {
-            Node3D node = args.Unit.GetComponent<GodotUnitComponent>()?.Node;
+            Node3D node = args.Unit.GetNode<GodotUnitNode>()?.Node;
             if (node != null && GodotObject.IsInstanceValid(node))
             {
                 GodotUnitAnimation.Play(node, "Idle", 1f, false);
             }
-            await ETTask.CompletedTask;
+            await UniTask.CompletedTask;
         }
     }
 }

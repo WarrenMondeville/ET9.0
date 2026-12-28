@@ -1,78 +1,78 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using Unity.Mathematics;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 实体树 / 对象池 / Id 生成。
     ///
-    /// 这三样是 ET 里所有业务的地基：父子关系错、组件哈希错、对象池复用没清干净，
+    /// 这三样是 Lemon 里所有业务的地基：父子关系错、组件哈希错、对象池复用没清干净，
     /// 报错点会飘到很远的地方（典型是"另一个玩家的数据串到这个人身上"）。
     /// </summary>
     public class EntityLifecycleTests
     {
         public EntityLifecycleTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         [Fact]
-        public void CreateScene_HasComponentsFromEntryEvent1()
+        public void CreateScene_HasNodesFromEntryEvent1()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
 
             Assert.NotEqual(0, scene.Id);
             Assert.True(scene.InstanceId != 0, "Scene 必须注册到 EntitySystem 才有 InstanceId");
             Assert.Equal(SceneType.StateSync, scene.SceneType);
 
-            // EntryEvent1_InitShare 会挂这些；MoveComponent/Timer/等待器都依赖它们
-            Assert.NotNull(scene.GetComponent<TimerComponent>());
-            Assert.NotNull(scene.GetComponent<CoroutineLockComponent>());
-            Assert.NotNull(scene.GetComponent<ObjectWait>());
-            Assert.NotNull(scene.GetComponent<MailBoxComponent>());
-            Assert.NotNull(scene.GetComponent<ProcessInnerSender>());
+            // EntryEvent1_InitShare 会挂这些；MoveNode/Timer/等待器都依赖它们
+            Assert.NotNull(scene.GetNode<TimerNode>());
+            Assert.NotNull(scene.GetNode<CoroutineLockNode>());
+            Assert.NotNull(scene.GetNode<ObjectWait>());
+            Assert.NotNull(scene.GetNode<MailBoxNode>());
+            Assert.NotNull(scene.GetNode<ProcessInnerSender>());
         }
 
         [Fact]
-        public void AddComponent_ReusesSameInstanceAndIsRemovable()
+        public void AddNode_ReusesSameInstanceAndIsRemovable()
         {
-            Scene scene = EtTestHost.CreateScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013);
+            Scene scene = LemonTestHost.CreateScene();
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013);
 
-            NumericComponent numeric = unit.AddComponent<NumericComponent>();
+            NumericNode numeric = unit.AddNode<NumericNode>();
 
-            Assert.Same(numeric, unit.GetComponent<NumericComponent>());
-            Assert.Same(numeric, unit.GetComponent(typeof (NumericComponent)));
-            Assert.Equal(1, unit.ComponentsCount());
+            Assert.Same(numeric, unit.GetNode<NumericNode>());
+            Assert.Same(numeric, unit.GetNode(typeof (NumericNode)));
+            Assert.Equal(1, unit.NodesCount());
 
-            unit.RemoveComponent<NumericComponent>();
-            Assert.Null(unit.GetComponent<NumericComponent>());
-            Assert.Equal(0, unit.ComponentsCount());
+            unit.RemoveNode<NumericNode>();
+            Assert.Null(unit.GetNode<NumericNode>());
+            Assert.Equal(0, unit.NodesCount());
         }
 
         [Fact]
-        public void AddComponent_TwiceOnSameEntity_Throws()
+        public void AddNode_TwiceOnSameEntity_Throws()
         {
-            Scene scene = EtTestHost.CreateScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013);
+            Scene scene = LemonTestHost.CreateScene();
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013);
 
-            unit.AddComponent<NumericComponent>();
+            unit.AddNode<NumericNode>();
 
-            Exception exception = Assert.ThrowsAny<Exception>(() => unit.AddComponent<NumericComponent>());
-            Assert.Contains("already has component", exception.Message);
+            Exception exception = Assert.ThrowsAny<Exception>(() => unit.AddNode<NumericNode>());
+            Assert.Contains("already has node", exception.Message);
         }
 
         [Fact]
         public void AddChild_ThenDispose_KeepsParentAndChildConsistent()
         {
-            Scene scene = EtTestHost.CreateScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013);
+            Scene scene = LemonTestHost.CreateScene();
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013);
 
             Assert.Equal(1, scene.ChildrenCount());
             Assert.Same(unit, scene.GetChild<Unit>(unit.Id));
@@ -87,11 +87,11 @@ namespace ET.Tests
         }
 
         [Fact]
-        public void DisposeScene_DisposesChildrenAndComponents()
+        public void DisposeScene_DisposesChildrenAndNodes()
         {
-            Scene scene = EtTestHost.CreateScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013);
-            NumericComponent numeric = unit.AddComponent<NumericComponent>();
+            Scene scene = LemonTestHost.CreateScene();
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013);
+            NumericNode numeric = unit.AddNode<NumericNode>();
 
             scene.Dispose();
 
@@ -103,7 +103,7 @@ namespace ET.Tests
         [Fact]
         public void ObjectPool_ReusesDisposedEntity()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             // isFromPool=true 才会走对象池；默认的 AddChild 不复用实例
             Unit first = scene.AddChild<Unit, int>(1013, true);
 
@@ -144,9 +144,9 @@ namespace ET.Tests
         [Fact]
         public void Unit_Position_RoundTripsThroughBson()
         {
-            Scene scene = EtTestHost.CreateScene();
-            Unit unit = EtTestHost.CreateUnit(scene, 1013, 12.5f, -3.25f);
-            NumericComponent numeric = unit.AddComponent<NumericComponent>();
+            Scene scene = LemonTestHost.CreateScene();
+            Unit unit = LemonTestHost.CreateUnit(scene, 1013, 12.5f, -3.25f);
+            NumericNode numeric = unit.AddNode<NumericNode>();
             numeric.Set(NumericType.HpBase, 1234);
 
             byte[] bytes = MongoHelper.Serialize(unit);
@@ -163,45 +163,44 @@ namespace ET.Tests
             // 相当于服务端从 DB 读回实体的真实做法。
             // 注意：要挂到"另一个"场景，clone 的 Id 与原 unit 相同（Id 是持久化主键），
             // 挂回同一个场景会因为 Children 主键重复而抛 ArgumentException。
-            Scene loadedScene = EtTestHost.CreateScene();
+            Scene loadedScene = LemonTestHost.CreateScene();
             loadedScene.AddChild(clone);
             Assert.NotEqual(0, clone.InstanceId);
             Assert.Same(clone, loadedScene.GetChild<Unit>(unit.Id));
 
             // 组件序列化有白名单：只有 ISerializeToEntity / IsSerilizeWithParent 的组件才会写进 BSON，
-            // NumericComponent 两者都不是，所以读回来是空的（数值由别的路径持久化）。
-            Assert.Equal(0, clone.ComponentsCount());
+            // NumericNode 两者都不是，所以读回来是空的（数值由别的路径持久化）。
+            Assert.Equal(0, clone.NodesCount());
         }
 
         [Fact]
         public void Unit_Type_ComesFromConfigTable()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
 
-            Unit player = EtTestHost.CreateUnit(scene, 1001);
-            Unit monster = EtTestHost.CreateUnit(scene, 1013);
+            Unit player = LemonTestHost.CreateUnit(scene, 1001);
+            Unit monster = LemonTestHost.CreateUnit(scene, 1013);
 
             Assert.Equal(UnitConfigCategory.Instance.Get(1001).Type, player.Type());
             Assert.Equal(UnitConfigCategory.Instance.Get(1013).Type, monster.Type());
         }
 
         /// <summary>
-        /// 现状快照：UnitConfig.Type 存的是 1/2/3，而 UnitType 枚举是包类型编码后的 5001/5002/5003。
-        /// AOI 的 SeePlayers/BeSeePlayers 分支靠 UnitType.Player 判断，因此当前配置下玩家分支永远不会命中。
-        /// 这条用例变红 = 配置表或枚举改了，请同步核对 AOIHelper/AOIEntity 的玩家分支。
+        /// UnitConfig.Type 与 UnitType 枚举必须一致（1=Player、2=Monster、3=NPC），
+        /// AOI 的 SeePlayers/BeSeePlayers 与 MapMessageHelper.Broadcast 依赖该判断。
         /// </summary>
         [Fact]
-        public void UnitConfigType_DoesNotEqualUnitTypeEnum_IsKnown()
+        public void UnitConfigType_MatchesUnitTypeEnum()
         {
             Assert.Equal(1, UnitConfigCategory.Instance.Get(1001).Type);
-            Assert.Equal(UnitType.Player, 5001);
-            Assert.NotEqual(UnitType.Player, UnitConfigCategory.Instance.Get(1001).Type);
+            Assert.Equal(UnitType.Player, UnitConfigCategory.Instance.Get(1001).Type);
+            Assert.Equal(UnitType.Monster, UnitConfigCategory.Instance.Get(1013).Type);
         }
 
         [Fact]
         public void EntityLifecycle_ProducesNoErrorLog()
         {
-            string[] errors = EtTestHost.Log.GetErrors();
+            string[] errors = LemonTestHost.Log.GetErrors();
             Assert.True(errors.Length == 0, string.Join("\n", errors.Take(5)));
         }
     }

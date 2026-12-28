@@ -1,8 +1,9 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     [Invoke(TimerInvokeType.MakeQueueUI)]
     public class DlgForgeMakeQueueTimer : ATimer<DlgForge>
@@ -11,7 +12,7 @@ namespace ET.Client
         {
             if (t != null)
             {
-                t.RefreshMakeQueue().NoContext();
+                t.RefreshMakeQueue().Forget();
             }
         }
     }

@@ -1,12 +1,12 @@
 using System;
 using System.IO;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [Invoke]
-    public class RecastFileReader: AInvokeHandler<NavmeshComponent.RecastFileLoader, byte[]>
+    public class RecastFileReader: AInvokeHandler<NavmeshNode.RecastFileLoader, byte[]>
     {
-        public override byte[] Handle(NavmeshComponent.RecastFileLoader args)
+        public override byte[] Handle(NavmeshNode.RecastFileLoader args)
         {
             return File.ReadAllBytes(Path.Combine("Source/Cfg/Config/Recast", args.Name));
         }

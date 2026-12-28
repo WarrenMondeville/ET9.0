@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET
+namespace Lemon
 {
 	public interface IEvent
 	{
@@ -17,9 +18,9 @@ namespace ET
 			}
 		}
 
-		protected abstract ETTask Run(S scene, A a);
+		protected abstract UniTask Run(S scene, A a);
 
-		public async ETTask Handle(S scene, A a)
+		public async UniTask Handle(S scene, A a)
 		{
 			try
 			{

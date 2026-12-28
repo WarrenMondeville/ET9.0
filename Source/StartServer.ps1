@@ -1,9 +1,9 @@
 ﻿<#
 .SYNOPSIS
-    启动 ET 服务端（单进程）。
+    启动 Lemon 服务端（单进程）。
 
 .DESCRIPTION
-    以仓库根目录为工作目录启动 Bin/ET.App.dll，等价于 Unity 菜单 ET/Loader/ServerTools 中的
+    以仓库根目录为工作目录启动 Bin/Lemon.App.dll，等价于 Unity 菜单 Lemon/Loader/ServerTools 中的
     Start Server(Single Process)。NLog.config 与 Config/Bytes 配表都使用相对路径，
     因此必须保证工作目录是仓库根目录（脚本已自动 Set-Location）。
 
@@ -89,8 +89,8 @@ if ($WithMongo) {
     }
 }
 
-$appProject = Join-Path $repoRoot "Source\Server\App\ET.App.csproj"
-$appDll = Join-Path $repoRoot "Bin\ET.App.dll"
+$appProject = Join-Path $repoRoot "Source\Server\App\Lemon.App.csproj"
+$appDll = Join-Path $repoRoot "Bin\Lemon.App.dll"
 
 if ($Build) {
     Write-Host "Building server ($Configuration): $appProject"
@@ -101,7 +101,7 @@ if ($Build) {
 }
 
 if (-not (Test-Path -LiteralPath $appDll)) {
-    throw "not found: $appDll . Please run 'dotnet build Source\Server\App\ET.App.csproj' first, or run this script with -Build."
+    throw "not found: $appDll . Please run 'dotnet build Source\Server\App\Lemon.App.csproj' first, or run this script with -Build."
 }
 
 if ($StartConfig -notmatch '^StartConfig[\\/]') {

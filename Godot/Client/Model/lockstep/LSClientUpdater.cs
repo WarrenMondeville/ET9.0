@@ -1,6 +1,6 @@
 using TrueSync;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     /// <summary>
     /// 客户端帧同步驱动器：按 FixedTimeCounter 逐帧预测、发输入、算 hash。
@@ -15,7 +15,7 @@ namespace ET.Client
         public void Awake()
         {
             Room room = this.GetParent<Room>();
-            this.MyId = room.Root().GetComponent<PlayerComponent>().MyId;
+            this.MyId = room.Root().GetNode<PlayerNode>().MyId;
         }
 
         public void Update()
@@ -49,7 +49,7 @@ namespace ET.Client
                 FrameMessage frameMessage = FrameMessage.Create();
                 frameMessage.Frame = room.PredictionFrame;
                 frameMessage.Input = this.Input;
-                root.GetComponent<ClientSenderComponent>().Send(frameMessage);
+                root.GetNode<ClientSenderNode>().Send(frameMessage);
 
                 long timeNow2 = TimeInfo.Instance.ServerNow();
                 if (timeNow2 - timeNow > 5)

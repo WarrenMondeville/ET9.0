@@ -1,6 +1,6 @@
 using System;
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// RPC异常,带ErrorCode

@@ -1,10 +1,11 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 #if DOTNET || UNITY_STANDALONE
 using System.Threading.Tasks;
 #endif
 
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// ConfigLoader会扫描所有的有ConfigAttribute标签的配置,加载进来
@@ -24,20 +25,20 @@ namespace ET
         {
         }
 
-        public async ETTask Reload(Type configType)
+        public async UniTask Reload(Type configType)
         {
             GetOneConfigBytes getOneConfigBytes = new() { ConfigName = configType.Name };
-            byte[] oneConfigBytes = await EventSystem.Instance.Invoke<GetOneConfigBytes, ETTask<byte[]>>(getOneConfigBytes);
+            byte[] oneConfigBytes = await EventSystem.Instance.Invoke<GetOneConfigBytes, UniTask<byte[]>>(getOneConfigBytes);
             LoadOneConfig(configType, oneConfigBytes);
             ConfigProcess();
         }
 
-        public async ETTask LoadAsync()
+        public async UniTask LoadAsync()
         {
-            Dictionary<Type, byte[]> configBytes = await EventSystem.Instance.Invoke<GetAllConfigBytes, ETTask<Dictionary<Type, byte[]>>>(new GetAllConfigBytes());
+            Dictionary<Type, byte[]> configBytes = await EventSystem.Instance.Invoke<GetAllConfigBytes, UniTask<Dictionary<Type, byte[]>>>(new GetAllConfigBytes());
 
 #if DOTNET || UNITY_STANDALONE
-            using ListComponent<Task> listTasks = ListComponent<Task>.Create();
+            using ListNode<Task> listTasks = ListNode<Task>.Create();
 
             foreach (Type type in configBytes.Keys)
             {

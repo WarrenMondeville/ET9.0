@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace ET
+namespace Lemon
 {
     public class StaticMethod : IStaticMethod
     {

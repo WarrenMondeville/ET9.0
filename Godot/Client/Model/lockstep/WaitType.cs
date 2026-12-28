@@ -1,4 +1,4 @@
-namespace ET.Client
+namespace Lemon.Client
 {
     public struct Wait_Room2C_Start: IWaitType
     {

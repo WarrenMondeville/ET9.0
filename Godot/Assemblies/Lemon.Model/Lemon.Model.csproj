@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>Lemon.Model</AssemblyName>
+    <RootNamespace>Lemon</RootNamespace>
+    <DefineConstants>$(DefineConstants);DOTNET;GODOT</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(RepoRoot)Source\Share\*\Model\**\*.cs" Link="Share\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(GodotRoot)Client\Model\**\*.cs" Link="ClientModel\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MemoryPack" Version="1.22.0" />
+    <ProjectReference Include="..\Lemon.Core\Lemon.Core.csproj" />
+    <ProjectReference Include="..\Lemon.Recast\Lemon.Recast.csproj" />
+    <ProjectReference Include="..\Lemon.Mathematics\Lemon.Mathematics.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="CommandLine">
+      <HintPath>$(RepoRoot)Source\Libs\CommandLine.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="MongoDB.Bson">
+      <HintPath>$(RepoRoot)Source\Libs\MongoDB.Bson.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

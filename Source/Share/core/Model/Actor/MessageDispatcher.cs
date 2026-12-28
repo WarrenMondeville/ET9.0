@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public struct MessageDispatcherInfo
     {
@@ -78,7 +79,7 @@ namespace ET
             this.messageHandlers[type].Add(handler);
         }
 
-        public async ETTask Handle(Entity entity, Address fromAddress, MessageObject message)
+        public async UniTask Handle(Entity entity, Address fromAddress, MessageObject message)
         {
             List<MessageDispatcherInfo> list;
             if (!this.messageHandlers.TryGetValue(message.GetType(), out list))

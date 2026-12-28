@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 
 
-namespace ET.Server
+namespace Lemon.Server
 {
     [MessageSessionHandler(SceneType.Account)]
     public class C2A_CreateRoleHandler: MessageSessionHandler<C2A_CreateRole, A2C_CreateRole>
     {
-        protected override async ETTask Run(Session session, C2A_CreateRole request, A2C_CreateRole response)
+        protected override async UniTask Run(Session session, C2A_CreateRole request, A2C_CreateRole response)
         {
             if (session.Root().SceneType != SceneType.Account)
             {
@@ -15,18 +16,21 @@ namespace ET.Server
                 return;
             }
 
-            if (session.GetComponent<SessionLockingComponent>()!=null)
+            if (session.GetNode<SessionLockingNode>()!=null)
             {
                 response.Error = ErrorCode.ERR_RequestRepeatedly;
-                session.Disconnect().NoContext();
+                session.Disconnect().Forget();
                 return;
             }
             
-            string token = session.Root().GetComponent<TokenComponent>().Get(request.AccountId);
+            string token = session.Root().GetNode<TokenNode>().Get(request.AccountId);
             if (token == null || token != request.Token)
             {
                 response.Error = ErrorCode.ERR_TokenError;
-                session?.Disconnect().NoContext();
+                if (session != null)
+                {
+                    session.Disconnect().Forget();
+                }
                 return;
             }
 
@@ -36,11 +40,11 @@ namespace ET.Server
                 return;
             }
 
-            using (session.AddComponent<SessionLockingComponent>())
+            using (session.AddNode<SessionLockingNode>())
             {
-                using (await session.Root().GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.CreateRole, request.AccountId))
+                using (await session.Root().GetNode<CoroutineLockNode>().Wait(CoroutineLockType.CreateRole, request.AccountId))
                 {
-                    var roleInfos = await session.Root().GetComponent<DBManagerComponent>().GetZoneDB(session.Zone()).Query<RoleInfo>(
+                    var roleInfos = await session.Root().GetNode<DBManagerNode>().GetZoneDB(session.Zone()).Query<RoleInfo>(
                         d => d.Name == request.Name && d.ServerId == request.ServerId);
 
                     if (roleInfos != null && roleInfos.Count > 0)
@@ -57,7 +61,7 @@ namespace ET.Server
                     newRoleInfo.CreateTime = TimeInfo.Instance.ServerNow();
                     newRoleInfo.LastLoginTime = 0;
 
-                    await session.Root().GetComponent<DBManagerComponent>().GetZoneDB(session.Zone()).Save<RoleInfo>(newRoleInfo);
+                    await session.Root().GetNode<DBManagerNode>().GetZoneDB(session.Zone()).Save<RoleInfo>(newRoleInfo);
                     response.RoleInfo = newRoleInfo.ToMessage();
                     newRoleInfo?.Dispose();
                 }

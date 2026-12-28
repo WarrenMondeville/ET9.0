@@ -1,18 +1,18 @@
-namespace ET.Server
+namespace Lemon.Server
 {
     [Invoke(MailBoxType.GateSession)]
     public class MailBoxType_GateSessionHandler: AInvokeHandler<MailBoxInvoker>
     {
         public override void Handle(MailBoxInvoker args)
         {
-            MailBoxComponent mailBoxComponent = args.MailBoxComponent;
+            MailBoxNode mailBoxNode = args.MailBoxNode;
             
             // 这里messageObject要发送出去，不能回收
             IMessage messageObject = args.MessageObject;
             
-            if (mailBoxComponent.Parent is PlayerSessionComponent playerSessionComponent)
+            if (mailBoxNode.Parent is PlayerSessionNode playerSessionNode)
             {
-                playerSessionComponent.Session?.Send(messageObject);
+                playerSessionNode.Session?.Send(messageObject);
             }
         }
     }

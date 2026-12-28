@@ -1,6 +1,6 @@
-# ET9.0（Godot 4.8 客户端）
+# Lemon1.0（Godot 4.8 客户端）
 
-ET9.0 服务端（.NET 8）与 Godot 4.8 客户端（C# / .NET 10）的双端工程。Unity 客户端已移除。
+Lemon1.0 服务端（.NET 10）与 Godot 4.8 客户端（C# / .NET 10）的双端工程。
 
 ## 目录
 
@@ -9,14 +9,14 @@ ET9.0 服务端（.NET 8）与 Godot 4.8 客户端（C# / .NET 10）的双端工
 | `Godot/` | Godot 4.8 客户端工程（入口 `Main.tscn`，说明见 `Godot/README.md`） |
 | `Config/` | 配表生成产物（`Bytes/{c,cs,s}`、`Json/{c,cs,s}`），客户端与服务端共用 |
 | `Source/Share/` | 前后端共享 ECS 核心、模型、网络、状态同步、帧同步等 |
-| `Godot/Client/Model/` | 客户端模型逻辑（模块：`excel/game/lockstep/login/proto/statesync`），由 `ET.Model` 编译 |
-| `Source/Server/` | 服务端（入口 `Source/Server/App/ET.App.csproj`） |
+| `Godot/Client/Model/` | 客户端模型逻辑（模块：`excel/game/lockstep/login/proto/statesync`），由 `Lemon.Model` 编译 |
+| `Source/Server/` | 服务端（入口 `Source/Server/App/Lemon.App.csproj`） |
 | `Source/Cfg/` | Excel 与 proto 源文件 |
 | `Source/Tools/` | Excel / proto / Recast / core 等生成工具 |
 | `Source/Tests/` | 服务端与共享核心单元测试（xUnit，157 条） |
 | `Source/Libs/` | 客户端/服务端共享的纯托管 DLL（CommandLine、MongoDB.Bson、Unsafe） |
-| `Book/` | 框架原理与运行文档 |
-| `Godot/Tests/ET.ClientModel.Tests/` | 客户端模型/协议/配表测试（NUnit，66 条） |
+| `Book/` | 框架原理与运行文档（入口 `Book/README.md`） |
+| `Godot/Tests/Lemon.ClientModel.Tests/` | 客户端模型/协议/配表测试（NUnit，66 条） |
 
 ## 快速命令
 
@@ -26,7 +26,7 @@ powershell -ExecutionPolicy Bypass -File Source/StartServer.ps1 -Console 0
 powershell -ExecutionPolicy Bypass -File Source/StartServer.ps1 -Console 0 -Build
 
 # 测试
-dotnet test Source/Tests/ET.Tests.csproj
+dotnet test Source/Tests/Lemon.Tests.csproj
 powershell -ExecutionPolicy Bypass -File Source/test-godot.ps1
 
 # Godot 客户端构建 / 冒烟 / 导出

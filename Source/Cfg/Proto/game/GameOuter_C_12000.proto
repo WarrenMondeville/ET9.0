@@ -1,5 +1,5 @@
 syntax = "proto3";
-package ET;
+package Lemon;
 
 // ResponseType NetClient2Main_LoginAccount
 message Main2NetClient_LoginAccount // IRequest

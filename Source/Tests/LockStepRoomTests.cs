@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using TrueSync;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// LSWorld / Room 的帧循环：确定性 id、输入落到单位、快照与录像记录、跨房间可重现。
@@ -22,13 +22,13 @@ namespace ET.Tests
 
         public LockStepRoomTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         private static Room CreateRoom(Scene scene, long playerId = PlayerId)
         {
-            Room room = scene.AddComponent<Room>();
+            Room room = scene.AddNode<Room>();
             room.LSWorld = new LSWorld(SceneType.LSLockStepServer);
 
             LockStepUnitInfo unitInfo = LockStepUnitInfo.Create();
@@ -42,8 +42,8 @@ namespace ET.Tests
 
         private static LSUnit UnitOf(Room room, long playerId = PlayerId)
         {
-            LSUnitComponent unitComponent = room.LSWorld.GetComponent<LSUnitComponent>();
-            LSUnit unit = unitComponent.GetChild<LSUnit>(playerId);
+            LSUnitNode unitNode = room.LSWorld.GetNode<LSUnitNode>();
+            LSUnit unit = unitNode.GetChild<LSUnit>(playerId);
             Assert.NotNull(unit);
             return unit;
         }
@@ -66,10 +66,10 @@ namespace ET.Tests
             Assert.Equal(typeof (LSWorld).FullName.GetLongHashCode(), LSEntityTypeHash.Get(typeof (LSWorld)));
 
             long unitHash = LSEntityTypeHash.Get(typeof (LSUnit));
-            long componentHash = LSEntityTypeHash.Get(typeof (LSUnitComponent));
-            long inputHash = LSEntityTypeHash.Get(typeof (LSInputComponent));
-            Assert.NotEqual(unitHash, componentHash);
-            Assert.NotEqual(componentHash, inputHash);
+            long nodeHash = LSEntityTypeHash.Get(typeof (LSUnitNode));
+            long inputHash = LSEntityTypeHash.Get(typeof (LSInputNode));
+            Assert.NotEqual(unitHash, nodeHash);
+            Assert.NotEqual(nodeHash, inputHash);
             Assert.NotEqual(unitHash, inputHash);
 
             // 缓存必须返回同一个值
@@ -79,8 +79,8 @@ namespace ET.Tests
         [Fact]
         public void LSWorld_IdGenerator_IsDeterministic()
         {
-            Scene sceneA = EtTestHost.CreateScene();
-            Scene sceneB = EtTestHost.CreateScene();
+            Scene sceneA = LemonTestHost.CreateScene();
+            Scene sceneB = LemonTestHost.CreateScene();
 
             Room roomA = CreateRoom(sceneA);
             Room roomB = CreateRoom(sceneB);
@@ -88,29 +88,29 @@ namespace ET.Tests
             // 世界、单位组件、单位、输入组件的 id 都必须逐一相同
             Assert.Equal(roomA.LSWorld.Id, roomB.LSWorld.Id);
 
-            LSUnitComponent unitComponentA = roomA.LSWorld.GetComponent<LSUnitComponent>();
-            LSUnitComponent unitComponentB = roomB.LSWorld.GetComponent<LSUnitComponent>();
-            Assert.Equal(unitComponentA.Id, unitComponentB.Id);
+            LSUnitNode unitNodeA = roomA.LSWorld.GetNode<LSUnitNode>();
+            LSUnitNode unitNodeB = roomB.LSWorld.GetNode<LSUnitNode>();
+            Assert.Equal(unitNodeA.Id, unitNodeB.Id);
 
             LSUnit unitA = UnitOf(roomA);
             LSUnit unitB = UnitOf(roomB);
             Assert.Equal(unitA.Id, unitB.Id);
             Assert.Equal(PlayerId, unitA.Id); // 单位 id 就是 playerId（输入按它索引）
 
-            LSInputComponent inputA = unitA.GetComponent<LSInputComponent>();
-            LSInputComponent inputB = unitB.GetComponent<LSInputComponent>();
+            LSInputNode inputA = unitA.GetNode<LSInputNode>();
+            LSInputNode inputB = unitB.GetNode<LSInputNode>();
             Assert.NotNull(inputA);
             Assert.NotNull(inputB);
             Assert.Equal(inputA.Id, inputB.Id);
 
             // 组件 key 也必须是稳定 hash
-            Assert.Equal(LSEntityTypeHash.Get(typeof (LSInputComponent)), unitA.GetComponentLongHashCode(typeof (LSInputComponent)));
+            Assert.Equal(LSEntityTypeHash.Get(typeof (LSInputNode)), unitA.GetNodeLongHashCode(typeof (LSInputNode)));
         }
 
         [Fact]
         public void Room_Init_BuildsExpectedWorld()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             Room room = CreateRoom(scene);
 
             Assert.Equal(-1, room.AuthorityFrame);
@@ -126,15 +126,15 @@ namespace ET.Tests
             LSUnit unit = UnitOf(room);
             Assert.Equal(StartPosition, unit.Position);
             Assert.Equal(TSQuaternion.identity, unit.Rotation);
-            Assert.NotNull(unit.GetComponent<LSInputComponent>());
+            Assert.NotNull(unit.GetNode<LSInputNode>());
 
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
 
         [Fact]
         public void Room_Update_AppliesInputByPlayerId()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             Room room = CreateRoom(scene);
             LSUnit unit = UnitOf(room);
 
@@ -150,8 +150,8 @@ namespace ET.Tests
         [Fact]
         public void Room_Update_MovesAxesSymmetrically()
         {
-            Scene sceneA = EtTestHost.CreateScene();
-            Scene sceneB = EtTestHost.CreateScene();
+            Scene sceneA = LemonTestHost.CreateScene();
+            Scene sceneB = LemonTestHost.CreateScene();
             Room roomA = CreateRoom(sceneA);
             Room roomB = CreateRoom(sceneB);
 
@@ -169,7 +169,7 @@ namespace ET.Tests
         [Fact]
         public void Room_Update_ZeroInput_DoesNotMove()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             Room room = CreateRoom(scene);
             LSUnit unit = UnitOf(room);
 
@@ -182,7 +182,7 @@ namespace ET.Tests
         [Fact]
         public void Room_Update_IgnoresUnknownPlayer()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             Room room = CreateRoom(scene);
             LSUnit unit = UnitOf(room);
 
@@ -190,13 +190,13 @@ namespace ET.Tests
             room.Update(InputOf(room, 0, PlayerId + 99, 1, 1));
 
             Assert.Equal(StartPosition, unit.Position);
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
 
         [Fact]
         public void Room_Update_SavesSnapshotAndHashBeforeAdvancing()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             Room room = CreateRoom(scene);
             room.AuthorityFrame = 0; // 服务端在推进权威帧之后才 Record
 
@@ -212,7 +212,7 @@ namespace ET.Tests
             Assert.Single(room.Replay.Snapshots);
 
             // 未推进权威帧时 Record 会跳过（避免记录还没确认的预测帧）
-            Room room2 = CreateRoom(EtTestHost.CreateScene());
+            Room room2 = CreateRoom(LemonTestHost.CreateScene());
             room2.Update(InputOf(room2, 0, PlayerId, 1, 0));
             Assert.Empty(room2.Replay.FrameInputs);
             Assert.NotEmpty(room2.FrameBuffer.Snapshot(0));
@@ -221,7 +221,7 @@ namespace ET.Tests
         [Fact]
         public void Room_GetLSWorld_RestoresPreFrameState()
         {
-            Scene scene = EtTestHost.CreateScene();
+            Scene scene = LemonTestHost.CreateScene();
             Room room = CreateRoom(scene);
             room.Update(InputOf(room, 0, PlayerId, 1, 0));
 
@@ -233,9 +233,9 @@ namespace ET.Tests
             Assert.Equal(0, restored.Frame);
             Assert.Equal(SceneType.LSLockStepClient, restored.SceneType); // 场景类型由调用方指定（客户端/服务端共用快照）
 
-            LSUnitComponent unitComponent = restored.GetComponent<LSUnitComponent>();
-            Assert.NotNull(unitComponent);
-            LSUnit unit = unitComponent.GetChild<LSUnit>(PlayerId);
+            LSUnitNode unitNode = restored.GetNode<LSUnitNode>();
+            Assert.NotNull(unitNode);
+            LSUnit unit = unitNode.GetChild<LSUnit>(PlayerId);
             Assert.NotNull(unit);
             Assert.Equal(StartPosition, unit.Position);
 
@@ -248,8 +248,8 @@ namespace ET.Tests
         [Fact]
         public void Room_Simulation_IsDeterministic()
         {
-            Scene sceneA = EtTestHost.CreateScene();
-            Scene sceneB = EtTestHost.CreateScene();
+            Scene sceneA = LemonTestHost.CreateScene();
+            Scene sceneB = LemonTestHost.CreateScene();
             Room roomA = CreateRoom(sceneA);
             Room roomB = CreateRoom(sceneB);
 
@@ -268,7 +268,7 @@ namespace ET.Tests
                 Assert.Equal(roomA.FrameBuffer.GetHash(frame), roomB.FrameBuffer.GetHash(frame));
             }
 
-            Assert.Empty(EtTestHost.Log.GetErrors());
+            Assert.Empty(LemonTestHost.Log.GetErrors());
         }
     }
 }

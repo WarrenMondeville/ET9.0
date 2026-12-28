@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System;
 
-namespace ET
+namespace Lemon
 {
     public class CodeTypes: Singleton<CodeTypes>, ISingletonAwake<Assembly[]>
     {

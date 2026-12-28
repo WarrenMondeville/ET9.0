@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace ET
+namespace Lemon
 {
     internal sealed class ChildrenCollectionDebugView    
     {

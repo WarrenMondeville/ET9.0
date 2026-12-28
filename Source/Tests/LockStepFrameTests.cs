@@ -1,10 +1,10 @@
 using System;
-using ET;
-using ET.Tests.Infrastructure;
+using Lemon;
+using Lemon.Tests.Infrastructure;
 using TrueSync;
 using Xunit;
 
-namespace ET.Tests
+namespace Lemon.Tests
 {
     /// <summary>
     /// 帧同步内核的纯数据部分：FrameBuffer 环形缓冲、FixedTimeCounter、OneFrameInputs、LSInput。
@@ -14,8 +14,8 @@ namespace ET.Tests
     {
         public LockStepFrameTests()
         {
-            EtTestHost.EnsureInitialized();
-            EtTestHost.ClearLog();
+            LemonTestHost.EnsureInitialized();
+            LemonTestHost.ClearLog();
         }
 
         private static OneFrameInputs InputsOf(params (long PlayerId, float X, float Y)[] values)

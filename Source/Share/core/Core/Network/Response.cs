@@ -1,6 +1,6 @@
 using MemoryPack;
 
-namespace ET
+namespace Lemon
 {
     [Message(ushort.MaxValue)]
     [MemoryPackable]

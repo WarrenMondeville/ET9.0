@@ -1,4 +1,4 @@
-namespace ET.Client
+namespace Lemon.Client
 {
     public enum EquipPosition
     {

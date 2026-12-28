@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static partial class LSClientHelper
     {
@@ -16,9 +16,9 @@ namespace ET.Client
                 lsRollback.LSRollback();
             }
 
-            if (entity.ComponentsCount() > 0)
+            if (entity.NodesCount() > 0)
             {
-                foreach (var kv in entity.Components)
+                foreach (var kv in entity.Nodes)
                 {
                     RunLSRollbackSystem(kv.Value);
                 }
@@ -68,13 +68,13 @@ namespace ET.Client
             C2Room_CheckHash c2RoomCheckHash = C2Room_CheckHash.Create();
             c2RoomCheckHash.Frame = frame;
             c2RoomCheckHash.Hash = hash;
-            self.Root().GetComponent<ClientSenderComponent>().Send(c2RoomCheckHash);
+            self.Root().GetNode<ClientSenderNode>().Send(c2RoomCheckHash);
         }
 
         // 重新调整预测消息，只需要调整其他玩家的输入
         public static void CopyOtherInputsTo(Room room, OneFrameInputs from, OneFrameInputs to)
         {
-            long myId = room.GetComponent<LSClientUpdater>().MyId;
+            long myId = room.GetNode<LSClientUpdater>().MyId;
             foreach (var kv in from.Inputs)
             {
                 if (kv.Key == myId)

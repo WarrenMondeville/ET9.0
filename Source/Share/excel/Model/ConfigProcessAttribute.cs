@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     public class ConfigProcessAttribute: BaseAttribute
     {

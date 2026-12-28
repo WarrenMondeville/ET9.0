@@ -14,7 +14,7 @@ using MongoDB.Bson.Serialization.Attributes;
 using OfficeOpenXml;
 using LicenseContext = OfficeOpenXml.LicenseContext;
 
-namespace ET
+namespace Lemon
 {
     public enum ConfigType
     {
@@ -481,8 +481,8 @@ namespace ET
                 sb.Append($"\t\tpublic {fieldType} {headInfo.FieldName} {{ get; set; }}\n");
             }
 
-            //template = template.Replace("(ns)", $"ET.{table.Module}");
-            template = template.Replace("(ns)", "ET");
+            //template = template.Replace("(ns)", $"Lemon.{table.Module}");
+            template = template.Replace("(ns)", "Lemon");
             string content = template.Replace("(ConfigName)", table.Name).Replace(("(Fields)"), sb.ToString());
             sw.Write(content);
         }
@@ -575,7 +575,7 @@ namespace ET
                 using StreamWriter sw = new StreamWriter(txt);
     
                 //生成常量
-                sw.WriteLine("namespace ET");
+                sw.WriteLine("namespace Lemon");
                 sw.WriteLine("{");
                 sw.WriteLine($"    public static partial class {ename}");
                 sw.WriteLine("    {");
@@ -666,7 +666,7 @@ namespace ET
                 using StreamWriter sw = new StreamWriter(txt);
     
                 //生成枚举
-                sw.WriteLine("namespace ET");
+                sw.WriteLine("namespace Lemon");
                 sw.WriteLine("{");
                 sw.WriteLine($"    public enum {ename}");
                 sw.WriteLine("    {");
@@ -834,7 +834,7 @@ namespace ET
             }
 
             Assembly ass = GetAssembly(configType);
-            Type type = ass.GetType($"ET.{table.Name}Category");
+            Type type = ass.GetType($"Lemon.{table.Name}Category");
 
             IMerge final = Activator.CreateInstance(type) as IMerge;
 

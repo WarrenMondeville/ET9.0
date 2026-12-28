@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the initial Godot Control scenes for ET's windows and list items.
+"""Generate the initial Godot Control scenes for Lemon's windows and list items.
 
 The scenes are committed; this script is kept so the widget names can be audited/regenerated.
 """
@@ -11,7 +11,7 @@ UI_DLG = ROOT / "Assets" / "UI" / "Dlg"
 UI_ITEMS = ROOT / "Assets" / "UI" / "Items"
 SCENES = ROOT / "Assets" / "Scenes"
 UNITS = ROOT / "Assets" / "Unit"
-LIST_SCRIPT = "res://Client/UI/Components/UIList.cs"
+LIST_SCRIPT = "res://Client/UI/Nodes/UIList.cs"
 
 
 def fmt_value(v):
@@ -191,7 +191,7 @@ def gen_main():
     label(s, "Top/HBox", "E_lv", "LV.1")
     label(s, "Top/HBox", "E_gold", "0")
     label(s, "Top/HBox", "E_exp", "0")
-    label(s, "Top/HBox", "Brand", "ET Godot 4.8", horizontal_alignment=2, size_flags_horizontal=3)
+    label(s, "Top/HBox", "Brand", "Lemon Godot 4.8", horizontal_alignment=2, size_flags_horizontal=3)
     bottom = s.add("Bottom", "PanelContainer", ".", anchors_preset=12, anchor_top=1.0, anchor_right=1.0, anchor_bottom=1.0, offset_top=-96.0, grow_horizontal=2, grow_vertical=0)
     brow = s.add("HBox", "HBoxContainer", "Bottom", alignment=1, separation=10)
     for name, text in [("E_role", "角色"), ("E_bag", "背包"), ("E_forge", "打造"), ("E_task", "任务"),

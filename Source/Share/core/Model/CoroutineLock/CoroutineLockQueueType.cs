@@ -1,6 +1,7 @@
+using Cysharp.Threading.Tasks;
 using System.Collections.Generic;
 
-namespace ET
+namespace Lemon
 {
     public partial class CoroutineLockQueueType: Entity, IAwake
     {
@@ -25,7 +26,7 @@ namespace ET
             this.RemoveChild(key);
         }
 
-        public async ETTask<CoroutineLock> Wait(long key, int time)
+        public async UniTask<CoroutineLock> Wait(long key, int time)
         {
             CoroutineLockQueue queue = this.Get(key) ?? this.New(key);
             return await queue.Wait(time);

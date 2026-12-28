@@ -1,66 +1,56 @@
+using Cysharp.Threading.Tasks;
 using Unity.Mathematics;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public static partial class UnitFactory
     {
        
          public static Unit Create(Scene currentScene, UnitInfo unitInfo)
         {
-	        UnitComponent unitComponent = currentScene.GetComponent<UnitComponent>();
-	        Unit unit = unitComponent.AddChildWithId<Unit, int>(unitInfo.UnitId, unitInfo.ConfigId);
-	        unitComponent.Add(unit);
+	        UnitNode unitNode = currentScene.GetNode<UnitNode>();
+	        Unit unit = unitNode.AddChildWithId<Unit, int>(unitInfo.UnitId, unitInfo.ConfigId);
+	        unitNode.Add(unit);
 	        unit.Position = unitInfo.Position;
 	        if (unitInfo.Forward.x != 0 || unitInfo.Forward.y != 0 || unitInfo.Forward.z != 0)
 	        {
 		        unit.Forward = unitInfo.Forward;
 	        }
 	        
-	        NumericComponent numericComponent = unit.AddComponent<NumericComponent>();
+	        NumericNode numericNode = unit.AddNode<NumericNode>();
 
 	        foreach (var kv in unitInfo.KV)
 	        {
-		        numericComponent.Set(kv.Key, kv.Value);
+		        numericNode.Set(kv.Key, kv.Value);
 	        }
 	        
-	        /*unit.AddComponent<MoveComponent>();
-	        if (unitInfo.MoveInfo != null)
+	        unit.AddNode<MoveNode>();
+	        if (unitInfo.MoveInfo != null && unitInfo.MoveInfo.Points.Count > 0)
 	        {
-		        if (unitInfo.MoveInfo.X.Count > 0)
-		        {
-			        using (ListComponent<Vector3> list = ListComponent<Vector3>.Create())
-			        {
-				        list.Add(unit.Position);
-				        for (int i = 0; i < unitInfo.MoveInfo.X.Count; ++i)
-				        {
-					        list.Add(new Vector3(unitInfo.MoveInfo.X[i], unitInfo.MoveInfo.Y[i], unitInfo.MoveInfo.Z[i]));
-				        }
+		        unitInfo.MoveInfo.Points[0] = unit.Position;
+		        unit.MoveToAsync(unitInfo.MoveInfo.Points).Forget();
+	        }
 
-				        unit.MoveToAsync(list).NoContext();
-			        }
-		        }
-	        }*/
+	        unit.AddNode<ObjectWait>();
 
-	        unit.AddComponent<ObjectWait>();
-
-	        //unit.AddComponent<XunLuoPathComponent>();
+	        //unit.AddNode<XunLuoPathNode>();
 	        EventSystem.Instance.Publish(unit.Scene(), new AfterUnitCreate() {Unit = unit});
             return unit;
         }
 
         public static Unit CreateMonster(Scene currentScene, int configId)
         {
-	        UnitComponent unitComponent = currentScene.GetComponent<UnitComponent>();
-	        Unit unit = unitComponent.AddChildWithId<Unit, int>(IdGenerater.Instance.GenerateId(), configId);
-	        unitComponent.Add(unit);
+	        UnitNode unitNode = currentScene.GetNode<UnitNode>();
+	        Unit unit = unitNode.AddChildWithId<Unit, int>(IdGenerater.Instance.GenerateId(), configId);
+	        unitNode.Add(unit);
 
-	        NumericComponent numericComponent = unit.AddComponent<NumericComponent>();
-	        numericComponent.SetNoEvent(NumericType.IsAlive,1);
-	        numericComponent.SetNoEvent(NumericType.DamageValue,unit.Config().DamageValue);
-	        numericComponent.SetNoEvent(NumericType.HPValue,unit.Config().MaxHP);
-	        numericComponent.SetNoEvent(NumericType.Hp,unit.Config().MaxHP);
+	        NumericNode numericNode = unit.AddNode<NumericNode>();
+	        numericNode.SetNoEvent(NumericType.IsAlive,1);
+	        numericNode.SetNoEvent(NumericType.DamageValue,unit.Config().DamageValue);
+	        numericNode.SetNoEvent(NumericType.HPValue,unit.Config().MaxHP);
+	        numericNode.SetNoEvent(NumericType.Hp,unit.Config().MaxHP);
 
-	        unit.AddComponent<ObjectWait>();
+	        unit.AddNode<ObjectWait>();
 	        //unit.Type = UnitType.Monster;
 	        //Game.EventSystem.Publish(new EventType.AfterUnitCreate() { Unit = unit });
 	        EventSystem.Instance.Publish(unit.Scene(), new AfterUnitCreate() {Unit = unit});

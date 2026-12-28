@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $godotDir = Join-Path $repoRoot "Godot"
-$project = Join-Path $godotDir "ETGodot.csproj"
+$project = Join-Path $godotDir "LemonGodot.csproj"
 
 & (Join-Path $PSScriptRoot "sync-godot-assets.ps1") -RepoRoot $repoRoot
 

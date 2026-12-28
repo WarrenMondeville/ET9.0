@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public abstract class MessageLocationHandler<E, Message>: HandlerObject, IMHandler where E : Entity where Message : class, ILocationMessage
     {
-        protected abstract ETTask Run(E entity, Message message);
+        protected abstract UniTask Run(E entity, Message message);
 
-        public async ETTask Handle(Entity entity, Address fromAddress, MessageObject actorMessage)
+        public async UniTask Handle(Entity entity, Address fromAddress, MessageObject actorMessage)
         {
             Fiber fiber = entity.Fiber();
             if (actorMessage is not Message message)
@@ -23,7 +24,7 @@ namespace ET.Server
             
             MessageResponse response = ObjectPool.Fetch<MessageResponse>();
             response.RpcId = message.RpcId;
-            fiber.Root.GetComponent<ProcessInnerSender>().Reply(fromAddress, response);
+            fiber.Root.GetNode<ProcessInnerSender>().Reply(fromAddress, response);
 
             await this.Run(e, message);
         }
@@ -43,9 +44,9 @@ namespace ET.Server
     
     public abstract class MessageLocationHandler<E, Request, Response>: HandlerObject, IMHandler where E : Entity where Request : MessageObject, ILocationRequest where Response : MessageObject, ILocationResponse
     {
-        protected abstract ETTask Run(E unit, Request request, Response response);
+        protected abstract UniTask Run(E unit, Request request, Response response);
 
-        public async ETTask Handle(Entity entity, Address fromAddress, MessageObject actorMessage)
+        public async UniTask Handle(Entity entity, Address fromAddress, MessageObject actorMessage)
         {
             try
             {
@@ -81,11 +82,11 @@ namespace ET.Server
                 response.RpcId = rpcId;
                 
                 // 这里是为了保证response消息在handler消息处理完成之后发出，
-                // 因为MessageLocationSenderComponentSystem里面的Send方法有可能需要从location获取actorid
+                // 因为MessageLocationSenderNodeSystem里面的Send方法有可能需要从location获取actorid
                 // 这样会导致send实际上进入了新的协程，从而response却先发送出去了
-                using (await fiber.Root.GetComponent<CoroutineLockComponent>().Wait(CoroutineLockType.MessageLocationSender, entity.Id))
+                using (await fiber.Root.GetNode<CoroutineLockNode>().Wait(CoroutineLockType.MessageLocationSender, entity.Id))
                 {
-                    fiber.Root.GetComponent<ProcessInnerSender>().Reply(fromAddress, response);
+                    fiber.Root.GetNode<ProcessInnerSender>().Reply(fromAddress, response);
                 }
             }
             catch (Exception e)

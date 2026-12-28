@@ -1,16 +1,17 @@
-namespace ET.Server
+using Cysharp.Threading.Tasks;
+namespace Lemon.Server
 {
     [Event(SceneType.StateSync)]
     public class EntryEvent2_InitServer: AEvent<Scene, EntryEvent2>
     {
-        protected override async ETTask Run(Scene root, EntryEvent2 args)
+        protected override async UniTask Run(Scene root, EntryEvent2 args)
         {
             if (Options.Instance.Console == 1)
             {
-                root.AddComponent<ConsoleComponent>();
+                root.AddNode<ConsoleNode>();
             }
             
-            World.Instance.AddSingleton<NavmeshComponent>();
+            World.Instance.AddSingleton<NavmeshNode>();
             
             int process = root.Fiber.Process;
             StartProcessConfig startProcessConfig = StartProcessConfigCategory.Instance.Get(process);

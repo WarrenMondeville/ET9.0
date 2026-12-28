@@ -7,7 +7,7 @@ using System.Runtime.InteropServices;
 // ReSharper disable IdentifierTypo
 // ReSharper disable InconsistentNaming
 
-namespace ET
+namespace Lemon
 {
     public delegate void KcpCallback(byte[] buffer, int length);
 

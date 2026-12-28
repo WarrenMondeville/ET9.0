@@ -1,30 +1,30 @@
 using System.Collections.Generic;
 using Unity.Mathematics;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static partial class UnitHelper
     {
         public static UnitInfo CreateUnitInfo(Unit unit)
         {
             UnitInfo unitInfo = UnitInfo.Create();
-            NumericComponent nc = unit.GetComponent<NumericComponent>();
+            NumericNode nc = unit.GetNode<NumericNode>();
             unitInfo.UnitId = unit.Id;
             unitInfo.ConfigId = unit.ConfigId;
             unitInfo.Type = (int)unit.Type();
             unitInfo.Position = unit.Position;
             unitInfo.Forward = unit.Forward;
 
-            MoveComponent moveComponent = unit.GetComponent<MoveComponent>();
-            if (moveComponent != null)
+            MoveNode moveNode = unit.GetNode<MoveNode>();
+            if (moveNode != null)
             {
-                if (!moveComponent.IsArrived())
+                if (!moveNode.IsArrived())
                 {
                     unitInfo.MoveInfo = MoveInfo.Create();
                     unitInfo.MoveInfo.Points.Add(unit.Position);
-                    for (int i = moveComponent.N; i < moveComponent.Targets.Count; ++i)
+                    for (int i = moveNode.N; i < moveNode.Targets.Count; ++i)
                     {
-                        float3 pos = moveComponent.Targets[i];
+                        float3 pos = moveNode.Targets[i];
                         unitInfo.MoveInfo.Points.Add(pos);
                     }
                 }
@@ -41,7 +41,7 @@ namespace ET.Server
         // 获取看见unit的玩家，主要用于广播
         public static Dictionary<long, EntityRef<AOIEntity>> GetBeSeePlayers(this Unit self)
         {
-            return self.GetComponent<AOIEntity>().GetBeSeePlayers();
+            return self.GetNode<AOIEntity>().GetBeSeePlayers();
         }
     }
 }

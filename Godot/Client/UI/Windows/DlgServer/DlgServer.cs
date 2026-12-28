@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgServer : Entity, IUILogic
     {
-        public DlgServerViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgServerViewComponent>();
+        public DlgServerViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgServerViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -17,7 +18,7 @@ namespace ET.Client
 
         public void ShowWindow(Entity contextData = null)
         {
-            ServerInfosComponent serverInfos = this.Root().GetComponent<ServerInfosComponent>();
+            ServerInfosNode serverInfos = this.Root().GetNode<ServerInfosNode>();
             if (serverInfos.CurrentServerId == 0 && serverInfos.ServerInfoList.Count > 0)
             {
                 serverInfos.CurrentServerId = (int)serverInfos.ServerInfoList[0].Id;
@@ -27,7 +28,7 @@ namespace ET.Client
 
         public void OnScrollItemRefreshHandler(Control item, int index)
         {
-            ServerInfosComponent serverInfos = this.Root().GetComponent<ServerInfosComponent>();
+            ServerInfosNode serverInfos = this.Root().GetNode<ServerInfosNode>();
             if (index < 0 || index >= serverInfos.ServerInfoList.Count)
             {
                 return;
@@ -49,9 +50,9 @@ namespace ET.Client
             });
         }
 
-        public async ETTask OnConfirmClickHandler()
+        public async UniTask OnConfirmClickHandler()
         {
-            ServerInfosComponent serverInfos = this.Root().GetComponent<ServerInfosComponent>();
+            ServerInfosNode serverInfos = this.Root().GetNode<ServerInfosNode>();
             if (serverInfos.CurrentServerId == 0)
             {
                 this.View.Status?.SetText("请选择区服");
@@ -67,7 +68,7 @@ namespace ET.Client
                     Log.Error(errorCode.ToString());
                     return;
                 }
-                UIComponent ui = this.Root().GetComponent<UIComponent>();
+                UINode ui = this.Root().GetNode<UINode>();
                 await ui.ShowWindowAsync(WindowID.WindowID_Roles);
                 ui.HideWindow(WindowID.WindowID_Server);
             }

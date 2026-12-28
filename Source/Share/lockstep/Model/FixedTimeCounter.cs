@@ -1,4 +1,4 @@
-namespace ET
+namespace Lemon
 {
     /// <summary>
     /// 帧同步固定帧时间计算器，fixedTime 在客户端会被动态调整（做时间膨胀/缩放）。

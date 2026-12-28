@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Random = System.Random;
 
-namespace ET
+namespace Lemon
 {
     // 支持多线程
     public static class RandomGenerator

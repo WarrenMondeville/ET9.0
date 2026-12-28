@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Net;
 
-namespace ET
+namespace Lemon
 {
     public abstract class AService: IDisposable
     {

@@ -1,12 +1,13 @@
+using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using Godot;
 
-namespace ET.Client
+namespace Lemon.Client
 {
     public partial class DlgChat : Entity, IUILogic
     {
-        public DlgChatViewComponent View => ((UIBaseWindow)this.Parent).GetComponent<DlgChatViewComponent>();
+        public DlgChatViewNode View => ((UIBaseWindow)this.Parent).GetNode<DlgChatViewNode>();
 
         public void RegisterUIEvent()
         {
@@ -23,13 +24,13 @@ namespace ET.Client
 
         public void Refresh()
         {
-            int count = this.Root().GetComponent<ChatComponent>().GetChatMessageCount();
+            int count = this.Root().GetNode<ChatNode>().GetChatMessageCount();
             this.View.ChatList.SetVisible(true, count);
         }
 
         public void OnChatItemLoopHandler(Control item, int index)
         {
-            ChatInfo chatInfo = this.Root().GetComponent<ChatComponent>().GetChatMessageByIndex(index);
+            ChatInfo chatInfo = this.Root().GetNode<ChatNode>().GetChatMessageByIndex(index);
             if (chatInfo == null)
             {
                 return;
@@ -38,7 +39,7 @@ namespace ET.Client
             item.Find<Label>("E_Content")?.SetText(chatInfo.Message);
         }
 
-        public async ETTask OnSendMessageClickHandler()
+        public async UniTask OnSendMessageClickHandler()
         {
             try
             {

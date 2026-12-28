@@ -1,28 +1,28 @@
 using System;
 using Unity.Mathematics;
 
-namespace ET.Server
+namespace Lemon.Server
 {
     public static partial class UnitFactory
     {
         public static Unit Create(Scene scene, long id, int unitType)
         {
-            UnitComponent unitComponent = scene.GetComponent<UnitComponent>();
+            UnitNode unitNode = scene.GetNode<UnitNode>();
             switch (unitType)
             {
                 case UnitType.Player:
                 {
-                    Unit unit = unitComponent.AddChildWithId<Unit, int>(id, 1001);
-                    unit.AddComponent<MoveComponent>();
+                    Unit unit = unitNode.AddChildWithId<Unit, int>(id, 1001);
+                    unit.AddNode<MoveNode>();
                     unit.Position = new float3(-10, 0, -10);
 			
-                    NumericComponent numericComponent = unit.AddComponent<NumericComponent>();
-                    numericComponent.Set(NumericType.Speed, 6f); // 速度是6米每秒
-                    numericComponent.Set(NumericType.AOI, 15000); // 视野15米
+                    NumericNode numericNode = unit.AddNode<NumericNode>();
+                    numericNode.Set(NumericType.Speed, 6f); // 速度是6米每秒
+                    numericNode.Set(NumericType.AOI, 15000); // 视野15米
                     
-                    unitComponent.Add(unit);
+                    unitNode.Add(unit);
                     // 加入aoi
-                    unit.AddComponent<AOIEntity, int, float3>(9 * 1000, unit.Position);
+                    unit.AddNode<AOIEntity, int, float3>(9 * 1000, unit.Position);
                     return unit;
                 }
                 default:
