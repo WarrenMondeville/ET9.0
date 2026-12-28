@@ -1,4 +1,4 @@
-# Lemon9.0 项目 Agent 指南（Godot 4.8 客户端）
+# Lemon1.0 项目 Agent 指南（Godot 4.8 客户端）
 
 ## 1. 概览
 
@@ -15,7 +15,7 @@
 | `Godot/Assemblies/` | net10.0 类库：`Lemon.Core`、`Lemon.Model`、`Lemon.Recast`、`Lemon.Mathematics`，链接编译 `Source/` 共享源码（数学源码位于 `Source/ThirdParty/Unity.Mathematics`） |
 | `Godot/Client/` | 启动泵、日志、资源加载、EUI 窗口栈、窗口逻辑、场景/单位/帧同步视图 |
 | `Godot/Assets/` | `UI/Dlg`、`UI/Items`、`Scenes/Map1|Map2.tscn`、`Unit/Unit.tscn` 与 Skeleton FBX/动画/贴图、`Fonts`、`Atlas/Icons`；`Config/Bytes` 为同步生成物（不入库） |
-| `Godot/Tests/Lemon.ClientModel.Tests/` | 客户端 Model/协议/配表测试（NUnit，66 条） |
+| `Godot/Tests/Lemon.ClientModel.Tests/` | 客户端 Model/协议/配表测试（xUnit，66 条） |
 | `Source/Share/` | 共享 Core/Model；`Source/Share/login/Model/HttpClientHelper.cs` 为共享 HTTP 辅助 |
 | `Godot/Client/Model/` | 客户端模型 `{excel,game,lockstep,login,proto,statesync}`，由 `Lemon.Model` 编译；目录含 `.gdignore`，不进入 Godot 主程序集 |
 | `Source/Server/` | 服务端 App/Model/Robot 及各模块 |
@@ -84,4 +84,4 @@ powershell -ExecutionPolicy Bypass -File Source/verify.ps1
 
 - UI 是 Godot 原生控件基础布局，尚未逐像素还原旧预制体风格。
 - 单位动画已接 Idle/Run；攻击/技能/受击等动作尚未接业务事件。
-- 红点事件与 View 层 UI 契约测试尚依赖 headless 冒烟，未单独迁成 NUnit。
+- 红点事件与 View 层 UI 契约测试尚依赖 headless 冒烟，未单独迁成 xUnit。

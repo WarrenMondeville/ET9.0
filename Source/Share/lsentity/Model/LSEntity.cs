@@ -10,7 +10,7 @@ namespace Lemon
     /// 2. 组件/子实体的 key 用 Type.FullName 的稳定 hash（见 LSEntityTypeHash），保证快照逐字节可比；
     /// 3. 只有实现 ILSUpdate 的实体会进入 LSWorld 的帧更新队列，不进入 Fiber 的 EntitySystem。
     ///
-    /// 快照序列化走 Bson（MongoHelper），与 Lemon9.0 的实体序列化路径一致，能完整保留 Id。
+    /// 快照序列化走 Bson（MongoHelper），与 Lemon1.0 的实体序列化路径一致，能完整保留 Id。
     /// </summary>
     public abstract partial class LSEntity: Entity
     {

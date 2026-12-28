@@ -16,7 +16,7 @@ Lemon1.0 服务端（.NET 10）与 Godot 4.8 客户端（C# / .NET 10）的双�
 | `Source/Tests/` | 服务端与共享核心单元测试（xUnit，157 条） |
 | `Source/Libs/` | 客户端/服务端共享的纯托管 DLL（CommandLine、MongoDB.Bson、Unsafe） |
 | `Book/` | 框架原理与运行文档（入口 `Book/README.md`） |
-| `Godot/Tests/Lemon.ClientModel.Tests/` | 客户端模型/协议/配表测试（NUnit，66 条） |
+| `Godot/Tests/Lemon.ClientModel.Tests/` | 客户端模型/协议/配表测试（xUnit，66 条） |
 
 ## 快速命令
 

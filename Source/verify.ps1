@@ -5,7 +5,7 @@
     [switch]$SkipBuild
 )
 
-# Lemon9.0 verify script: server/tools tests, Godot client model tests, Godot build and text hygiene.
+# Lemon1.0 verify script: server/tools tests, Godot client model tests, Godot build and text hygiene.
 $ErrorActionPreference = "Stop"
 $sourceRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $sourceRoot
@@ -73,7 +73,7 @@ function Test-Encoding {
     if ($badEol.Count -eq 0) { Ok "no mixed line endings" } else { $badEol | Select-Object -First 30 | ForEach-Object { Fail $_ }; Fail "EOL issues: $($badEol.Count)" }
 }
 
-Step "Lemon9.0 verify (scope=$Scope)"
+Step "Lemon1.0 verify (scope=$Scope)"
 Write-Host "repo: $repoRoot"
 & dotnet --version
 

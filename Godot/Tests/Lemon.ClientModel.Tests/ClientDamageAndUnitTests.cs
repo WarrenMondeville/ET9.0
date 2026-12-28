@@ -1,5 +1,5 @@
 using Lemon.Client;
-using NUnit.Framework;
+using Xunit;
 
 namespace Lemon.ClientTests
 {
@@ -25,7 +25,7 @@ namespace Lemon.ClientTests
             return unit;
         }
 
-        [Test]
+        [Fact]
         public void CalculateDamage_SubtractsArmor()
         {
             Unit attacker = this.CreateUnit(1001, damage: 100, armor: 0, dodge: 0);
@@ -34,10 +34,10 @@ namespace Lemon.ClientTests
 
             int damage = DamageCalculateHelper.CalculateDamageValue(attacker, target, ref random);
 
-            Assert.AreEqual(70, damage, "100 攻击 - 30 护甲 = 70");
+            Assert.Equal(70, damage);
         }
 
-        [Test]
+        [Fact]
         public void CalculateDamage_IsAtLeastOne_WhenArmorExceedsDamage()
         {
             Unit attacker = this.CreateUnit(1001, damage: 10, armor: 0, dodge: 0);
@@ -46,10 +46,10 @@ namespace Lemon.ClientTests
 
             int damage = DamageCalculateHelper.CalculateDamageValue(attacker, target, ref random);
 
-            Assert.AreEqual(1, damage, "护甲再高也要保底 1 点，否则会卡战斗");
+            Assert.Equal(1, damage);
         }
 
-        [Test]
+        [Fact]
         public void CalculateDamage_ZeroAttackValue_StaysZero()
         {
             // 攻击力为 0 时不走"保底 1 点"分支：0 伤就是 0 伤
@@ -59,10 +59,10 @@ namespace Lemon.ClientTests
 
             int damage = DamageCalculateHelper.CalculateDamageValue(attacker, target, ref random);
 
-            Assert.AreEqual(0, damage);
+            Assert.Equal(0, damage);
         }
 
-        [Test]
+        [Fact]
         public void CalculateDamage_FullDoge_AlwaysDodges()
         {
             // 闪避率取 [0, 1000000) 的随机数；DogeValue = 1000000 时必定命中闪避分支
@@ -73,11 +73,11 @@ namespace Lemon.ClientTests
             {
                 SRandom random = new(seed);
                 int damage = DamageCalculateHelper.CalculateDamageValue(attacker, target, ref random);
-                Assert.AreEqual(0, damage, $"seed={seed} 应该闪避成功");
+                Assert.Equal(0, damage);
             }
         }
 
-        [Test]
+        [Fact]
         public void CalculateDamage_ZeroDoge_NeverDodges()
         {
             Unit attacker = this.CreateUnit(1001, damage: 50, armor: 0, dodge: 0);
@@ -86,11 +86,11 @@ namespace Lemon.ClientTests
             for (uint seed = 0; seed < 16; ++seed)
             {
                 SRandom random = new(seed);
-                Assert.AreEqual(30, DamageCalculateHelper.CalculateDamageValue(attacker, target, ref random), $"seed={seed} 不该闪避");
+                Assert.Equal(30, DamageCalculateHelper.CalculateDamageValue(attacker, target, ref random));
             }
         }
 
-        [Test]
+        [Fact]
         public void CalculateDamage_IsDeterministicForSameSeed()
         {
             Unit attacker = this.CreateUnit(1001, damage: 100, armor: 0, dodge: 0);
@@ -102,23 +102,23 @@ namespace Lemon.ClientTests
             int a = DamageCalculateHelper.CalculateDamageValue(attacker, target, ref first);
             int b = DamageCalculateHelper.CalculateDamageValue(attacker, target, ref second);
 
-            Assert.AreEqual(a, b, "同种子必须同结果，否则战斗回放会漂移");
+            Assert.Equal(a, b);
         }
 
-        [Test]
+        [Fact]
         public void UnitNumeric_IsAliveAndSetAlive()
         {
             Unit unit = this.CreateUnit(1001, damage: 0, armor: 0, dodge: 0);
-            Assert.IsFalse(unit.IsAlive(), "NumericNode 里没有 IsAlive 时按 0 处理");
+            Assert.False(unit.IsAlive(), "NumericNode 里没有 IsAlive 时按 0 处理");
 
             unit.SetAlive(true);
-            Assert.IsTrue(unit.IsAlive());
+            Assert.True(unit.IsAlive());
 
             unit.SetAlive(false);
-            Assert.IsFalse(unit.IsAlive());
+            Assert.False(unit.IsAlive());
         }
 
-        [Test]
+        [Fact]
         public void UnitNumeric_IsAlive_GuardsNullOrDetachedUnit()
         {
             Unit unit = this.CreateUnit(1001, damage: 0, armor: 0, dodge: 0);
@@ -126,17 +126,17 @@ namespace Lemon.ClientTests
 
             unit.Dispose();
 
-            Assert.IsFalse(unit.IsAlive(), "已销毁的 unit 必须判死，而不是 NRE");
+            Assert.False(unit.IsAlive(), "已销毁的 unit 必须判死，而不是 NRE");
         }
 
-        [Test]
+        [Fact]
         public void UnitNumeric_IsAlive_NoNumericNode_ReturnsFalse()
         {
             Scene currentScene = CurrentScenesNode.CurrentScene(this.Root) ?? ClientTestHost.CreateCurrentScene(this.Root);
             Unit unit = currentScene.GetNode<UnitNode>()
                     .AddChildWithId<Unit, int>(IdGenerater.Instance.GenerateId(), 1001);
 
-            Assert.IsFalse(unit.IsAlive(), "没有 NumericNode 的单位不能当活着的用");
+            Assert.False(unit.IsAlive(), "没有 NumericNode 的单位不能当活着的用");
         }
     }
 }

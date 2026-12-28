@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!--
-        Lemon9.0 单元测试工程（net10.0 + xUnit）。
+        Lemon1.0 单元测试工程（net10.0 + xUnit）。
 
         覆盖范围：
           1. 共享核心 Source/Share/*/Core —— 直接引用 Source/Tools/core/Lemon.Core.csproj；
@@ -9,7 +9,7 @@
              由 Infrastructure/LemonTestHost.cs 拉起一个进程内 World（等价 Init.Start + Entry.StartAsync，不开网络），
              跑配表加载、协议序列化、消息分发、AOI、数值、移动、实体生命周期等用例。
 
-        客户端模型/协议/配表测试在 Godot/Tests/Lemon.ClientModel.Tests（net10.0 + NUnit）单独运行
+        客户端模型/协议/配表测试在 Godot/Tests/Lemon.ClientModel.Tests（net10.0 + xUnit）单独运行
         （加载需要 Unity 安装目录下的参考程序集），并且与服务端程序集同名 Lemon.Model，无法在同一个测试工程里共存；
         客户端要接进来需要单独开 Lemon.Tests.Client 工程。
         Unity/编辑器相关逻辑仍走 Source/verify.ps1 + 手动 Play。

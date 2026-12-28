@@ -1,6 +1,6 @@
 # Lemon Godot 客户端（4.8 / .NET 10）
 
-本目录是 Lemon9.0 的 Godot 4.8 客户端工程（Unity 客户端已移除）。服务端、协议、配表生成器和共享逻辑仍以 `Source/` 下源码为唯一来源，Godot 侧工程只在构建时链接编译，不复制逻辑代码。
+本目录是 Lemon1.0 的 Godot 4.8 客户端工程（Unity 客户端已移除）。服务端、协议、配表生成器和共享逻辑仍以 `Source/` 下源码为唯一来源，Godot 侧工程只在构建时链接编译，不复制逻辑代码。
 
 ## 目录
 
@@ -17,7 +17,7 @@
 | `Assets/Fonts` | 复用的中文字体 `SweiB2LegCJKsc-Medium.ttf` |
 | `Assets/Atlas/Icons` | 由 Unity 图集导出的 6 个物品图标 PNG（GIF 已转首帧 PNG） |
 | `Tools/` | UI 场景生成脚本（非运行时代码；不再覆盖 Map/Unit） |
-| `Tests/Lemon.ClientModel.Tests` | Godot 侧客户端模型单元测试（net10.0 + NUnit，66 条，覆盖配表/协议/背包装备/实体/伤害/请求校验） |
+| `Tests/Lemon.ClientModel.Tests` | Godot 侧客户端模型单元测试（net10.0 + xUnit，66 条，覆盖配表/协议/背包装备/实体/伤害/请求校验） |
 | `export_presets.cfg` / `LemonGodot.sln` | Windows 导出预设与 .NET 解决方案（导出时 Godot 需要） |
 
 ## 运行与构建
@@ -60,5 +60,5 @@ powershell -ExecutionPolicy Bypass -File Source/run-godot-smoke.ps1 -Mode login
 - 已迁移：启动/命令行、配表读取（`Bytes/c`）、真实联网登录、全部 16 个窗口的功能逻辑与列表刷新、红点逻辑/视图、对象池替代（`UIList` 按数量重建列表）、物品/装备图标、单位创建与位置/朝向初始化、位置同步、地图切换（Map1/Map2 已按 Unity 内置 Cube/Plane 数据转换）、Skeleton 皮肤与 9 个动画加载（移动时播放 Run、停下回到 Idle）、基础右键点击移动、帧同步视图（相机/输入/单位视图）。
 - 已放弃：YooAsset、HybridCLR、DOTween、Unity InputSystem/UGUI/TextMeshPro。资源改由 `GodotAssetService`（`ResourceLoader.LoadThreadedRequest`）异步加载，配表用 `FileAccess` 读取。
 - 待完成：UI 仍为可操作的 Godot 原生控件布局，未逐像素还原旧版预制体风格；单位动画已接入 Idle/Run 切换，攻击/技能/受击等动作尚未接入业务事件。
-- 测试缺口：原客户端 View 层用例（红点事件、窗口/列表绑定）未单独迁为 NUnit，目前由 headless UI 冒烟覆盖；模型/协议/配表 66 条已迁入 `Godot/Tests/Lemon.ClientModel.Tests`。
+- 测试缺口：原客户端 View 层用例（红点事件、窗口/列表绑定）未单独迁为 xUnit，目前由 headless UI 冒烟覆盖；模型/协议/配表 66 条已迁入 `Godot/Tests/Lemon.ClientModel.Tests`。
 - 修改了共享层 `ObjectWait.Wait`、`LoginHelper.EnterGame`/`EnterMapHelper.EnterMapAsync`（先登记等待再发请求，修复丢唤醒竞态）以及客户端 `UnitFactory.Create`（从 `UnitInfo` 回填初始位置/朝向）；服务端 157 条测试已回归通过。

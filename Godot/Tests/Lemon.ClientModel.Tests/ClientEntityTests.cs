@@ -1,6 +1,6 @@
 using System;
 using Lemon.Client;
-using NUnit.Framework;
+using Xunit;
 
 namespace Lemon.ClientTests
 {
@@ -13,69 +13,69 @@ namespace Lemon.ClientTests
     /// </summary>
     public class ClientEntityTests: ClientTestBase
     {
-        [Test]
+        [Fact]
         public void ClientScene_HasAllBusinessNodes()
         {
             // 与 EntryEvent3_InitClient 对齐：少了任何一个，对应界面打开就 NRE
-            Assert.IsNotNull(this.Root.GetNode<PlayerNode>(), "PlayerNode 缺失（UnitHelper 依赖它）");
-            Assert.IsNotNull(this.Root.GetNode<CurrentScenesNode>(), "CurrentScenesNode 缺失（场景切换依赖它）");
-            Assert.IsNotNull(this.Root.GetNode<AccountInfoNode>());
-            Assert.IsNotNull(this.Root.GetNode<ServerInfosNode>());
-            Assert.IsNotNull(this.Root.GetNode<RoleInfosNode>());
-            Assert.IsNotNull(this.Root.GetNode<AdventureNode>());
-            Assert.IsNotNull(this.Root.GetNode<BagNode>());
-            Assert.IsNotNull(this.Root.GetNode<ChatNode>());
-            Assert.IsNotNull(this.Root.GetNode<EquipmentsNode>());
-            Assert.IsNotNull(this.Root.GetNode<ForgeNode>());
-            Assert.IsNotNull(this.Root.GetNode<RankNode>());
-            Assert.IsNotNull(this.Root.GetNode<TaskNode>());
+            Assert.NotNull(this.Root.GetNode<PlayerNode>());
+            Assert.NotNull(this.Root.GetNode<CurrentScenesNode>());
+            Assert.NotNull(this.Root.GetNode<AccountInfoNode>());
+            Assert.NotNull(this.Root.GetNode<ServerInfosNode>());
+            Assert.NotNull(this.Root.GetNode<RoleInfosNode>());
+            Assert.NotNull(this.Root.GetNode<AdventureNode>());
+            Assert.NotNull(this.Root.GetNode<BagNode>());
+            Assert.NotNull(this.Root.GetNode<ChatNode>());
+            Assert.NotNull(this.Root.GetNode<EquipmentsNode>());
+            Assert.NotNull(this.Root.GetNode<ForgeNode>());
+            Assert.NotNull(this.Root.GetNode<RankNode>());
+            Assert.NotNull(this.Root.GetNode<TaskNode>());
 
             // EntryEvent1 挂的框架组件（Timer 被 ForgeNode 的定时器用到）
-            Assert.IsNotNull(this.Root.GetNode<TimerNode>(), "EntryEvent1 没跑？ForgeNode 的定时器会 NRE");
-            Assert.IsNotNull(this.Root.GetNode<ObjectWait>());
+            Assert.NotNull(this.Root.GetNode<TimerNode>());
+            Assert.NotNull(this.Root.GetNode<ObjectWait>());
         }
 
-        [Test]
+        [Fact]
         public void AddChild_AssignsIdAndParent_AndIsRegistered()
         {
             TaskInfo taskInfo = this.Root.AddChild<TaskInfo>();
 
-            Assert.Greater(taskInfo.Id, 0, "AddChild 必须生成 Id");
-            Assert.AreSame(this.Root, taskInfo.Parent);
-            Assert.AreEqual(1, this.Root.ChildrenCount());
-            Assert.IsNotNull(taskInfo.IScene, "挂到树上的 Entity 必须有 IScene");
-            Assert.IsFalse(taskInfo.IsDisposed);
-            Assert.Greater(taskInfo.InstanceId, 0);
+            Assert.True(taskInfo.Id > 0, "AddChild 必须生成 Id");
+            Assert.Same(this.Root, taskInfo.Parent);
+            Assert.Equal(1, this.Root.ChildrenCount());
+            Assert.NotNull(taskInfo.IScene);
+            Assert.False(taskInfo.IsDisposed);
+            Assert.True(taskInfo.InstanceId > 0);
         }
 
-        [Test]
+        [Fact]
         public void FetchedEntity_IsConsideredDisposedUntilAttached()
         {
             // Entity.IsDisposed 就是 InstanceId == 0；没挂到树上的裸对象一律是"已销毁"，
             // 这也是 EntityRef 拒绝未挂树对象的原因（见下一条用例）。
             TaskInfo bare = ObjectPool.Fetch<TaskInfo>(false);
 
-            Assert.IsNotNull(bare);
-            Assert.AreEqual(0, bare.InstanceId);
-            Assert.IsTrue(bare.IsDisposed);
+            Assert.NotNull(bare);
+            Assert.Equal(0, bare.InstanceId);
+            Assert.True(bare.IsDisposed);
         }
 
-        [Test]
+        [Fact]
         public void EntityRef_ThrowsForUnattachedEntity_AndInvalidatesAfterDispose()
         {
             TaskInfo bare = ObjectPool.Fetch<TaskInfo>(false);
-            Assert.Throws<Exception>(() => { EntityRef<TaskInfo> _ = bare; }, "未挂树的 Entity 不该能转成 EntityRef");
+            Assert.Throws<Exception>(() => { EntityRef<TaskInfo> _ = bare; });
 
             TaskInfo attached = this.Root.AddChild<TaskInfo>();
             EntityRef<TaskInfo> entityRef = attached;
-            Assert.AreSame(attached, entityRef.Entity);
+            Assert.Same(attached, entityRef.Entity);
 
             attached.Dispose();
 
-            Assert.IsNull(entityRef.Entity, "Entity 被 Dispose 后 EntityRef 必须失效（返回 null 而不是野引用）");
+            Assert.Null(entityRef.Entity);
         }
 
-        [Test]
+        [Fact]
         public void RemoveChild_DisposesAndRemoves()
         {
             TaskInfo taskInfo = this.Root.AddChild<TaskInfo>();
@@ -83,21 +83,21 @@ namespace Lemon.ClientTests
 
             this.Root.RemoveChild(id);
 
-            Assert.AreEqual(0, this.Root.ChildrenCount());
-            Assert.IsTrue(taskInfo.IsDisposed);
-            Assert.IsNull(taskInfo.Parent);
+            Assert.Equal(0, this.Root.ChildrenCount());
+            Assert.True(taskInfo.IsDisposed);
+            Assert.Null(taskInfo.Parent);
         }
 
-        [Test]
+        [Fact]
         public void AddNode_Duplicate_Throws()
         {
-            Assert.IsNotNull(this.Root.GetNode<TaskNode>());
+            Assert.NotNull(this.Root.GetNode<TaskNode>());
 
             Exception exception = Assert.Throws<Exception>(() => this.Root.AddNode<TaskNode>());
-            Assert.IsTrue(exception.Message.Contains("already has node"), "重复挂组件的报错要能看出是哪个类型：" + exception.Message);
+            Assert.True(exception.Message.Contains("already has node"), "重复挂组件的报错要能看出是哪个类型：" + exception.Message);
         }
 
-        [Test]
+        [Fact]
         public void RemoveNode_DisposesNode()
         {
             TaskInfo taskInfo = this.Root.AddChild<TaskInfo>();
@@ -106,24 +106,24 @@ namespace Lemon.ClientTests
 
             taskInfo.RemoveNode<NumericNode>();
 
-            Assert.IsTrue(numericNode.IsDisposed, "RemoveNode 必须 Dispose 组件");
-            Assert.IsNull(taskInfo.GetNode<NumericNode>());
+            Assert.True(numericNode.IsDisposed, "RemoveNode 必须 Dispose 组件");
+            Assert.Null(taskInfo.GetNode<NumericNode>());
         }
 
-        [Test]
+        [Fact]
         public void Dispose_DetachesFromParent_AndAllowsReuse()
         {
             Item item = this.Root.GetNode<BagNode>().AddChildWithId<Item, int>(1, 1001);
-            Assert.IsFalse(item.IsDisposed);
+            Assert.False(item.IsDisposed);
 
             item.Dispose();
 
-            Assert.IsTrue(item.IsDisposed);
-            Assert.AreEqual(0, item.InstanceId);
-            Assert.AreEqual(0, this.Root.GetNode<BagNode>().ChildrenCount(), "Dispose 要从父节点的 Children 里摘掉");
+            Assert.True(item.IsDisposed);
+            Assert.Equal(0, item.InstanceId);
+            Assert.Equal(0, this.Root.GetNode<BagNode>().ChildrenCount());
         }
 
-        [Test]
+        [Fact]
         public void DisposeParent_DisposesChildren()
         {
             BagNode bagNode = this.Root.GetNode<BagNode>();
@@ -131,7 +131,7 @@ namespace Lemon.ClientTests
 
             this.Root.RemoveNode<BagNode>();
 
-            Assert.IsTrue(item.IsDisposed, "父组件销毁时子节点必须一起销毁");
+            Assert.True(item.IsDisposed, "父组件销毁时子节点必须一起销毁");
         }
     }
 }

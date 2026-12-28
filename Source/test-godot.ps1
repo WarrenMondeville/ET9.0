@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     把客户端 Model/协议/配表用例集中到
-    Godot/Tests/Lemon.ClientModel.Tests（net10.0 + NUnit）。测试前先同步客户端配表字节到
+    Godot/Tests/Lemon.ClientModel.Tests（net10.0 + xUnit）。测试前先同步客户端配表字节到
     Godot/Assets/Config/Bytes/c，再由测试工程复制到输出目录 TestData 下运行。
 #>
 param(

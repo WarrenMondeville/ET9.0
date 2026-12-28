@@ -1,5 +1,6 @@
+using System.Threading.Tasks;
 using Lemon.Client;
-using NUnit.Framework;
+using Xunit;
 
 namespace Lemon.ClientTests
 {
@@ -12,53 +13,53 @@ namespace Lemon.ClientTests
     /// </summary>
     public class ClientRequestGuardTests: ClientTestBase
     {
-        [Test]
+        [Fact]
         public void SellBagItem_MissingItem_ReturnsItemNotExist()
         {
             int errorCode = ClientTestHost.RunSync(ItemApplyHelper.SellBagItem(this.Root, 999));
 
-            Assert.AreEqual(ErrorCode.ERR_ItemNotExist, errorCode);
+            Assert.Equal(ErrorCode.ERR_ItemNotExist, errorCode);
             AssertNoErrorLog("背包里没有这件物品时卖东西");
         }
 
-        [Test]
-        public void EquipItem_MissingItem_ReturnsItemNotExist()
+        [Fact]
+        public async Task EquipItem_MissingItem_ReturnsItemNotExist()
         {
-            int errorCode = ItemApplyHelper.EquipItem(this.Root, 999).GetAwaiter().GetResult();
+            int errorCode = await ItemApplyHelper.EquipItem(this.Root, 999);
 
-            Assert.AreEqual(ErrorCode.ERR_ItemNotExist, errorCode);
+            Assert.Equal(ErrorCode.ERR_ItemNotExist, errorCode);
         }
 
-        [Test]
-        public void UnEquipItem_MissingItem_ReturnsItemNotExist()
+        [Fact]
+        public async Task UnEquipItem_MissingItem_ReturnsItemNotExist()
         {
-            int errorCode = ItemApplyHelper.UnEquipItem(this.Root, 999).GetAwaiter().GetResult();
+            int errorCode = await ItemApplyHelper.UnEquipItem(this.Root, 999);
 
-            Assert.AreEqual(ErrorCode.ERR_ItemNotExist, errorCode);
+            Assert.Equal(ErrorCode.ERR_ItemNotExist, errorCode);
         }
 
-        [Test]
-        public void EquipItem_ExistingBagItem_PassesLocalCheck()
+        [Fact]
+        public async Task EquipItem_ExistingBagItem_PassesLocalCheck()
         {
             // 本地校验通过 → 走到 ClientSenderNode.Call。测试场景里没有这个组件（登录流程才挂），
             // 调用抛出的异常被 ItemApplyHelper 统一收敛成 ERR_NetWorkError。
             // 这条的意义是"前置校验放行了"：如果哪天校验写错，这里会变成 ERR_ItemNotExist。
             ItemHelper.AddItem(this.Root, new ItemInfo { ItemUid = 1, ItemConfigId = 1001 }, ItemContainerType.Bag);
 
-            int errorCode = ItemApplyHelper.EquipItem(this.Root, 1).GetAwaiter().GetResult();
+            int errorCode = await ItemApplyHelper.EquipItem(this.Root, 1);
 
-            Assert.AreEqual(ErrorCode.ERR_NetWorkError, errorCode, "没有网络连接时应该收敛成网络错误，而不是崩溃");
+            Assert.Equal(ErrorCode.ERR_NetWorkError, errorCode);
         }
 
-        [Test]
+        [Fact]
         public void GetTaskReward_MissingTask_ReturnsNoTaskInfo()
         {
             int errorCode = ClientTestHost.RunSync(TaskHelper.GetTaskReward(this.Root, 1234));
 
-            Assert.AreEqual(ErrorCode.ERR_NoTaskInfoExsit, errorCode);
+            Assert.Equal(ErrorCode.ERR_NoTaskInfoExsit, errorCode);
         }
 
-        [Test]
+        [Fact]
         public void GetTaskReward_IncompleteTask_ReturnsNotCompleted()
         {
             TaskNode taskNode = this.Root.GetNode<TaskNode>();
@@ -70,18 +71,18 @@ namespace Lemon.ClientTests
 
             int errorCode = ClientTestHost.RunSync(TaskHelper.GetTaskReward(this.Root, 1));
 
-            Assert.AreEqual(ErrorCode.ERR_NoTaskCompleted, errorCode, "没做完的任务不能领奖");
+            Assert.Equal(ErrorCode.ERR_NoTaskCompleted, errorCode);
         }
 
-        [Test]
+        [Fact]
         public void StartProduction_UnknownConfig_ReturnsMakeConfigNotExist()
         {
             int errorCode = ClientTestHost.RunSync(ForgeHelper.StartProduction(this.Root, 9999));
 
-            Assert.AreEqual(ErrorCode.ERR_MakeConfigNotExist, errorCode);
+            Assert.Equal(ErrorCode.ERR_MakeConfigNotExist, errorCode);
         }
 
-        [Test]
+        [Fact]
         public void StartProduction_NotEnoughMaterial_ReturnsConsumNotEnough()
         {
             // 配方 1 要 ConsumId=3017 共 60 个；新建单位的数值表是空的 → 材料为 0
@@ -89,10 +90,10 @@ namespace Lemon.ClientTests
 
             int errorCode = ClientTestHost.RunSync(ForgeHelper.StartProduction(this.Root, 1));
 
-            Assert.AreEqual(ErrorCode.ERR_ConsumNotEnough, errorCode);
+            Assert.Equal(ErrorCode.ERR_ConsumNotEnough, errorCode);
         }
 
-        [Test]
+        [Fact]
         public void StartProduction_EnoughMaterial_PassesLocalCheck()
         {
             // 材料够 → 放行到 Call（测试场景没有 ClientSenderNode）→ 异常收敛成网络错误。
@@ -103,19 +104,19 @@ namespace Lemon.ClientTests
 
             int errorCode = ClientTestHost.RunSync(ForgeHelper.StartProduction(this.Root, 1));
 
-            Assert.AreEqual(ErrorCode.ERR_NetWorkError, errorCode, "材料刚好够（>=）必须放行");
+            Assert.Equal(ErrorCode.ERR_NetWorkError, errorCode);
         }
 
-        [Test]
-        public void ReceivedProductionItem_FullBag_ReturnsBagMaxLoad()
+        [Fact]
+        public async Task ReceivedProductionItem_FullBag_ReturnsBagMaxLoad()
         {
             // 上限 0 → ItemsDic.Count(0) >= 0 恒真，稳定命中"背包已满"
             Unit unit = ClientTestHost.CreateMyUnit(this.Root);
             unit.GetNode<NumericNode>().SetNoEvent(NumericType.MaxBagCapcity, 0);
 
-            int errorCode = ForgeHelper.RecievedProductionItem(this.Root, 1).GetAwaiter().GetResult();
+            int errorCode = await ForgeHelper.RecievedProductionItem(this.Root, 1);
 
-            Assert.AreEqual(ErrorCode.ERR_BagmaxLoadError, errorCode);
+            Assert.Equal(ErrorCode.ERR_BagmaxLoadError, errorCode);
         }
     }
 }

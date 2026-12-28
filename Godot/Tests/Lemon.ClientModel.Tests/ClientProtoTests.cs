@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using NUnit.Framework;
+using Xunit;
 
 namespace Lemon.ClientTests
 {
@@ -14,29 +14,28 @@ namespace Lemon.ClientTests
     /// </summary>
     public class ClientProtoTests: ClientTestBase
     {
-        [Test]
+        [Fact]
         public void HostInitialization_ProducesNoError()
         {
             string[] errors = ClientTestHost.InitializeErrors;
-            Assert.AreEqual(0, errors.Length,
-                    "客户端宿主初始化（配表 + OpcodeType + EventSystem 注册）产生了 Error：\n" + string.Join("\n", errors));
+            Assert.Empty(errors);
         }
 
-        [Test]
+        [Fact]
         public void MessageFactory_DefaultIsNotPooled()
         {
             C2M_SellItem message = C2M_SellItem.Create();
-            Assert.IsNotNull(message);
-            Assert.IsFalse(message.IsFromPool, "默认 Create() 不应该走对象池（出池对象字段是脏的，用例之间会串味）");
+            Assert.NotNull(message);
+            Assert.False(message.IsFromPool, "默认 Create() 不应该走对象池（出池对象字段是脏的，用例之间会串味）");
 
             C2M_SellItem pooled = C2M_SellItem.Create(true);
-            Assert.IsTrue(pooled.IsFromPool);
+            Assert.True(pooled.IsFromPool);
 
             pooled.Dispose();
             message.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void PooledMessage_DisposeResetsFields()
         {
             C2M_SellItem message = C2M_SellItem.Create(true);
@@ -46,23 +45,23 @@ namespace Lemon.ClientTests
             message.Dispose();
 
             // Dispose 只是回收，引用仍然可读；字段必须被清空，否则出池复用会带脏值
-            Assert.AreEqual(0, message.RpcId);
-            Assert.AreEqual(0L, message.ItemUid);
+            Assert.Equal(0, message.RpcId);
+            Assert.Equal(0L, message.ItemUid);
         }
 
-        [Test]
+        [Fact]
         public void MessageWith_ReturnsSameInstanceAndAppliesMutation()
         {
             C2M_SellItem message = C2M_SellItem.Create();
 
             C2M_SellItem same = message.With(m => m.ItemUid = 42);
 
-            Assert.AreSame(message, same, "With 必须返回同一个实例，不是克隆");
-            Assert.AreEqual(42L, message.ItemUid);
+            Assert.Same(message, same);
+            Assert.Equal(42L, message.ItemUid);
             message.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void MemoryPackRoundTrip_PreservesScalarFields()
         {
             C2M_SellItem message = C2M_SellItem.Create();
@@ -70,17 +69,17 @@ namespace Lemon.ClientTests
             message.ItemUid = 900000123L;
 
             byte[] bytes = MemoryPackHelper.Serialize(message);
-            Assert.Greater(bytes.Length, 0);
+            Assert.True(bytes.Length > 0);
 
             C2M_SellItem clone = (C2M_SellItem) MemoryPackHelper.Deserialize(typeof (C2M_SellItem), bytes, 0, bytes.Length);
-            Assert.AreEqual(message.RpcId, clone.RpcId);
-            Assert.AreEqual(message.ItemUid, clone.ItemUid);
+            Assert.Equal(message.RpcId, clone.RpcId);
+            Assert.Equal(message.ItemUid, clone.ItemUid);
 
             message.Dispose();
             clone.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void MemoryPackRoundTrip_PreservesNestedList()
         {
             M2C_AllItemList message = M2C_AllItemList.Create();
@@ -91,18 +90,18 @@ namespace Lemon.ClientTests
             byte[] bytes = MemoryPackHelper.Serialize(message);
             M2C_AllItemList clone = (M2C_AllItemList) MemoryPackHelper.Deserialize(typeof (M2C_AllItemList), bytes, 0, bytes.Length);
 
-            Assert.AreEqual((int) ItemContainerType.Bag, clone.ContainerType);
-            Assert.AreEqual(2, clone.ItemInfoList.Count);
-            Assert.AreEqual(11L, clone.ItemInfoList[0].ItemUid);
-            Assert.AreEqual(1001, clone.ItemInfoList[0].ItemConfigId);
-            Assert.AreEqual(3, clone.ItemInfoList[0].ItemQulity);
-            Assert.AreEqual(1013, clone.ItemInfoList[1].ItemConfigId);
+            Assert.Equal((int) ItemContainerType.Bag, clone.ContainerType);
+            Assert.Equal(2, clone.ItemInfoList.Count);
+            Assert.Equal(11L, clone.ItemInfoList[0].ItemUid);
+            Assert.Equal(1001, clone.ItemInfoList[0].ItemConfigId);
+            Assert.Equal(3, clone.ItemInfoList[0].ItemQulity);
+            Assert.Equal(1013, clone.ItemInfoList[1].ItemConfigId);
 
             message.Dispose();
             clone.Dispose();
         }
 
-        [Test]
+        [Fact]
         public void MongoClone_PreservesScalarFields()
         {
             // ProtoObject.Clone() 走的是 MongoHelper（BSON），和 MemoryPack 是两条独立路径：
@@ -114,9 +113,9 @@ namespace Lemon.ClientTests
 
             M2C_SellItem clone = (M2C_SellItem) response.Clone();
 
-            Assert.AreEqual(5, clone.RpcId);
-            Assert.AreEqual(ErrorCode.ERR_ItemNotExist, clone.Error);
-            Assert.AreEqual("not exist", clone.Message);
+            Assert.Equal(5, clone.RpcId);
+            Assert.Equal(ErrorCode.ERR_ItemNotExist, clone.Error);
+            Assert.Equal("not exist", clone.Message);
 
             response.Dispose();
         }
@@ -133,7 +132,7 @@ namespace Lemon.ClientTests
                 "NetClient2Main_SessionDispose", // 进程内（Main → NetClient）通知，不过网
         };
 
-        [Test]
+        [Fact]
         public void EveryMessageType_HasNonZeroOpcode_ExceptRegisteredEnvelopes()
         {
             List<string> bad = new();
@@ -171,10 +170,10 @@ namespace Lemon.ClientTests
                 }
             }
 
-            Assert.AreEqual(0, bad.Count, string.Join("\n", bad));
+            Assert.Empty(bad);
         }
 
-        [Test]
+        [Fact]
         public void OpcodeMap_IsBidirectional()
         {
             List<string> bad = new();
@@ -200,10 +199,10 @@ namespace Lemon.ClientTests
                 }
             }
 
-            Assert.AreEqual(0, bad.Count, string.Join("\n", bad));
+            Assert.Empty(bad);
         }
 
-        [Test]
+        [Fact]
         public void EveryRequestType_HasResponseType()
         {
             List<string> bad = new();
@@ -229,18 +228,18 @@ namespace Lemon.ClientTests
                 }
             }
 
-            Assert.AreEqual(0, bad.Count, string.Join("\n", bad));
+            Assert.Empty(bad);
         }
 
-        [Test]
+        [Fact]
         public void KnownMessageOpcode_IsStable()
         {
             // 协议号一旦上线就不能改（前后端/热更版本要对齐），这里把最常用的几条钉死。
             // 期望值来自 Source/Cfg/Proto/GameOuter.proto 导出后的 GameOuter 常量表。
-            Assert.AreEqual(GameOuter.C2M_SellItem, OpcodeType.Instance.GetOpcode(typeof (C2M_SellItem)));
-            Assert.AreEqual(GameOuter.M2C_SellItem, OpcodeType.Instance.GetOpcode(typeof (M2C_SellItem)));
-            Assert.AreEqual(12042, (int) GameOuter.C2M_SellItem, "协议号改了就必须同步前后端与热更，先确认再动这里");
-            Assert.AreEqual(12043, (int) GameOuter.M2C_SellItem);
+            Assert.Equal(GameOuter.C2M_SellItem, OpcodeType.Instance.GetOpcode(typeof (C2M_SellItem)));
+            Assert.Equal(GameOuter.M2C_SellItem, OpcodeType.Instance.GetOpcode(typeof (M2C_SellItem)));
+            Assert.Equal(12042, (int) GameOuter.C2M_SellItem);
+            Assert.Equal(12043, (int) GameOuter.M2C_SellItem);
         }
     }
 }
